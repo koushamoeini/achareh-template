@@ -46,8 +46,8 @@ export default function Header({ catalog, city, setCity, route }) {
         <div className="container">
           <span>خانه‌یار، بازار خدمات خانه</span>
           <div>
-            <a href="#/help">راهنمای سفارش</a>
-            <a href="#/about">درباره ما</a>
+            <a href="/help">راهنمای سفارش</a>
+            <a href="/about">درباره ما</a>
             <span className="sandbox-label">نسخه نمایشی · پرداخت آزمایشی</span>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function Header({ catalog, city, setCity, route }) {
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
-              navigate(catalogLink("all", query).slice(1));
+              navigate(catalogLink("all", query));
               setFocused(false);
             }}
           >
@@ -84,7 +84,7 @@ export default function Header({ catalog, city, setCity, route }) {
               </span>
               {suggestions.length ? (
                 suggestions.map((s) => (
-                  <a key={s.id} href={`#/service/${s.id}`}>
+                  <a key={s.id} href={`/service/${s.id}`}>
                     <Icon name={s.icon} />
                     <span>{s.name}</span>
                     <Icon name="ChevronLeft" size={15} />
@@ -101,13 +101,13 @@ export default function Header({ catalog, city, setCity, route }) {
         </div>
         <div className="header-account">
           <a
-            href="#/saved"
+            href="/saved"
             className="icon-button desktop-saved"
             aria-label="خدمات ذخیره‌شده"
           >
             <Icon name="Bookmark" />
           </a>
-          <a className="orders-link" href="#/orders">
+          <a className="orders-link" href="/orders">
             <Icon name="ClipboardList" /> سفارش‌های من
           </a>
         </div>
@@ -177,7 +177,7 @@ export default function Header({ catalog, city, setCity, route }) {
                     {catalog?.services
                       .filter((s) => s.category === active)
                       .map((s) => (
-                        <a key={s.id} href={`#/service/${s.id}`}>
+                        <a key={s.id} href={`/service/${s.id}`}>
                           <Icon name={s.icon} />
                           <span>
                             {s.name}
@@ -199,7 +199,7 @@ export default function Header({ catalog, city, setCity, route }) {
             <a href={catalogLink("clean")}>نظافت منزل</a>
             <a href={catalogLink("repair")}>تعمیرات لوازم</a>
             <a href={catalogLink("install")}>تأسیسات</a>
-            <a href="#/help">پرسش‌های متداول</a>
+            <a href="/help">پرسش‌های متداول</a>
           </nav>
           <label className="city-selector">
             <Icon name="MapPin" size={17} />

@@ -96,7 +96,7 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             </div>
             <span className="campaign-index">خانه‌یار / خانه‌داری</span>
           </div>
-          <a className="side-campaign" href="#/service/heating">
+          <a className="side-campaign" href="/service/heating">
             <div className="side-campaign-top">
               <span>پیش از شروع سرما</span>
               <Icon name="Wrench" size={24} />
@@ -180,12 +180,12 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
               <h2>قبل از اینکه سفارش بدهی</h2>
               <p>چند نکته برای انتخاب درست و هزینه کمتر</p>
             </div>
-            <a href="#/help" className="text-link">
+            <a href="/help" className="text-link">
               راهنمای خدمات <Icon name="ChevronLeft" size={15} />
             </a>
           </div>
           <div className="guide-grid">
-            <a href="#/guide/clean">
+            <a href="/guide/clean">
               <img
                 src="/images/cleaning.jpg"
                 alt="لوازم نظافت"
@@ -199,7 +199,7 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
                 </small>
               </div>
             </a>
-            <a href="#/guide/sofa">
+            <a href="/guide/sofa">
               <img
                 src="/images/sofa.jpg"
                 alt="مبل پارچه‌ای در اتاق نشیمن"
@@ -213,7 +213,7 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
                 </small>
               </div>
             </a>
-            <a href="#/guide/pricing">
+            <a href="/guide/pricing">
               <img
                 src="/images/plumbing.jpg"
                 alt="تعمیرات شیرآلات"

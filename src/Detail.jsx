@@ -2,6 +2,7 @@ import React from "react";
 import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink, money } from "./lib";
 import { ServiceRow } from "./Home";
+import { plumbingCopy } from "../shared/seo";
 export default function Detail({
   service: s,
   catalog,
@@ -12,7 +13,7 @@ export default function Detail({
   if (!s)
     return (
       <Empty title="این خدمت پیدا نشد">
-        <a href="#/services" className="button primary">
+        <a href="/services" className="button primary">
           همه خدمات
         </a>
       </Empty>
@@ -96,6 +97,14 @@ export default function Detail({
             </a>
           </nav>
           <section className="detail-section" id="included">
+            {s.id === "plumbing" && (
+              <>
+                <h2>تعمیر لوله‌کشی و رفع نشتی آب</h2>
+                {plumbingCopy.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </>
+            )}
             <h2>چه کارهایی انجام می‌شود؟</h2>
             <ul className="included-list">
               {s.includes.map((x) => (
@@ -188,7 +197,7 @@ export default function Detail({
             <small>شروع از</small>
             <strong>{money(s.price)}</strong>
           </div>
-          <a href={`#/booking/${s.id}`} className="button primary full-width">
+          <a href={`/booking/${s.id}`} className="button primary full-width">
             انتخاب زمان و ثبت سفارش <Icon name="ArrowLeft" size={18} />
           </a>
           <div className="summary-feature">
@@ -203,7 +212,7 @@ export default function Detail({
             <Icon name="CreditCard" size={19} />
             <span>پیش‌پرداخت آزمایشی با زرین‌پال</span>
           </div>
-          <a href="#/help" className="summary-help">
+          <a href="/help" className="summary-help">
             درباره سفارش سؤال دارید؟
           </a>
         </aside>

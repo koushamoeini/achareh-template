@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Breadcrumb, Empty, Icon, Loading } from "./ui";
-import { api, dayLabel, fa, money, readSaved, savedToken } from "./lib";
+import {
+  api,
+  dayLabel,
+  fa,
+  money,
+  readSaved,
+  savedToken,
+  writeSaved,
+} from "./lib";
 export default function Orders({ result = false, params }) {
   const [orders, setOrders] = useState([]),
     [loading, setLoading] = useState(true),
@@ -12,13 +20,35 @@ export default function Orders({ result = false, params }) {
   async function load() {
     setLoading(true);
     setError("");
-    const refs = readSaved("khaneyar-orders", []);
+    let sessionOrders = [];
+    try {
+      sessionOrders = await api("/orders");
+    } catch (e) {
+      setError(e.message);
+    }
+    const refs = readSaved("khaneyar-orders", []).filter((x) => x.token);
     const results = await Promise.allSettled(
-      refs.map((x) => api(`/bookings/${x.id}`, { token: x.token })),
+      refs.slice(0, 30).map(async (x) => {
+        await api(`/bookings/${x.id}/claim`, {
+          method: "POST",
+          body: "{}",
+          token: x.token,
+        });
+        const order = await api(`/bookings/${x.id}`, { token: x.token });
+        writeSaved(
+          "khaneyar-orders",
+          readSaved("khaneyar-orders", []).map((saved) =>
+            saved.id === x.id ? { id: saved.id } : saved,
+          ),
+        );
+        return order;
+      }),
     );
-    setOrders(
-      results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
-    );
+    const all = [
+      ...sessionOrders,
+      ...results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
+    ];
+    setOrders([...new Map(all.map((x) => [x.id, x])).values()]);
     if (results.some((r) => r.status === "rejected"))
       setError(
         "دریافت بعضی سفارش‌ها ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.",
@@ -100,7 +130,7 @@ export default function Orders({ result = false, params }) {
       <div className="page-title">
         <div>
           <h1>سفارش‌های من</h1>
-          <p>سفارش‌های ثبت‌شده در همین مرورگر · {fa(orders.length)} سفارش</p>
+          <p>سفارش‌های نشست خصوصی شما · {fa(orders.length)} سفارش</p>
         </div>
         <button className="button secondary" onClick={load} disabled={loading}>
           <Icon name="ClipboardList" size={17} /> به‌روزرسانی
@@ -276,17 +306,34 @@ export default function Orders({ result = false, params }) {
             بعد از انتخاب خدمت و ثبت درخواست، سفارش و رسیدتان اینجا قرار
             می‌گیرد.
           </p>
-          <a href="#/services" className="button primary">
+          <a href="/services" className="button primary">
             پیدا کردن خدمت <Icon name="ArrowLeft" size={17} />
           </a>
         </Empty>
       )}
       <div className="notice orders-privacy">
         <Icon name="ShieldCheck" size={20} />
-        <p>
-          دسترسی سفارش‌ها در همین مرورگر نگهداری می‌شود. پاک‌کردن داده‌های
-          مرورگر، دسترسی را حذف می‌کند. این نسخه حساب کاربری و پیامک ندارد.
-        </p>
+        <div>
+          <p>
+            دسترسی سفارش‌ها با نشست خصوصی ۳۰ روزه نگهداری می‌شود. حذف کوکی‌ها یا
+            پایان نشست، دسترسی را حذف می‌کند. این نسخه ورود پیامکی و بازیابی
+            حساب ندارد.
+          </p>
+          <button
+            className="text-link"
+            onClick={async () => {
+              try {
+                await api("/session/logout", { method: "POST", body: "{}" });
+                writeSaved("khaneyar-orders", []);
+                setOrders([]);
+              } catch (e) {
+                setError(e.message);
+              }
+            }}
+          >
+            پایان نشست و خروج از سفارش‌ها
+          </button>
+        </div>
       </div>
     </div>
   );

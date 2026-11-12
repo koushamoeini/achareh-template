@@ -38,7 +38,7 @@ export function writeSaved(key, value) {
 export function saveOrder(order) {
   const saved = readSaved("khaneyar-orders", []);
   return writeSaved("khaneyar-orders", [
-    { id: order.id, token: order.token },
+    { id: order.id },
     ...saved.filter((x) => x.id !== order.id),
   ]);
 }
@@ -46,6 +46,7 @@ export const savedToken = (id) =>
   readSaved("khaneyar-orders", []).find((x) => x.id === id)?.token;
 export async function api(path, { token, ...options } = {}) {
   const response = await fetch(`/api${path}`, {
+    credentials: "same-origin",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -59,8 +60,9 @@ export async function api(path, { token, ...options } = {}) {
   return result;
 }
 export function navigate(path) {
-  window.location.hash = path;
+  window.history.pushState({}, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 export function catalogLink(category = "all", query = "") {
-  return `#/services?category=${category}${query ? `&q=${encodeURIComponent(query)}` : ""}`;
+  return `/services?category=${category}${query ? `&q=${encodeURIComponent(query)}` : ""}`;
 }

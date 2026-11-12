@@ -5,7 +5,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
   return (
     <article className="service-card">
       <div className="service-photo">
-        <a href={`#/service/${s.id}`} tabIndex={-1} aria-hidden="true">
+        <a href={`/service/${s.id}`} tabIndex={-1} aria-hidden="true">
           <img src={`/images/${s.image}.jpg`} alt="" loading="lazy" />
         </a>
         {s.tag && <span className="service-tag">{s.tag}</span>}
@@ -19,7 +19,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
         </button>
       </div>
       <div className="service-card-content">
-        <a href={`#/service/${s.id}`} className="service-name">
+        <a href={`/service/${s.id}`} className="service-name">
           {s.name}
         </a>
         <p>{s.summary || s.description}</p>
@@ -35,7 +35,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
           <span>
             از <strong>{money(s.price)}</strong>
           </span>
-          <a href={`#/service/${s.id}`} aria-label={`جزئیات ${s.name}`}>
+          <a href={`/service/${s.id}`} aria-label={`جزئیات ${s.name}`}>
             <Icon name="ArrowLeft" size={19} />
           </a>
         </div>

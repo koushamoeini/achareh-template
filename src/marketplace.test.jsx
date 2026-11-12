@@ -37,7 +37,7 @@ describe("marketplace navigation", () => {
         screen
           .getByRole("link", { name: /تعمیر ماشین لباس‌شویی/ })
           .getAttribute("href"),
-      ).toBe("#/service/washer"),
+      ).toBe("/service/washer"),
     );
     await user.keyboard("{Escape}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -56,7 +56,7 @@ describe("marketplace navigation", () => {
       screen
         .getByRole("link", { name: "لوله‌کشی و رفع نشتی" })
         .getAttribute("href"),
-    ).toBe("#/service/plumbing");
+    ).toBe("/service/plumbing");
   });
   it("filters the selected category and sorts actual service prices", async () => {
     const user = userEvent.setup();
@@ -85,22 +85,24 @@ describe("booking and payment", () => {
       "khaneyar-orders",
       JSON.stringify([{ id: "verify-test", token: "secret" }]),
     );
-    fetch.mockImplementation(() =>
-      json({
-        id: "verify-test",
-        status: "awaiting_payment",
-        serviceName: "نظافت منزل",
-        date: "2099-01-01",
-        slot: "09:00-12:00",
-        city: "تهران",
-        address: "نشانی نمونه",
-        total: 390000,
-        deposit: 50000,
-        payment: {
-          status: "pending",
-          authority: "S00000000000000000000000000000000001",
-        },
-      }),
+    fetch.mockImplementation((url) =>
+      url === "/api/orders"
+        ? json([])
+        : json({
+            id: "verify-test",
+            status: "awaiting_payment",
+            serviceName: "نظافت منزل",
+            date: "2099-01-01",
+            slot: "09:00-12:00",
+            city: "تهران",
+            address: "نشانی نمونه",
+            total: 390000,
+            deposit: 50000,
+            payment: {
+              status: "pending",
+              authority: "S00000000000000000000000000000000001",
+            },
+          }),
     );
     render(<Orders params={new URLSearchParams()} />);
     const verify = await screen.findByRole("link", {
@@ -110,7 +112,10 @@ describe("booking and payment", () => {
       "/api/payments/callback?Authority=S",
     );
     expect(verify.getAttribute("href")).toContain("&Status=OK");
-    expect(fetch.mock.calls).toHaveLength(1);
+    expect(fetch.mock.calls).toHaveLength(3);
+    expect(
+      JSON.parse(localStorage.getItem("khaneyar-orders"))[0].token,
+    ).toBeUndefined();
   });
   it("keeps one booking after gateway failure, converts Persian mobile digits and retries payment safely", async () => {
     const user = userEvent.setup();
@@ -165,33 +170,38 @@ describe("booking and payment", () => {
     await user.click(screen.getByRole("button", { name: /پرداخت ۵۰/ }));
     await waitFor(() => expect(paymentAttempts).toBe(2));
     expect(creates).toBe(1);
-    expect(JSON.parse(localStorage.getItem("khaneyar-orders"))[0].token).toBe(
-      "private-token",
-    );
+    expect(
+      JSON.parse(localStorage.getItem("khaneyar-orders"))[0].token,
+    ).toBeUndefined();
   });
   it("does not claim successful payment from a forged result query parameter", async () => {
     localStorage.setItem(
       "khaneyar-orders",
       JSON.stringify([{ id: "test", token: "secret" }]),
     );
-    fetch.mockImplementation(() =>
-      json({
-        id: "test",
-        status: "awaiting_payment",
-        serviceName: "نظافت منزل",
-        date: "2099-01-01",
-        slot: "09:00-12:00",
-        city: "تهران",
-        address: "نشانی نمونه",
-        total: 390000,
-        deposit: 50000,
-      }),
+    fetch.mockImplementation((url) =>
+      url === "/api/orders"
+        ? json([])
+        : json({
+            id: "test",
+            status: "awaiting_payment",
+            serviceName: "نظافت منزل",
+            date: "2099-01-01",
+            slot: "09:00-12:00",
+            city: "تهران",
+            address: "نشانی نمونه",
+            total: 390000,
+            deposit: 50000,
+          }),
     );
     render(
       <Orders result params={new URLSearchParams("order=test&state=paid")} />,
     );
     await screen.findByRole("heading", { name: "پرداخت تأیید نشده است" });
     expect(screen.queryByText("پرداخت آزمایشی تأیید شد")).toBeNull();
-    expect(fetch.mock.calls[0][1].headers.Authorization).toBe("Bearer secret");
+    expect(
+      fetch.mock.calls.find((c) => c[0] === "/api/bookings/test")[1].headers
+        .Authorization,
+    ).toBe("Bearer secret");
   });
 });

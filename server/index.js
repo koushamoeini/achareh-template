@@ -1,18 +1,41 @@
 import { mkdirSync } from "node:fs";
-import express from "express";
 import { createApp } from "./app.js";
 import { createZarinpal } from "./zarinpal.js";
-mkdirSync("data", { recursive: true });
-const { app } = createApp("data/bookings.sqlite", {
+import { attachWeb } from "./web.js";
+mkdirSync("data", { recursive: true, mode: 0o700 });
+const { app, db } = createApp("data/bookings.sqlite", {
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
+  production: process.env.NODE_ENV === "production",
+  trustedProxy: process.env.TRUST_PROXY,
   baseUrl:
     process.env.APP_BASE_URL ||
     (process.argv.includes("--dev")
       ? "http://127.0.0.1:5173"
       : "http://127.0.0.1:3001"),
 });
-app.use(express.static("dist"));
-app.get("/{*path}", (req, res) => res.sendFile("index.html", { root: "dist" }));
-app.listen(process.env.PORT || 3001, "127.0.0.1", () =>
-  console.log("API and production site: http://127.0.0.1:3001"),
+if (!process.argv.includes("--dev")) {
+  const { render } = await import("../dist/server/entry-server.js");
+  attachWeb(app, {
+    render,
+    siteUrl: process.env.SITE_URL || "https://kmoeini.ir",
+    indexable: process.env.SEO_INDEXABLE === "true",
+  });
+}
+const server = app.listen(process.env.PORT || 3001, "127.0.0.1", () =>
+  console.log(
+    `API${process.argv.includes("--dev") ? "" : " and SSR site"}: http://127.0.0.1:${process.env.PORT || 3001}`,
+  ),
 );
+server.requestTimeout = 30000;
+server.headersTimeout = 15000;
+server.keepAliveTimeout = 5000;
+server.maxHeadersCount = 100;
+server.maxRequestsPerSocket = 100;
+for (const signal of ["SIGINT", "SIGTERM"])
+  process.once(signal, () => {
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  });

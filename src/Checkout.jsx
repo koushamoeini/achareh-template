@@ -54,7 +54,7 @@ export default function Checkout({ service: s, catalog, city, setCity }) {
   if (!s)
     return (
       <Empty title="خدمت انتخاب‌شده پیدا نشد">
-        <a href="#/services">بازگشت به خدمات</a>
+        <a href="/services">بازگشت به خدمات</a>
       </Empty>
     );
   async function applyCoupon(e) {
@@ -111,7 +111,7 @@ export default function Checkout({ service: s, catalog, city, setCity }) {
   }
   return (
     <div className="container page-content checkout-page">
-      <Breadcrumb items={[[s.name, `#/service/${s.id}`], ["ثبت سفارش"]]} />
+      <Breadcrumb items={[[s.name, `/service/${s.id}`], ["ثبت سفارش"]]} />
       <div className="page-title">
         <div>
           <h1>رزرو {s.name}</h1>
@@ -119,7 +119,7 @@ export default function Checkout({ service: s, catalog, city, setCity }) {
             جزئیات را مشخص کنید؛ قبل از پرداخت، همه‌چیز را یک‌بار مرور می‌کنیم.
           </p>
         </div>
-        <a className="text-link" href={`#/service/${s.id}`}>
+        <a className="text-link" href={`/service/${s.id}`}>
           <Icon name="ArrowRight" size={16} /> بازگشت به خدمت
         </a>
       </div>
@@ -413,7 +413,7 @@ export default function Checkout({ service: s, catalog, city, setCity }) {
                   onChange={(e) => setAgreed(e.target.checked)}
                 />
                 <span>
-                  <a href="#/terms" target="_blank" rel="noreferrer">
+                  <a href="/terms" target="_blank" rel="noreferrer">
                     شرایط سفارش
                   </a>{" "}
                   و آزمایشی‌بودن پرداخت را می‌پذیرم.

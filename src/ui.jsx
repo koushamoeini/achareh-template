@@ -109,7 +109,7 @@ export function Icon({ name, size = 20, ...props }) {
 }
 export function Brand() {
   return (
-    <a className="brand" href="#/" aria-label="خانه‌یار، صفحه اصلی">
+    <a className="brand" href="/" aria-label="خانه‌یار، صفحه اصلی">
       <span className="brand-mark">
         <Icon name="House" size={27} />
       </span>
@@ -138,7 +138,7 @@ export function Loading() {
 export function Breadcrumb({ items }) {
   return (
     <nav className="breadcrumb" aria-label="مسیر صفحه">
-      <a href="#/">خانه</a>
+      <a href="/">خانه</a>
       {items.map(([label, link], i) => (
         <React.Fragment key={i}>
           <Icon name="ChevronLeft" size={13} />
