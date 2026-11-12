@@ -11,14 +11,17 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js",
     "test": "npm run test:api && npm run test:ui",
-    "test:api": "node --test server/app.test.js server/payments.test.js",
+    "test:api": "node --test server/app.test.js server/payments.test.js server/security.test.js",
     "test:ui": "vitest run",
     "test:sandbox": "node --env-file-if-exists=.env server/sandbox-smoke.js",
     "format": "prettier --write src server package.json vite.config.js index.html README.md",
     "format:check": "prettier --check src server package.json vite.config.js index.html README.md"
   },
   "dependencies": {
+    "compression": "^1.8.2",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

@@ -53,7 +53,9 @@ export function createZarinpal({
         authority,
         amount: amountToman * 10,
       });
-      if (![100, 101].includes(data.code)) return { paid: false };
+      if (data.code === -51) return { paid: false };
+      if (![100, 101].includes(data.code))
+        throw new Error("پاسخ تأیید درگاه قابل اعتبارسنجی نیست.");
       if (data.ref_id == null) throw new Error("شماره مرجع پرداخت دریافت نشد.");
       return { paid: true, refId: String(data.ref_id) };
     },

@@ -1,9 +1,15 @@
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
-import { randomBytes, randomUUID, createHash } from "node:crypto";
+import {
+  randomBytes,
+  randomUUID,
+  createHash,
+  timingSafeEqual,
+} from "node:crypto";
 import { categories, services } from "./catalog.js";
 import { quote, cities, timeSlots } from "./pricing.js";
 import { createZarinpal } from "./zarinpal.js";
+import { protect } from "./security.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -11,46 +17,93 @@ const today = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tehran" });
 export function createApp(
   databasePath = ":memory:",
-  { gateway = createZarinpal(), baseUrl = "http://127.0.0.1:5173" } = {},
+  {
+    gateway = createZarinpal(),
+    baseUrl = "http://127.0.0.1:5173",
+    production = false,
+    trustedProxy = false,
+  } = {},
 ) {
   const origin = new URL(baseUrl).origin;
+  if (production && !origin.startsWith("https://"))
+    throw Error("Production requires an HTTPS APP_BASE_URL.");
   const db = new DatabaseSync(databasePath);
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, service TEXT, city TEXT, name TEXT, phone TEXT, address TEXT, date TEXT, created_at TEXT);
     CREATE TABLE IF NOT EXISTS order_details (booking_id TEXT PRIMARY KEY REFERENCES bookings(id), token_hash TEXT NOT NULL, slot TEXT NOT NULL, quantity INTEGER NOT NULL, coupon TEXT, subtotal INTEGER, discount INTEGER, total INTEGER, deposit INTEGER, status TEXT NOT NULL DEFAULT 'awaiting_payment');
     CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, booking_id TEXT REFERENCES bookings(id), authority TEXT UNIQUE, amount INTEGER NOT NULL, status TEXT NOT NULL, ref_id TEXT, created_at INTEGER NOT NULL);
     CREATE UNIQUE INDEX IF NOT EXISTS one_open_payment ON payments(booking_id) WHERE status IN ('requesting','pending');`);
+  db.exec(`CREATE TABLE IF NOT EXISTS browser_sessions (hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS browser_orders (session_hash TEXT REFERENCES browser_sessions(hash), booking_id TEXT REFERENCES bookings(id), PRIMARY KEY(session_hash,booking_id));`);
   const app = express();
-  app.disable("x-powered-by");
+  protect(app, { origin, production, trustedProxy });
   app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
   app.use(express.json({ limit: "12kb" }));
-  const attempts = new Map();
-  app.use("/api", (req, res, next) => {
-    if (req.method === "GET") return next();
-    const key = req.ip,
-      now = Date.now();
-    if (attempts.size > 1000)
-      for (const [ip, entry] of attempts)
-        if (now > entry.until) attempts.delete(ip);
-    const entry = attempts.get(key);
-    if (!entry || now > entry.until)
-      attempts.set(key, { count: 1, until: now + 60000 });
-    else if (++entry.count > 40)
-      return res.status(429).json({
-        error: "درخواست‌های زیادی ثبت شده است. یک دقیقه دیگر تلاش کنید.",
-      });
-    next();
-  });
+  const cookieName = production
+    ? "__Host-khaneyar_session"
+    : "khaneyar_session";
+  function sessionHash(req) {
+    const cookie = req
+      .get("Cookie")
+      ?.split(";")
+      .map((s) => s.trim())
+      .find((s) => s.startsWith(cookieName + "="))
+      ?.slice(cookieName.length + 1);
+    if (!cookie || !/^\w{64}$/.test(cookie)) return null;
+    const hash = digest(cookie);
+    return (
+      db
+        .prepare(
+          "SELECT hash FROM browser_sessions WHERE hash=? AND expires_at>?",
+        )
+        .get(hash, Date.now())?.hash || null
+    );
+  }
+  function ensureSession(req, res) {
+    let hash = sessionHash(req);
+    if (hash) return hash;
+    const token = randomBytes(32).toString("hex");
+    hash = digest(token);
+    db.prepare("INSERT INTO browser_sessions VALUES (?,?)").run(
+      hash,
+      Date.now() + 30 * 86400000,
+    );
+    res.cookie(cookieName, token, {
+      httpOnly: true,
+      secure: production,
+      sameSite: "lax",
+      maxAge: 30 * 86400000,
+      path: "/",
+    });
+    return hash;
+  }
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   function authorize(req, res, next) {
     if (!uuid.test(req.params.id))
       return res.status(404).json({ error: "سفارش پیدا نشد." });
     const row = db.prepare(orderQuery).get(req.params.id);
     const token = req.get("Authorization")?.replace(/^Bearer /, "");
-    if (!row || !token || digest(token) !== row.token_hash)
+    const session = sessionHash(req),
+      ownsSession =
+        session &&
+        db
+          .prepare(
+            "SELECT booking_id FROM browser_orders WHERE session_hash=? AND booking_id=?",
+          )
+          .get(session, req.params.id);
+    const ownsToken =
+      row &&
+      Date.parse(row.created_at) > Date.now() - 30 * 86400000 &&
+      typeof token === "string" &&
+      /^[a-f0-9]{64}$/.test(token) &&
+      timingSafeEqual(
+        Buffer.from(digest(token), "hex"),
+        Buffer.from(row.token_hash, "hex"),
+      );
+    if (!row || (!ownsToken && !ownsSession))
       return res
         .status(404)
         .json({ error: "سفارش پیدا نشد یا دسترسی ندارید." });
@@ -74,6 +127,36 @@ export function createApp(
   app.get("/api/services", (req, res) =>
     res.json({ categories, services, cities, timeSlots }),
   );
+  app.get("/api/orders", (req, res) => {
+    const session = sessionHash(req);
+    if (!session) return res.json([]);
+    const ids = db
+      .prepare(
+        "SELECT booking_id FROM browser_orders WHERE session_hash=? ORDER BY rowid DESC LIMIT 100",
+      )
+      .all(session);
+    res.json(
+      ids.map((x) => publicOrder(db.prepare(orderQuery).get(x.booking_id))),
+    );
+  });
+  app.post("/api/session/logout", (req, res) => {
+    const hash = sessionHash(req);
+    if (hash) {
+      db.prepare("UPDATE browser_sessions SET expires_at=0 WHERE hash=?").run(
+        hash,
+      );
+      db.prepare(
+        "UPDATE order_details SET token_hash=? WHERE booking_id IN (SELECT booking_id FROM browser_orders WHERE session_hash=?)",
+      ).run(digest(randomBytes(32).toString("hex")), hash);
+    }
+    res.clearCookie(cookieName, {
+      path: "/",
+      httpOnly: true,
+      secure: production,
+      sameSite: "lax",
+    });
+    res.json({ ok: true });
+  });
   app.post("/api/quote", (req, res) => {
     try {
       res.json(quote(req.body));
@@ -119,6 +202,7 @@ export function createApp(
         .json({ error: "نام، موبایل، نشانی و زمان مراجعه را بررسی کنید." });
     const id = randomUUID(),
       token = randomBytes(32).toString("hex");
+    const session = ensureSession(req, res);
     db.exec("BEGIN");
     try {
       db.prepare("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?)").run(
@@ -149,11 +233,20 @@ export function createApp(
       db.exec("ROLLBACK");
       throw e;
     }
+    db.prepare("INSERT INTO browser_orders VALUES (?,?)").run(session, id);
     res.status(201).json({ id, token, status: "awaiting_payment", ...pricing });
   });
   app.get("/api/bookings/:id", authorize, (req, res) =>
     res.json(publicOrder(req.order)),
   );
+  app.post("/api/bookings/:id/claim", authorize, (req, res) => {
+    const session = ensureSession(req, res);
+    db.prepare("INSERT OR IGNORE INTO browser_orders VALUES (?,?)").run(
+      session,
+      req.order.id,
+    );
+    res.json({ ok: true });
+  });
   app.post("/api/bookings/:id/cancel", authorize, (req, res) => {
     const active = db
       .prepare(
@@ -220,15 +313,14 @@ export function createApp(
       typeof authority !== "string" ||
       !/^S[a-zA-Z0-9]{20,60}$/.test(authority)
     )
-      return res.redirect(`${origin}/#/payment-result?state=invalid`);
+      return res.redirect(`${origin}/payment-result?state=invalid`);
     const payment = db
       .prepare("SELECT * FROM payments WHERE authority=?")
       .get(authority);
-    if (!payment)
-      return res.redirect(`${origin}/#/payment-result?state=invalid`);
+    if (!payment) return res.redirect(`${origin}/payment-result?state=invalid`);
     const redirect = (state) =>
       res.redirect(
-        `${origin}/#/payment-result?order=${payment.booking_id}&state=${state}`,
+        `${origin}/payment-result?order=${payment.booking_id}&state=${state}`,
       );
     if (payment.status === "paid") return redirect("paid");
     if (req.query.Status !== "OK") {
@@ -272,7 +364,13 @@ export function createApp(
   );
   app.use((err, req, res, next) =>
     res
-      .status(err.type === "entity.parse.failed" ? 400 : 500)
+      .status(
+        err.type === "entity.parse.failed"
+          ? 400
+          : err.type === "entity.too.large"
+            ? 413
+            : 500,
+      )
       .json({ error: "درخواست قابل پردازش نیست. دوباره تلاش کنید." }),
   );
   return { app, db };
