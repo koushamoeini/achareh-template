@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApp } from './app.js';
+
+test('catalog and booking validation, persistence, and private data boundary', async () => {
+ const dir=mkdtempSync(join(tmpdir(),'khaneyar-'));
+ const path=join(dir,'test.sqlite');
+ const {app,db}=createApp(path);
+ const server=app.listen(0,'127.0.0.1');
+ await new Promise(resolve=>server.on('listening',resolve));
+ const base=`http://127.0.0.1:${server.address().port}`;
+ try {
+  const catalog=await (await fetch(base+'/api/services')).json();
+  assert.equal(catalog.services.length,8);
+  const booking={service:'home-clean',city:'تهران',name:'کاربر آزمایشی',phone:'09123456789',address:'نشانی فرضی برای آزمایش',date:'2099-01-01'};
+  const post=body=>fetch(base+'/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  for (const bad of [{...booking,phone:'123'},{...booking,service:'unknown'},{...booking,date:'2000-01-01'},{...booking,city:'unknown'},{...booking,address:'x'},{...booking,name:123}]) {
+   assert.equal((await post(bad)).status,400);
+  }
+  const response=await post(booking);
+  assert.equal(response.status,201);
+  const result=await response.json();
+  assert.match(result.id,/^[a-f0-9-]{36}$/);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM bookings').get().n,1);
+  assert.equal((await fetch(base+'/api/bookings')).status,404);
+  db.close();
+  const reopened=createApp(path);
+  assert.equal(reopened.db.prepare('SELECT name FROM bookings WHERE id = ?').get(result.id).name,booking.name);
+  reopened.db.close();
+ } finally {
+  await new Promise(resolve=>server.close(resolve));
+  if(db.isOpen) db.close();
+  rmSync(dir,{recursive:true});
+ }
+});
