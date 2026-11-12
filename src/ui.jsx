@@ -1,0 +1,154 @@
+import React from "react";
+import {
+  House,
+  ArrowUpLeft,
+  MapPin,
+  ClipboardList,
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  ShieldCheck,
+  Wallet,
+  Headphones,
+  CalendarCheck,
+  LayoutGrid,
+  Sparkles,
+  Wrench,
+  Hammer,
+  Truck,
+  Heart,
+  Sprout,
+  Wind,
+  Armchair,
+  Droplets,
+  Zap,
+  Star,
+  UsersRound,
+  Plus,
+  X,
+  Menu,
+  ChevronDown,
+  ChevronLeft,
+  Clock,
+  SlidersHorizontal,
+  CreditCard,
+  Bookmark,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  LoaderCircle,
+  Phone,
+  ReceiptText,
+  TicketPercent,
+  Info,
+  LogOut,
+  Copy,
+  ArrowUp,
+  Minus,
+  PackageCheck,
+  CheckCheck,
+} from "lucide-react";
+const icons = {
+  House,
+  ArrowUpLeft,
+  MapPin,
+  ClipboardList,
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  ShieldCheck,
+  Wallet,
+  Headphones,
+  CalendarCheck,
+  LayoutGrid,
+  Sparkles,
+  Wrench,
+  Hammer,
+  Truck,
+  Heart,
+  Sprout,
+  Wind,
+  Armchair,
+  Droplets,
+  Zap,
+  Star,
+  UsersRound,
+  Plus,
+  X,
+  Menu,
+  ChevronDown,
+  ChevronLeft,
+  Clock,
+  SlidersHorizontal,
+  CreditCard,
+  Bookmark,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  LoaderCircle,
+  Phone,
+  ReceiptText,
+  TicketPercent,
+  Info,
+  LogOut,
+  Copy,
+  ArrowUp,
+  Minus,
+  PackageCheck,
+  CheckCheck,
+};
+export function Icon({ name, size = 20, ...props }) {
+  const Component = icons[name] || Wrench;
+  return (
+    <Component size={size} strokeWidth={1.7} aria-hidden="true" {...props} />
+  );
+}
+export function Brand() {
+  return (
+    <a className="brand" href="#/" aria-label="خانه‌یار، صفحه اصلی">
+      <span className="brand-mark">
+        <Icon name="House" size={27} />
+      </span>
+      <span>
+        خانه‌یار<small>خدمات خانه و زندگی</small>
+      </span>
+    </a>
+  );
+}
+export function Empty({ icon = "Search", title, children }) {
+  return (
+    <div className="empty-state">
+      <Icon name={icon} size={38} />
+      <h2>{title}</h2>
+      {children}
+    </div>
+  );
+}
+export function Loading() {
+  return (
+    <div className="loading" role="status">
+      <Icon name="LoaderCircle" className="spin" /> در حال دریافت اطلاعات…
+    </div>
+  );
+}
+export function Breadcrumb({ items }) {
+  return (
+    <nav className="breadcrumb" aria-label="مسیر صفحه">
+      <a href="#/">خانه</a>
+      {items.map(([label, link], i) => (
+        <React.Fragment key={i}>
+          <Icon name="ChevronLeft" size={13} />
+          {link ? (
+            <a href={link}>{label}</a>
+          ) : (
+            <span aria-current="page">{label}</span>
+          )}
+        </React.Fragment>
+      ))}
+    </nav>
+  );
+}
