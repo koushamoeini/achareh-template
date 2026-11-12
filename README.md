@@ -27,7 +27,7 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 - Three-step reservation: quantity, Persian date labels, arrival window, address, contact details, discount code and cost review.
 - Server-calculated prices and `KHANE10` discount: 10%, capped at 100,000 toman. The fixed 50,000 toman reservation deposit is part of the total, not an extra fee.
 - **Actual Zarinpal sandbox integration**: payment request, gateway redirect, server verification, receipt reference, retry after failure/cancellation and idempotent callbacks.
-- Private order retrieval using a per-order bearer token; unpaid order cancellation with confirmation; printable sandbox receipts.
+- Private order retrieval using an HttpOnly session cookie; unpaid order cancellation with confirmation; printable sandbox receipts.
 - Help, service guides, terms and privacy pages; reduced-motion support and visible keyboard focus.
 
 ## Zarinpal sandbox
@@ -59,7 +59,7 @@ All application prices are in **toman**; the adapter multiplies by ten and expli
 ```sh
 npm test
 npm run format:check
-npm run build
+npm run test:production
 ```
 
 `npm test` runs API/database tests and jsdom interaction tests. Coverage includes persistent orders, access boundaries, server-owned amounts, discount caps, failed/cancelled payments, repeated callbacks, gateway errors, currency conversion, mega-menu keyboard behavior, Arabic/Persian search, catalog sorting and retry without duplicate booking.
@@ -76,7 +76,7 @@ It creates an isolated in-memory order, requests a sandbox authority, confirms a
 
 | Area                                 | Files                                               |
 | ------------------------------------ | --------------------------------------------------- |
-| App shell and hash routes            | `src/main.jsx`                                      |
+| App shell and History API routes     | `src/App.jsx`, `src/main.jsx`                       |
 | Search and mega menu                 | `src/Header.jsx`                                    |
 | Home, catalog and service details    | `src/Home.jsx`, `src/Catalog.jsx`, `src/Detail.jsx` |
 | Reservation, orders and receipts     | `src/Checkout.jsx`, `src/Orders.jsx`                |
@@ -86,19 +86,19 @@ It creates an isolated in-memory order, requests a sandbox authority, confirms a
 | SQLite API and migrations            | `server/app.js`                                     |
 | Zarinpal sandbox adapter             | `server/zarinpal.js`                                |
 
-Hash routes allow refresh and direct linking without a hosting rewrite. Payment callbacks use a real server route and redirect back to the app. A partial unique index prevents multiple pending payments for the same booking. Request timeouts, write throttling, parameterized SQL, hashed order tokens and no-store API responses are included.
+Production public pages are server-rendered and use real paths such as `/service/plumbing`. Express must serve the app, including deep links; a static `dist/` upload will not provide SSR or the booking API. Legacy hash links are migrated in the browser. Payment callbacks use a real server route and redirect back to the app. A partial unique index prevents multiple pending payments for the same booking. Request timeouts, write throttling, parameterized SQL, hashed order tokens and no-store API responses are included.
 
 ### API
 
-| Endpoint                          | Purpose                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `GET /api/services`               | Catalog, cities and arrival windows                                     |
-| `POST /api/quote`                 | Calculate `{service, quantity, coupon}` server-side                     |
-| `POST /api/bookings`              | Create an order; returns `{id, token, ...pricing}`                      |
-| `GET /api/bookings/:id`           | Read an order with `Authorization: Bearer <token>`                      |
-| `POST /api/bookings/:id/payments` | Request/resume a Zarinpal sandbox session; bearer token required        |
-| `POST /api/bookings/:id/cancel`   | Cancel an unpaid order without an active payment; bearer token required |
-| `GET /api/payments/callback`      | Receive `Authority` and `Status`, verify with the gateway and redirect  |
+| Endpoint                          | Purpose                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /api/services`               | Catalog, cities and arrival windows                                                                    |
+| `POST /api/quote`                 | Calculate `{service, quantity, coupon}` server-side                                                    |
+| `POST /api/bookings`              | Create an order; returns `{id, token, ...pricing}`                                                     |
+| `GET /api/bookings/:id`           | Read an order with the private session cookie or legacy bearer credential                              |
+| `POST /api/bookings/:id/payments` | Request/resume a Zarinpal sandbox session; private session or legacy bearer credential required        |
+| `POST /api/bookings/:id/cancel`   | Cancel an unpaid order without an active payment; private session or legacy bearer credential required |
+| `GET /api/payments/callback`      | Receive `Authority` and `Status`, verify with the gateway and redirect                                 |
 
 Bookings accept `{service, city, name, phone, address, date, slot, quantity, coupon}`. Client-supplied amounts are ignored. Private order data is never exposed through a public list or an order ID alone.
 
@@ -106,7 +106,7 @@ Bookings accept `{service, city, name, phone, address, date, slot, quantity, cou
 
 SQLite persists to `data/bookings.sqlite`, excluded from Git. Existing base booking tables are retained; new order-details/payment tables are added automatically. Orders from the first template version have no access token and are not recoverable through the new private-orders UI.
 
-Browser storage holds saved services, selected city and private order references. No card details are collected. There is no phone login, SMS, cross-device recovery, real provider assignment, real money movement or refund API. Paid reservations cannot be cancelled through the unpaid-cancellation action. Use fictional personal data. This is a portfolio application, not an operating service business; prices, ratings and capacity are illustrative. Node's built-in SQLite API emits an experimental warning.
+Browser storage holds saved services, selected city and non-secret order references. New order credentials use 30-day HttpOnly session cookies, Secure and host-scoped in production. Legacy bearer tokens are migrated to sessions and removed from browser storage after a successful claim. No card details are collected. There is no phone login, SMS, cross-device recovery, real provider assignment, real money movement or refund API. Paid reservations cannot be cancelled through the unpaid-cancellation action. Use fictional personal data. This is a portfolio application, not an operating service business; prices, ratings and capacity are illustrative. Node's built-in SQLite API emits an experimental warning.
 
 ## Design and credits
 
@@ -116,3 +116,13 @@ A compact marketplace layout with service-first navigation, terracotta accents, 
 - Icons: [Lucide](https://lucide.dev), ISC license.
 - Typeface: [Vazirmatn](https://github.com/rastikerdar/vazirmatn), locally bundled variable WOFF2 with a Tahoma fallback. The SIL Open Font License is included at `public/fonts/OFL.txt`. No external font request is needed.
 - Payment references: [official sandbox documentation](https://www.zarinpal.com/docs/paymentGateway/sandBox), [connection and verification](https://www.zarinpal.com/docs/paymentGateway/connectToGateway), [error codes](https://www.zarinpal.com/docs/paymentGateway/errorList).
+
+## SEO and security
+
+Production SSR, real service URLs, canonical links, Open Graph tags, Service/Breadcrumb JSON-LD, sitemap, robots rules, proper 404s and private-page noindex are implemented. The plumbing page includes specific content for تعمیر لوله‌کشی and رفع نشتی آب. The production origin is **https://kmoeini.ir**; preview is noindex until `SEO_INDEXABLE=true` is explicitly configured.
+
+Helmet, nonce-based CSP, same-origin JSON writes, request throttling, body limits, session isolation/expiry/logout and server-side payment verification are tested. These changes are hardening, not a security certification or ranking guarantee.
+
+See [deployment, launch, SEO and security guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). Configure real DNS/TLS, inspect the HTTPS deployment and verify Search Console ownership before submitting the sitemap. No live deployment or Search Console setup was performed.
+
+Additional endpoints: `GET /api/orders` lists only the current session?s orders; `POST /api/session/logout` revokes its access; `POST /api/bookings/:id/claim` migrates an authorized legacy order into the session. The bearer credential returned by the creation API is retained for legacy/API compatibility with a 30-day validity; new browser UI code does not persist it.
