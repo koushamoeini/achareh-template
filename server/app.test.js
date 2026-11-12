@@ -14,7 +14,7 @@ test("catalog and booking validation, persistence, and private data boundary", a
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const catalog = await (await fetch(base + "/api/services")).json();
-    assert.equal(catalog.services.length, 8);
+    assert.equal(catalog.services.length, 16);
     const booking = {
       service: "home-clean",
       city: "تهران",
@@ -43,6 +43,15 @@ test("catalog and booking validation, persistence, and private data boundary", a
     assert.equal(response.status, 201);
     const result = await response.json();
     assert.match(result.id, /^[a-f0-9-]{36}$/);
+    assert.equal(
+      (await fetch(base + `/api/bookings/${result.id}`)).status,
+      404,
+    );
+    const authorized = await fetch(base + `/api/bookings/${result.id}`, {
+      headers: { Authorization: `Bearer ${result.token}` },
+    });
+    assert.equal(authorized.status, 200);
+    assert.equal((await authorized.json()).token_hash, undefined);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM bookings").get().n, 1);
     assert.equal((await fetch(base + "/api/bookings")).status, 404);
     db.close();
