@@ -27,7 +27,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 - Three-step reservation: quantity, Persian date labels, arrival window, address, contact details, discount code and cost review.
 - Server-calculated prices and `KHANE10` discount: 10%, capped at 100,000 toman. The fixed 50,000 toman reservation deposit is part of the total, not an extra fee.
 - **Actual Zarinpal sandbox integration**: payment request, gateway redirect, server verification, receipt reference, retry after failure/cancellation and idempotent callbacks.
-- Private order retrieval using an HttpOnly session cookie; unpaid order cancellation with confirmation; printable sandbox receipts.
+- Registration and password login using an Iranian mobile number; account-bound orders across devices, private HttpOnly sessions, password changes, unpaid-order cancellation and printable sandbox receipts.
+- Interactive Leaflet/OpenStreetMap address selection, optional device location, required map point/street/plaque, optional unit/postal code and an account address book.
 - Help, service guides, terms and privacy pages; reduced-motion support and visible keyboard focus.
 
 ## Zarinpal sandbox
@@ -94,7 +95,7 @@ Production public pages are server-rendered and use real paths such as `/service
 | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `GET /api/services`               | Catalog, cities and arrival windows                                                                    |
 | `POST /api/quote`                 | Calculate `{service, quantity, coupon}` server-side                                                    |
-| `POST /api/bookings`              | Create an order; returns `{id, token, ...pricing}`                                                     |
+| `POST /api/bookings`              | Create an order; returns `{id, ...pricing}` after account login                                        |
 | `GET /api/bookings/:id`           | Read an order with the private session cookie or legacy bearer credential                              |
 | `POST /api/bookings/:id/payments` | Request/resume a Zarinpal sandbox session; private session or legacy bearer credential required        |
 | `POST /api/bookings/:id/cancel`   | Cancel an unpaid order without an active payment; private session or legacy bearer credential required |
@@ -106,7 +107,7 @@ Bookings accept `{service, city, name, phone, address, date, slot, quantity, cou
 
 SQLite persists to `data/bookings.sqlite`, excluded from Git. Existing base booking tables are retained; new order-details/payment tables are added automatically. Orders from the first template version have no access token and are not recoverable through the new private-orders UI.
 
-Browser storage holds saved services, selected city and non-secret order references. New order credentials use 30-day HttpOnly session cookies, Secure and host-scoped in production. Legacy bearer tokens are migrated to sessions and removed from browser storage after a successful claim. No card details are collected. There is no phone login, SMS, cross-device recovery, real provider assignment, real money movement or refund API. Paid reservations cannot be cancelled through the unpaid-cancellation action. Use fictional personal data. This is a portfolio application, not an operating service business; prices, ratings and capacity are illustrative. Node's built-in SQLite API emits an experimental warning.
+Browser storage holds saved services, selected city and non-secret order references. New order credentials use 30-day HttpOnly session cookies, Secure and host-scoped in production. Legacy bearer tokens are migrated to sessions and removed from browser storage after a successful claim. No card details are collected. Mobile-number/password login and cross-device account access are implemented. SMS verification, forgotten-password recovery, real provider assignment, real money movement and refunds are not implemented. Paid reservations cannot be cancelled through the unpaid-cancellation action. Use fictional personal data. This is a portfolio application, not an operating service business; prices, ratings and capacity are illustrative. Node's built-in SQLite API emits an experimental warning.
 
 ## Design and credits
 
@@ -125,4 +126,6 @@ Helmet, nonce-based CSP, same-origin JSON writes, request throttling, body limit
 
 See [deployment, launch, SEO and security guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). Configure real DNS/TLS, inspect the HTTPS deployment and verify Search Console ownership before submitting the sitemap. No live deployment or Search Console setup was performed.
 
-Additional endpoints: `GET /api/orders` lists only the current session?s orders; `POST /api/session/logout` revokes its access; `POST /api/bookings/:id/claim` migrates an authorized legacy order into the session. The bearer credential returned by the creation API is retained for legacy/API compatibility with a 30-day validity; new browser UI code does not persist it.
+Additional endpoints: `GET /api/orders` lists only the current session?s orders; `POST /api/session/logout` revokes its access; `POST /api/bookings/:id/claim` migrates an authorized legacy order into the session. New bookings require a registered account and do not return a bearer credential. Legacy anonymous records remain stored and can be claimed only through their existing authorized browser.
+
+For the current mobile/account/map release and exact deployed service, see [account and deployment update](docs/ACCOUNT-AND-MOBILE-UPDATE.md).
