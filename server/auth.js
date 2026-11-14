@@ -1,0 +1,211 @@
+import {
+  randomBytes,
+  randomUUID,
+  createHash,
+  scrypt as scryptCallback,
+  timingSafeEqual,
+} from "node:crypto";
+import { promisify } from "node:util";
+import { rateLimit } from "express-rate-limit";
+import { latinDigits } from "../shared/location.js";
+const scrypt = promisify(scryptCallback),
+  digest = (value) => createHash("sha256").update(value).digest("hex");
+const ttl = 30 * 86400000;
+const passwordValid = (value) =>
+  typeof value === "string" &&
+  value.length >= 10 &&
+  value.length <= 128 &&
+  Buffer.byteLength(value, "utf8") <= 256;
+async function hashPassword(password, salt = randomBytes(16).toString("hex")) {
+  const key = await scrypt(password, salt, 64, {
+    N: 32768,
+    r: 8,
+    p: 1,
+    maxmem: 64 * 1024 * 1024,
+  });
+  return `scrypt$32768$${salt}$${key.toString("hex")}`;
+}
+async function checkPassword(password, stored) {
+  const [, cost, salt, expected] = stored.split("$");
+  if (cost !== "32768" || !salt || !expected) return false;
+  const actual = await hashPassword(password, salt);
+  return timingSafeEqual(
+    Buffer.from(actual.split("$")[3], "hex"),
+    Buffer.from(expected, "hex"),
+  );
+}
+const dummy = await hashPassword("not-a-real-account-password");
+export function installAuth(
+  app,
+  db,
+  { production = false, claimGuestOrders = () => {} } = {},
+) {
+  db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS account_sessions (hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS user_orders (booking_id TEXT PRIMARY KEY REFERENCES bookings(id),user_id TEXT NOT NULL REFERENCES users(id));
+ CREATE INDEX IF NOT EXISTS user_orders_owner ON user_orders(user_id);`);
+  const cookieName = production
+    ? "__Host-khaneyar_account"
+    : "khaneyar_account";
+  const cookieOptions = {
+    path: "/",
+    httpOnly: true,
+    secure: production,
+    sameSite: "lax",
+  };
+  function session(req) {
+    const raw = req
+      .get("Cookie")
+      ?.split(";")
+      .map((x) => x.trim())
+      .find((x) => x.startsWith(cookieName + "="))
+      ?.slice(cookieName.length + 1);
+    if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
+    return (
+      db
+        .prepare(
+          "SELECT s.hash,u.id,u.name,u.phone FROM account_sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>?",
+        )
+        .get(digest(raw), Date.now()) || null
+    );
+  }
+  function publicUser(row) {
+    return row ? { id: row.id, name: row.name, phone: row.phone } : null;
+  }
+  function createSession(req, res, user) {
+    const previous = session(req);
+    if (previous)
+      db.prepare("DELETE FROM account_sessions WHERE hash=?").run(
+        previous.hash,
+      );
+    const token = randomBytes(32).toString("hex");
+    db.prepare("INSERT INTO account_sessions VALUES (?,?,?)").run(
+      digest(token),
+      user.id,
+      Date.now() + ttl,
+    );
+    res.cookie(cookieName, token, { ...cookieOptions, maxAge: ttl });
+    claimGuestOrders(req, user.id);
+  }
+  function required(req, res, next) {
+    const user = session(req);
+    if (!user)
+      return res.status(401).json({
+        error: "برای ثبت و پرداخت سفارش، ابتدا وارد حساب خود شوید.",
+        code: "AUTH_REQUIRED",
+      });
+    req.user = user;
+    next();
+  }
+  const loginLimit = rateLimit({
+    windowMs: 15 * 60000,
+    limit: 12,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: {
+      error: "تلاش‌های ورود زیاد است. ۱۵ دقیقه دیگر دوباره امتحان کنید.",
+    },
+  });
+  const signupLimit = rateLimit({
+    windowMs: 60 * 60000,
+    limit: 8,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "تعداد ثبت‌نام‌ها زیاد است. یک ساعت دیگر امتحان کنید." },
+  });
+  app.get("/api/auth/me", (req, res) =>
+    res.json({ user: publicUser(session(req)) }),
+  );
+  app.post("/api/auth/register", signupLimit, async (req, res) => {
+    const { name, password } = req.body ?? {},
+      phone = latinDigits(req.body?.phone).trim();
+    if (
+      typeof name !== "string" ||
+      name.trim().length < 3 ||
+      name.trim().length > 100 ||
+      !/^09\d{9}$/.test(phone) ||
+      !passwordValid(password)
+    )
+      return res.status(400).json({
+        error:
+          "نام کامل، شماره موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید.",
+      });
+    if (db.prepare("SELECT id FROM users WHERE phone=?").get(phone))
+      return res.status(409).json({
+        error: "با این اطلاعات ثبت‌نام ممکن نشد. اگر حساب دارید، وارد شوید.",
+      });
+    const passwordHash = await hashPassword(password),
+      id = randomUUID();
+    try {
+      db.prepare("INSERT INTO users VALUES (?,?,?,?,?)").run(
+        id,
+        name.trim(),
+        phone,
+        passwordHash,
+        new Date().toISOString(),
+      );
+    } catch (e) {
+      if (e.code?.startsWith("ERR_SQLITE"))
+        return res
+          .status(409)
+          .json({ error: "ثبت‌نام انجام نشد. اطلاعات را بررسی کنید." });
+      throw e;
+    }
+    const user = { id, name: name.trim(), phone };
+    createSession(req, res, user);
+    res.status(201).json({ user });
+  });
+  app.post("/api/auth/login", loginLimit, async (req, res) => {
+    const phone = latinDigits(req.body?.phone).trim(),
+      password = req.body?.password;
+    if (
+      typeof password !== "string" ||
+      password.length > 128 ||
+      Buffer.byteLength(password, "utf8") > 256
+    )
+      return res
+        .status(401)
+        .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
+    const user = /^09\d{9}$/.test(phone)
+      ? db.prepare("SELECT * FROM users WHERE phone=?").get(phone)
+      : null;
+    const valid = await checkPassword(password, user?.password_hash || dummy);
+    if (!user || !valid)
+      return res
+        .status(401)
+        .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
+    createSession(req, res, user);
+    res.json({ user: publicUser(user) });
+  });
+  app.post("/api/auth/logout", (req, res) => {
+    const current = session(req);
+    if (current)
+      db.prepare("DELETE FROM account_sessions WHERE hash=?").run(current.hash);
+    res.clearCookie(cookieName, cookieOptions);
+    res.json({ ok: true });
+  });
+  app.post("/api/auth/password", required, loginLimit, async (req, res) => {
+    const { currentPassword, newPassword } = req.body ?? {};
+    if (
+      typeof currentPassword !== "string" ||
+      currentPassword.length > 128 ||
+      !passwordValid(newPassword)
+    )
+      return res
+        .status(400)
+        .json({ error: "رمز فعلی و رمز جدید معتبر وارد کنید." });
+    const user = db.prepare("SELECT * FROM users WHERE id=?").get(req.user.id);
+    if (!(await checkPassword(currentPassword, user.password_hash)))
+      return res.status(400).json({ error: "رمز فعلی نادرست است." });
+    const hashed = await hashPassword(newPassword);
+    db.prepare("UPDATE users SET password_hash=? WHERE id=?").run(
+      hashed,
+      user.id,
+    );
+    db.prepare("DELETE FROM account_sessions WHERE user_id=?").run(user.id);
+    createSession(req, res, user);
+    res.json({ ok: true });
+  });
+  return { session, required, publicUser };
+}

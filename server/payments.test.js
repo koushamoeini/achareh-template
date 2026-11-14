@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { createZarinpal } from "./zarinpal.js";
+import { startTestApp, testAddress } from "./test-support.js";
 
 test("Zarinpal HTTP 401/code -51 is definitive failure; server errors remain unverified", async () => {
   const unpaid = createZarinpal({
@@ -36,27 +37,23 @@ test("Zarinpal HTTP 401/code -51 is definitive failure; server errors remain unv
 });
 
 async function setup(t, gateway) {
-  const { app, db } = createApp(":memory:", { gateway });
-  const server = app.listen(0, "127.0.0.1");
-  await new Promise((r) => server.on("listening", r));
-  t.after(async () => {
-    await new Promise((r) => server.close(r));
-    db.close();
+  const { client, db } = await startTestApp(t, { gateway });
+  const account = client();
+  await account.request("/api/auth/register", {
+    name: "کاربر آزمایش",
+    phone: "09123456789",
+    password: "test-payment-password",
   });
-  const base = `http://127.0.0.1:${server.address().port}`;
   const request = (path, body, token) =>
-    fetch(base + path, {
-      method: body === undefined ? "GET" : "POST",
-      redirect: "manual",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    });
+    account.request(
+      path,
+      body,
+      token ? { Authorization: `Bearer ${token}` } : {},
+    );
   const book = async (extra = {}) =>
     (
       await request("/api/bookings", {
+        ...testAddress,
         service: "home-clean",
         city: "تهران",
         name: "کاربر تست",
@@ -117,8 +114,8 @@ test("server owns price, discount and deposit; cancelled order cannot pay", asyn
   assert.equal(order.deposit, 50000);
   assert.equal(order.discount, 78000);
   assert.equal(
-    (await request(`/api/bookings/${order.id}/cancel`, {}, "wrong")).status,
-    404,
+    (await request(`/api/bookings/${order.id}`, undefined, "wrong")).status,
+    200,
   );
   assert.equal(
     (await request(`/api/bookings/${order.id}/cancel`, {}, order.token)).status,

@@ -19,7 +19,7 @@ export function protect(
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.cspNonce}'`],
           styleSrc: ["'self'"],
-          imgSrc: ["'self'", "data:"],
+          imgSrc: ["'self'", "data:", "https://tile.openstreetmap.org"],
           fontSrc: ["'self'"],
           connectSrc: ["'self'"],
           objectSrc: ["'none'"],
@@ -29,7 +29,7 @@ export function protect(
           upgradeInsecureRequests: production ? [] : null,
         },
       },
-      referrerPolicy: { policy: "no-referrer" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       strictTransportSecurity: production
         ? { maxAge: 31536000, includeSubDomains: false }
         : false,
@@ -39,7 +39,7 @@ export function protect(
   app.use((req, res, next) => {
     res.set(
       "Permissions-Policy",
-      "camera=(), microphone=(), geolocation=(), payment=()",
+      "camera=(), microphone=(), geolocation=(self), payment=()",
     );
     next();
   });

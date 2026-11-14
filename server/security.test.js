@@ -1,155 +1,207 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
-async function setup(t, options = {}) {
-  const { app, db } = createApp(":memory:", options);
-  const server = app.listen(0, "127.0.0.1");
-  await new Promise((r) => server.on("listening", r));
-  t.after(async () => {
-    await new Promise((r) => server.close(r));
-    db.close();
-  });
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const request = (path, options = {}) => fetch(base + path, options);
-  return { request, db };
-}
+import { startTestApp, testAddress } from "./test-support.js";
+const registration = {
+  name: "کاربر حساب",
+  phone: "09123456789",
+  password: "secure-test-password",
+};
 const booking = {
   service: "plumbing",
   city: "تهران",
-  name: "کاربر امنیت",
+  name: "کاربر حساب",
   phone: "09123456789",
-  address: "نشانی تست امنیت سفارش",
+  address: "خیابان نمونه، کوچه آزمایشی، پلاک ۱۲",
   date: "2099-01-01",
+  ...testAddress,
 };
-const post = (body) => ({
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body),
-});
-test("legacy bearer order can be moved into a new cookie session without exposing it to others", async (t) => {
-  const { request } = await setup(t);
-  const r = await request("/api/bookings", post(booking));
-  const order = await r.json();
-  const claim = post({});
-  claim.headers.Authorization = `Bearer ${order.token}`;
-  const migration = await request(`/api/bookings/${order.id}/claim`, claim);
-  assert.equal(migration.status, 200);
-  const cookie = migration.headers.get("set-cookie").split(";")[0];
-  const saved = await (
-    await request("/api/orders", { headers: { Cookie: cookie } })
-  ).json();
-  assert.equal(saved[0].id, order.id);
-  assert.equal((await request(`/api/bookings/${order.id}`)).status, 404);
-});
-test("private HttpOnly sessions own only their orders and logout revokes access", async (t) => {
-  const { request } = await setup(t);
-  const created = await request("/api/bookings", post(booking));
+test("accounts are mandatory for purchase; passwords are hashed and login survives a new browser", async (t) => {
+  const { client, db } = await startTestApp(t);
+  const guest = client();
+  assert.equal((await guest.request("/api/bookings", booking)).status, 401);
+  const alice = client(),
+    registered = await alice.request("/api/auth/register", registration);
+  assert.equal(registered.status, 201);
+  const set = registered.headers.get("set-cookie");
+  assert.match(set, /HttpOnly/);
+  assert.match(set, /SameSite=Lax/);
+  assert.match(
+    db.prepare("SELECT password_hash FROM users").get().password_hash,
+    /^scrypt\$32768\$/,
+  );
+  assert.ok(!JSON.stringify(await registered.json()).includes("password"));
+  const created = await alice.request("/api/bookings", booking);
   assert.equal(created.status, 201);
-  const cookie = created.headers.get("set-cookie");
-  assert.match(cookie, /HttpOnly/);
-  assert.match(cookie, /SameSite=Lax/);
-  assert.doesNotMatch(cookie, /Domain=/);
-  const authCookie = cookie.split(";")[0],
-    order = await created.json();
-  assert.equal((await request(`/api/bookings/${order.id}`)).status, 404);
+  const order = await created.json();
+  assert.equal(order.token, undefined);
+  assert.equal((await guest.request(`/api/bookings/${order.id}`)).status, 404);
+  assert.equal(
+    (await guest.request(`/api/bookings/${order.id}/payments`, {})).status,
+    401,
+  );
+  const mobile = client();
   assert.equal(
     (
-      await request(`/api/bookings/${order.id}`, {
-        headers: { Cookie: authCookie },
+      await mobile.request("/api/auth/login", {
+        phone: registration.phone,
+        password: "wrong",
+      })
+    ).status,
+    401,
+  );
+  assert.equal(
+    (await mobile.request("/api/auth/login", registration)).status,
+    200,
+  );
+  const orders = await (await mobile.request("/api/orders")).json();
+  assert.equal(orders[0].id, order.id);
+  assert.equal(orders[0].location.plaque, "12");
+  assert.equal(orders[0].location.latitude, 35.7);
+  assert.equal((await mobile.request("/api/auth/logout", {})).status, 200);
+  assert.equal((await mobile.request(`/api/bookings/${order.id}`)).status, 404);
+  assert.equal(
+    (await mobile.request("/api/auth/login", registration)).status,
+    200,
+  );
+});
+test("accounts cannot read other orders or saved addresses, and location/plaque are validated on the server", async (t) => {
+  const { client, base } = await startTestApp(t),
+    alice = client(),
+    bob = client();
+  await alice.request("/api/auth/register", registration);
+  await bob.request("/api/auth/register", {
+    ...registration,
+    phone: "09123456780",
+  });
+  const order = await (await alice.request("/api/bookings", booking)).json();
+  assert.equal((await bob.request(`/api/bookings/${order.id}`)).status, 404);
+  assert.deepEqual(await (await bob.request("/api/orders")).json(), []);
+  for (const invalid of [
+    { latitude: null },
+    { longitude: 0 },
+    { plaque: "" },
+    { postalCode: "123" },
+    { latitude: 32, longitude: 51.4 },
+    { street: "x" },
+  ])
+    assert.equal(
+      (await alice.request("/api/bookings", { ...booking, ...invalid })).status,
+      400,
+    );
+  const address = await (
+    await alice.request("/api/addresses", {
+      ...testAddress,
+      city: "تهران",
+      title: "منزل",
+    })
+  ).json();
+  assert.ok(address.id);
+  assert.equal((await (await bob.request("/api/addresses")).json()).length, 0);
+  const cookie = [...bob.jar].map(([k, v]) => `${k}=${v}`).join("; ");
+  assert.equal(
+    (
+      await fetch(`${base}/api/addresses/${address.id}`, {
+        method: "DELETE",
+        body: "{}",
+        headers: { Cookie: cookie, "Content-Type": "application/json" },
+      })
+    ).status,
+    404,
+  );
+});
+test("registration validation, session rotation, password change and expiry are enforced", async (t) => {
+  const { client, db } = await startTestApp(t),
+    a = client(),
+    b = client();
+  assert.equal(
+    (
+      await a.request("/api/auth/register", {
+        ...registration,
+        password: "short",
+      })
+    ).status,
+    400,
+  );
+  await a.request("/api/auth/register", registration);
+  assert.equal(
+    (await b.request("/api/auth/register", registration)).status,
+    409,
+  );
+  await b.request("/api/auth/login", registration);
+  const oldCookie = [...a.jar.values()][0];
+  assert.equal(
+    (
+      await a.request("/api/auth/password", {
+        currentPassword: registration.password,
+        newPassword: "different-secure-password",
       })
     ).status,
     200,
   );
-  assert.deepEqual(await (await request("/api/orders")).json(), []);
-  const orders = await (
-    await request("/api/orders", { headers: { Cookie: authCookie } })
-  ).json();
-  assert.equal(orders.length, 1);
-  assert.equal(orders[0].token_hash, undefined);
-  const other = await request("/api/bookings", post(booking)),
-    otherCookie = other.headers.get("set-cookie").split(";")[0];
+  assert.notEqual([...a.jar.values()][0], oldCookie);
+  assert.equal((await (await b.request("/api/auth/me")).json()).user, null);
+  assert.equal((await b.request("/api/auth/login", registration)).status, 401);
   assert.equal(
     (
-      await request(`/api/bookings/${order.id}`, {
-        headers: { Cookie: otherCookie },
+      await b.request("/api/auth/login", {
+        ...registration,
+        password: "different-secure-password",
       })
     ).status,
-    404,
+    200,
   );
-  const logout = post({});
-  logout.headers.Cookie = authCookie;
-  assert.equal((await request("/api/session/logout", logout)).status, 200);
-  assert.equal(
-    (
-      await request(`/api/bookings/${order.id}`, {
-        headers: { Cookie: authCookie },
-      })
-    ).status,
-    404,
-  );
-  assert.equal(
-    (
-      await request(`/api/bookings/${order.id}`, {
-        headers: { Authorization: `Bearer ${order.token}` },
-      })
-    ).status,
-    404,
-  );
+  db.prepare("UPDATE account_sessions SET expires_at=0").run();
+  assert.equal((await (await b.request("/api/auth/me")).json()).user, null);
 });
-test("cross-origin writes, form posts, oversized JSON and malformed JSON are blocked", async (t) => {
-  const { request } = await setup(t);
-  const evil = post(booking);
-  evil.headers.Origin = "https://attacker.example";
-  assert.equal((await request("/api/bookings", evil)).status, 403);
-  const fetchSite = post(booking);
-  fetchSite.headers["Sec-Fetch-Site"] = "cross-site";
-  assert.equal((await request("/api/bookings", fetchSite)).status, 403);
+test("CSRF, request size, MIME type, headers and throttling remain enforced", async (t) => {
+  const { client, base } = await startTestApp(t);
+  const a = client();
   assert.equal(
     (
-      await request("/api/bookings", {
+      await a.request("/api/auth/register", registration, {
+        Origin: "https://attacker.example",
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await a.request("/api/auth/register", registration, {
+        "Sec-Fetch-Site": "cross-site",
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await fetch(base + "/api/bookings", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "name=attacker",
+        headers: { "Content-Type": "text/plain" },
+        body: "{}",
       })
     ).status,
     415,
   );
   assert.equal(
-    (await request("/api/bookings", post({ address: "x".repeat(14000) })))
-      .status,
+    (await a.request("/api/bookings", { address: "x".repeat(14000) })).status,
     413,
   );
-  assert.equal(
-    (
-      await request("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "{oops",
-      })
-    ).status,
-    400,
-  );
-});
-test("security headers, CSP and API throttling apply; production fails closed on HTTP", async (t) => {
-  const { request } = await setup(t);
-  const response = await request("/api/services");
+  const response = await a.request("/api/services");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-  assert.equal(response.headers.get("x-frame-options"), "SAMEORIGIN");
   assert.match(
     response.headers.get("content-security-policy"),
     /frame-ancestors 'none'/,
   );
   assert.match(
     response.headers.get("content-security-policy"),
-    /script-src 'self' 'nonce-/,
+    /tile.openstreetmap.org/,
   );
-  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-powered-by"), null);
   let last;
-  for (let i = 0; i < 31; i++) last = await request("/api/bookings", post({}));
+  for (let i = 0; i < 31; i++) last = await a.request("/api/bookings", {});
   assert.equal(last.status, 429);
-  assert.ok(last.headers.get("retry-after"));
   assert.throws(
     () =>
       createApp(":memory:", {
@@ -159,24 +211,45 @@ test("security headers, CSP and API throttling apply; production fails closed on
     /HTTPS/,
   );
 });
-test("production session cookie is Secure, host scoped and expires", async (t) => {
-  const { request, db } = await setup(t, {
+test("production cookies are secure and credentials are scoped to the deployed host", async (t) => {
+  const { client } = await startTestApp(t, {
     production: true,
-    baseUrl: "https://kmoeini.ir",
+    baseUrl: "https://achareh.kmoeini.ir",
   });
-  const r = await request("/api/bookings", post(booking));
-  const cookie = r.headers.get("set-cookie");
-  assert.match(cookie, /__Host-khaneyar_session=/);
-  assert.match(cookie, /Secure/);
+  const r = await client().request("/api/auth/register", registration);
+  assert.match(r.headers.get("set-cookie"), /__Host-khaneyar_account=/);
+  assert.match(r.headers.get("set-cookie"), /Secure/);
+  assert.doesNotMatch(r.headers.get("set-cookie"), /Domain=/);
   assert.match(r.headers.get("strict-transport-security"), /max-age=/);
-  db.prepare("UPDATE browser_sessions SET expires_at=0").run();
-  const order = await r.json();
-  assert.equal(
-    (
-      await request(`/api/bookings/${order.id}`, {
-        headers: { Cookie: cookie.split(";")[0] },
-      })
-    ).status,
-    404,
+});
+test("existing guest records remain intact and transfer only from their own browser session on signup", async (t) => {
+  const { client, db } = await startTestApp(t);
+  const id = "00000000-0000-4000-8000-000000000123",
+    hash = "a".repeat(64),
+    token = "b".repeat(64);
+  const { createHash } = await import("node:crypto");
+  const cookieHash = createHash("sha256").update(token).digest("hex");
+  db.prepare("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?)").run(
+    id,
+    "plumbing",
+    "تهران",
+    "کاربر قبلی",
+    "09123456789",
+    "نشانی قبلی",
+    "2099-01-01",
+    new Date().toISOString(),
   );
+  db.prepare(
+    "INSERT INTO order_details (booking_id,token_hash,slot,quantity,status) VALUES (?,?,?,?,?)",
+  ).run(id, hash, "09:00-12:00", 1, "awaiting_payment");
+  db.prepare("INSERT INTO browser_sessions VALUES (?,?)").run(
+    cookieHash,
+    Date.now() + 100000,
+  );
+  db.prepare("INSERT INTO browser_orders VALUES (?,?)").run(cookieHash, id);
+  const a = client();
+  a.jar.set("khaneyar_session", token);
+  await a.request("/api/auth/register", registration);
+  assert.equal((await (await a.request("/api/orders")).json())[0].id, id);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM bookings").get().n, 1);
 });

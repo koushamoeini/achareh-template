@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app.js";
+import { testAddress } from "./test-support.js";
 
 test("catalog and booking validation, persistence, and private data boundary", async () => {
   const dir = mkdtempSync(join(tmpdir(), "khaneyar-"));
@@ -16,6 +17,7 @@ test("catalog and booking validation, persistence, and private data boundary", a
     const catalog = await (await fetch(base + "/api/services")).json();
     assert.equal(catalog.services.length, 16);
     const booking = {
+      ...testAddress,
       service: "home-clean",
       city: "تهران",
       name: "کاربر آزمایشی",
@@ -23,10 +25,33 @@ test("catalog and booking validation, persistence, and private data boundary", a
       address: "نشانی فرضی برای آزمایش",
       date: "2099-01-01",
     };
+    assert.equal(
+      (
+        await fetch(base + "/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(booking),
+        })
+      ).status,
+      401,
+    );
+    const signed = await fetch(base + "/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "کاربر آزمایشی",
+        phone: "09123456789",
+        password: "test-account-password",
+      }),
+    });
+    const cookie = signed.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
     const post = (body) =>
       fetch(base + "/api/bookings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Cookie: cookie },
         body: JSON.stringify(body),
       });
     for (const bad of [
@@ -48,7 +73,7 @@ test("catalog and booking validation, persistence, and private data boundary", a
       404,
     );
     const authorized = await fetch(base + `/api/bookings/${result.id}`, {
-      headers: { Authorization: `Bearer ${result.token}` },
+      headers: { Cookie: cookie },
     });
     assert.equal(authorized.status, 200);
     assert.equal((await authorized.json()).token_hash, undefined);

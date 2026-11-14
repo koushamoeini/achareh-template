@@ -2,23 +2,37 @@
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { createZarinpal } from "./zarinpal.js";
+import { testAddress } from "./test-support.js";
 const { app, db } = createApp(":memory:", {
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
 });
 const server = app.listen(0, "127.0.0.1");
 await new Promise((resolve) => server.on("listening", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
+let cookie = "";
 const post = (path, body, token) =>
   fetch(base + path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Cookie: cookie,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
   });
 try {
+  const registration = await post("/api/auth/register", {
+    name: "تست سندباکس",
+    phone: "09123456789",
+    password: "sandbox-test-password",
+  });
+  assert.equal(registration.status, 201);
+  cookie = registration.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
   const created = await post("/api/bookings", {
+    ...testAddress,
     service: "home-clean",
     city: "تهران",
     name: "تست سندباکس",
@@ -45,7 +59,7 @@ try {
   assert.ok(unverified.headers.get("location").includes("state=failed"));
   const state = await (
     await fetch(`${base}/api/bookings/${order.id}`, {
-      headers: { Authorization: `Bearer ${order.token}` },
+      headers: { Cookie: cookie },
     })
   ).json();
   assert.equal(state.status, "awaiting_payment");

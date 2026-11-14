@@ -10,6 +10,8 @@ import { categories, services } from "./catalog.js";
 import { quote, cities, timeSlots } from "./pricing.js";
 import { createZarinpal } from "./zarinpal.js";
 import { protect } from "./security.js";
+import { installAuth } from "./auth.js";
+import { parseLocation } from "../shared/location.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -35,6 +37,8 @@ export function createApp(
     CREATE UNIQUE INDEX IF NOT EXISTS one_open_payment ON payments(booking_id) WHERE status IN ('requesting','pending');`);
   db.exec(`CREATE TABLE IF NOT EXISTS browser_sessions (hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS browser_orders (session_hash TEXT REFERENCES browser_sessions(hash), booking_id TEXT REFERENCES bookings(id), PRIMARY KEY(session_hash,booking_id));`);
+  db.exec(`CREATE TABLE IF NOT EXISTS order_locations (booking_id TEXT PRIMARY KEY REFERENCES bookings(id),latitude REAL NOT NULL,longitude REAL NOT NULL,street TEXT NOT NULL,plaque TEXT NOT NULL,unit TEXT NOT NULL,postal_code TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS saved_addresses (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),title TEXT NOT NULL,city TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,street TEXT NOT NULL,plaque TEXT NOT NULL,unit TEXT NOT NULL,postal_code TEXT NOT NULL);`);
   const app = express();
   protect(app, { origin, production, trustedProxy });
   app.use("/api", (req, res, next) => {
@@ -62,29 +66,36 @@ export function createApp(
         .get(hash, Date.now())?.hash || null
     );
   }
-  function ensureSession(req, res) {
-    let hash = sessionHash(req);
-    if (hash) return hash;
-    const token = randomBytes(32).toString("hex");
-    hash = digest(token);
-    db.prepare("INSERT INTO browser_sessions VALUES (?,?)").run(
-      hash,
-      Date.now() + 30 * 86400000,
-    );
-    res.cookie(cookieName, token, {
-      httpOnly: true,
-      secure: production,
-      sameSite: "lax",
-      maxAge: 30 * 86400000,
-      path: "/",
-    });
-    return hash;
-  }
+  const auth = installAuth(app, db, {
+    production,
+    claimGuestOrders: (req, userId) => {
+      const hash = sessionHash(req);
+      if (!hash) return;
+      db.prepare(
+        "INSERT OR IGNORE INTO user_orders (booking_id,user_id) SELECT booking_id,? FROM browser_orders WHERE session_hash=?",
+      ).run(userId, hash);
+      db.prepare(
+        "DELETE FROM browser_orders WHERE session_hash=? AND booking_id IN (SELECT booking_id FROM user_orders WHERE user_id=?)",
+      ).run(hash, userId);
+    },
+  });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   function authorize(req, res, next) {
     if (!uuid.test(req.params.id))
       return res.status(404).json({ error: "سفارش پیدا نشد." });
     const row = db.prepare(orderQuery).get(req.params.id);
+    const owner = db
+      .prepare("SELECT user_id FROM user_orders WHERE booking_id=?")
+      .get(req.params.id);
+    if (owner) {
+      const user = auth.session(req);
+      if (!row || !user || owner.user_id !== user.id)
+        return res
+          .status(404)
+          .json({ error: "سفارش پیدا نشد یا دسترسی ندارید." });
+      req.order = row;
+      return next();
+    }
     const token = req.get("Authorization")?.replace(/^Bearer /, "");
     const session = sessionHash(req),
       ownsSession =
@@ -122,17 +133,34 @@ export function createApp(
       serviceName: services.find((s) => s.id === row.service)?.name,
       remaining: row.total - row.deposit,
       payment: payment || null,
+      location:
+        db
+          .prepare(
+            "SELECT latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM order_locations WHERE booking_id=?",
+          )
+          .get(row.id) || null,
     };
   }
   app.get("/api/services", (req, res) =>
     res.json({ categories, services, cities, timeSlots }),
   );
   app.get("/api/orders", (req, res) => {
+    const account = auth.session(req);
+    if (account) {
+      const owned = db
+        .prepare(
+          "SELECT booking_id FROM user_orders WHERE user_id=? ORDER BY rowid DESC LIMIT 100",
+        )
+        .all(account.id);
+      return res.json(
+        owned.map((x) => publicOrder(db.prepare(orderQuery).get(x.booking_id))),
+      );
+    }
     const session = sessionHash(req);
     if (!session) return res.json([]);
     const ids = db
       .prepare(
-        "SELECT booking_id FROM browser_orders WHERE session_hash=? ORDER BY rowid DESC LIMIT 100",
+        "SELECT booking_id FROM browser_orders WHERE session_hash=? AND booking_id NOT IN (SELECT booking_id FROM user_orders) ORDER BY rowid DESC LIMIT 100",
       )
       .all(session);
     res.json(
@@ -164,7 +192,58 @@ export function createApp(
       res.status(400).json({ error: e.message });
     }
   });
-  app.post("/api/bookings", (req, res) => {
+  app.get("/api/addresses", auth.required, (req, res) =>
+    res.json(
+      db
+        .prepare(
+          "SELECT id,title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM saved_addresses WHERE user_id=? ORDER BY rowid DESC",
+        )
+        .all(req.user.id),
+    ),
+  );
+  app.post("/api/addresses", auth.required, (req, res) => {
+    let address;
+    try {
+      address = parseLocation(req.body);
+    } catch (e) {
+      return res.status(400).json({ error: e.message });
+    }
+    const count = db
+      .prepare("SELECT COUNT(*) AS n FROM saved_addresses WHERE user_id=?")
+      .get(req.user.id).n;
+    if (count >= 10)
+      return res.status(400).json({
+        error:
+          "حداکثر ۱۰ نشانی قابل ذخیره است. یکی از نشانی‌های قبلی را حذف کنید.",
+      });
+    const title =
+        typeof req.body.title === "string"
+          ? req.body.title.trim().slice(0, 40)
+          : "نشانی من",
+      id = randomUUID();
+    db.prepare("INSERT INTO saved_addresses VALUES (?,?,?,?,?,?,?,?,?,?)").run(
+      id,
+      req.user.id,
+      title || "نشانی من",
+      address.city,
+      address.latitude,
+      address.longitude,
+      address.street,
+      address.plaque,
+      address.unit,
+      address.postalCode,
+    );
+    res.status(201).json({ id, title, ...address });
+  });
+  app.delete("/api/addresses/:id", auth.required, (req, res) => {
+    const result = db
+      .prepare("DELETE FROM saved_addresses WHERE id=? AND user_id=?")
+      .run(req.params.id, req.user.id);
+    if (!result.changes)
+      return res.status(404).json({ error: "نشانی پیدا نشد." });
+    res.json({ ok: true });
+  });
+  app.post("/api/bookings", auth.required, (req, res) => {
     const {
       service,
       city,
@@ -174,6 +253,12 @@ export function createApp(
       date,
       slot = timeSlots[0],
     } = req.body ?? {};
+    let location;
+    try {
+      location = parseLocation(req.body);
+    } catch (e) {
+      return res.status(400).json({ error: e.message });
+    }
     let pricing;
     try {
       pricing = quote(req.body);
@@ -202,7 +287,6 @@ export function createApp(
         .json({ error: "نام، موبایل، نشانی و زمان مراجعه را بررسی کنید." });
     const id = randomUUID(),
       token = randomBytes(32).toString("hex");
-    const session = ensureSession(req, res);
     db.exec("BEGIN");
     try {
       db.prepare("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?)").run(
@@ -228,22 +312,30 @@ export function createApp(
         pricing.total,
         pricing.deposit,
       );
+      db.prepare("INSERT INTO user_orders VALUES (?,?)").run(id, req.user.id);
+      db.prepare("INSERT INTO order_locations VALUES (?,?,?,?,?,?,?)").run(
+        id,
+        location.latitude,
+        location.longitude,
+        location.street,
+        location.plaque,
+        location.unit,
+        location.postalCode,
+      );
       db.exec("COMMIT");
     } catch (e) {
       db.exec("ROLLBACK");
       throw e;
     }
-    db.prepare("INSERT INTO browser_orders VALUES (?,?)").run(session, id);
-    res.status(201).json({ id, token, status: "awaiting_payment", ...pricing });
+    res.status(201).json({ id, status: "awaiting_payment", ...pricing });
   });
   app.get("/api/bookings/:id", authorize, (req, res) =>
     res.json(publicOrder(req.order)),
   );
-  app.post("/api/bookings/:id/claim", authorize, (req, res) => {
-    const session = ensureSession(req, res);
-    db.prepare("INSERT OR IGNORE INTO browser_orders VALUES (?,?)").run(
-      session,
+  app.post("/api/bookings/:id/claim", auth.required, authorize, (req, res) => {
+    db.prepare("INSERT OR IGNORE INTO user_orders VALUES (?,?)").run(
       req.order.id,
+      req.user.id,
     );
     res.json({ ok: true });
   });
@@ -263,50 +355,62 @@ export function createApp(
     ).run(req.order.id);
     res.json({ status: "cancelled" });
   });
-  app.post("/api/bookings/:id/payments", authorize, async (req, res) => {
-    const order = req.order;
-    if (order.status !== "awaiting_payment")
-      return res.status(409).json({ error: "این سفارش قابل پرداخت نیست." });
-    db.prepare(
-      "UPDATE payments SET status='failed' WHERE booking_id=? AND status='requesting' AND created_at<?",
-    ).run(order.id, Date.now() - 60000);
-    const existing = db
-      .prepare(
-        "SELECT * FROM payments WHERE booking_id=? AND status IN ('requesting','pending')",
-      )
-      .get(order.id);
-    if (existing?.status === "pending")
-      return res.json({
-        url: `https://sandbox.zarinpal.com/pg/StartPay/${existing.authority}`,
-      });
-    if (existing)
-      return res
-        .status(409)
-        .json({ error: "در حال اتصال به درگاه هستیم. چند لحظه صبر کنید." });
-    const paymentId = randomUUID();
-    db.prepare(
-      "INSERT INTO payments (id,booking_id,amount,status,created_at) VALUES (?,?,?,?,?)",
-    ).run(paymentId, order.id, order.deposit, "requesting", Date.now());
-    try {
-      const result = await gateway.request({
-        amountToman: order.deposit,
-        callbackUrl: `${origin}/api/payments/callback`,
-        description: `رزرو آزمایشی خانه‌یار ${order.id}`,
-      });
+  app.post(
+    "/api/bookings/:id/payments",
+    auth.required,
+    authorize,
+    async (req, res) => {
+      const owner = db
+        .prepare("SELECT user_id FROM user_orders WHERE booking_id=?")
+        .get(req.order.id);
+      if (!owner)
+        return res
+          .status(409)
+          .json({ error: "ابتدا سفارش قدیمی را به حساب خود اضافه کنید." });
+      const order = req.order;
+      if (order.status !== "awaiting_payment")
+        return res.status(409).json({ error: "این سفارش قابل پرداخت نیست." });
       db.prepare(
-        "UPDATE payments SET authority=?,status='pending' WHERE id=?",
-      ).run(result.authority, paymentId);
-      res.json({ url: result.url });
-    } catch (e) {
-      db.prepare("UPDATE payments SET status='failed' WHERE id=?").run(
-        paymentId,
-      );
-      res.status(502).json({
-        error:
-          "اتصال به سندباکس زرین‌پال برقرار نشد. سفارش شما محفوظ است؛ دوباره تلاش کنید.",
-      });
-    }
-  });
+        "UPDATE payments SET status='failed' WHERE booking_id=? AND status='requesting' AND created_at<?",
+      ).run(order.id, Date.now() - 60000);
+      const existing = db
+        .prepare(
+          "SELECT * FROM payments WHERE booking_id=? AND status IN ('requesting','pending')",
+        )
+        .get(order.id);
+      if (existing?.status === "pending")
+        return res.json({
+          url: `https://sandbox.zarinpal.com/pg/StartPay/${existing.authority}`,
+        });
+      if (existing)
+        return res
+          .status(409)
+          .json({ error: "در حال اتصال به درگاه هستیم. چند لحظه صبر کنید." });
+      const paymentId = randomUUID();
+      db.prepare(
+        "INSERT INTO payments (id,booking_id,amount,status,created_at) VALUES (?,?,?,?,?)",
+      ).run(paymentId, order.id, order.deposit, "requesting", Date.now());
+      try {
+        const result = await gateway.request({
+          amountToman: order.deposit,
+          callbackUrl: `${origin}/api/payments/callback`,
+          description: `رزرو آزمایشی خانه‌یار ${order.id}`,
+        });
+        db.prepare(
+          "UPDATE payments SET authority=?,status='pending' WHERE id=?",
+        ).run(result.authority, paymentId);
+        res.json({ url: result.url });
+      } catch (e) {
+        db.prepare("UPDATE payments SET status='failed' WHERE id=?").run(
+          paymentId,
+        );
+        res.status(502).json({
+          error:
+            "اتصال به سندباکس زرین‌پال برقرار نشد. سفارش شما محفوظ است؛ دوباره تلاش کنید.",
+        });
+      }
+    },
+  );
   app.get("/api/payments/callback", async (req, res) => {
     const authority = req.query.Authority;
     if (
