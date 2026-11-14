@@ -1,6 +1,34 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { AuthContext } from "./Auth";
+vi.mock("./MapPicker", () => ({
+  default: ({ onChange, value }) => (
+    <div>
+      <button
+        type="button"
+        onClick={() => onChange({ latitude: 35.7, longitude: 51.4 })}
+      >
+        تأیید موقعیت روی نقشه
+      </button>
+      {value && <span>موقعیت تأیید شد</span>}
+    </div>
+  ),
+}));
+const testAuth = {
+  user: { id: "test-user", name: "", phone: "" },
+  loading: false,
+  logout: async () => {},
+  refresh: async () => {},
+  setUser: () => {},
+};
+const render = (ui) =>
+  rtlRender(<AuthContext.Provider value={testAuth}>{ui}</AuthContext.Provider>);
 import userEvent from "@testing-library/user-event";
 import Header from "./Header";
 import Catalog from "./Catalog";
@@ -125,6 +153,7 @@ describe("booking and payment", () => {
     fetch.mockImplementation((url, options) => {
       const body = options?.body ? JSON.parse(options.body) : {};
       if (url === "/api/quote") return json(quote(body));
+      if (url === "/api/addresses") return json([]);
       if (url === "/api/bookings") {
         creates++;
         createdBody = body;
@@ -158,6 +187,10 @@ describe("booking and payment", () => {
       screen.getByLabelText("نشانی کامل در تهران"),
       "خیابان نمونه، کوچه آزمایشی، پلاک ۱",
     );
+    await user.click(
+      screen.getByRole("button", { name: "تأیید موقعیت روی نقشه" }),
+    );
+    await user.type(screen.getByLabelText(/پلاک/), "۱۲");
     await user.click(screen.getByRole("button", { name: /ادامه؛ بازبینی/ }));
     await user.type(screen.getByLabelText(/کد تخفیف دارید/), "KHANE10");
     await user.click(screen.getByRole("button", { name: "اعمال کد" }));
@@ -167,6 +200,8 @@ describe("booking and payment", () => {
     await screen.findByRole("alert");
     expect(createdBody.phone).toBe("09123456789");
     expect(createdBody.coupon).toBe("KHANE10");
+    expect(createdBody.latitude).toBe(35.7);
+    expect(createdBody.plaque).toBe("۱۲");
     await user.click(screen.getByRole("button", { name: /پرداخت ۵۰/ }));
     await waitFor(() => expect(paymentAttempts).toBe(2));
     expect(creates).toBe(1);

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Brand, Icon } from "./ui";
 import { catalogLink, normalize, navigate } from "./lib";
+import { useAuth } from "./Auth";
 export default function Header({ catalog, city, setCity, route }) {
+  const { user, loading } = useAuth();
   const [open, setOpen] = useState(false),
     [active, setActive] = useState("clean"),
     [query, setQuery] = useState(""),
@@ -100,6 +102,12 @@ export default function Header({ catalog, city, setCity, route }) {
           )}
         </div>
         <div className="header-account">
+          <a className="login-link" href="/account">
+            <Icon name="UsersRound" size={18} />
+            <span>
+              {loading ? "حساب کاربری" : user ? "حساب من" : "ورود / ثبت‌نام"}
+            </span>
+          </a>
           <a
             href="/saved"
             className="icon-button desktop-saved"

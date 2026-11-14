@@ -48,6 +48,11 @@ export async function api(path, { token, ...options } = {}) {
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
     ...options,
+    ...(["POST", "PATCH", "PUT", "DELETE"].includes(
+      options.method?.toUpperCase(),
+    ) && options.body == null
+      ? { body: "{}" }
+      : {}),
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

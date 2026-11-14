@@ -6,11 +6,13 @@ import Detail from "./Detail";
 import Checkout from "./Checkout";
 import Orders from "./Orders";
 import Info from "./Info";
+import Account from "./Account";
+import { AuthProvider } from "./Auth";
 import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
 import "./style.css";
-export default function App({
+function AppShell({
   initialCatalog = null,
   initialRoute = "/",
   initialSiteUrl = "http://127.0.0.1:3001",
@@ -155,6 +157,7 @@ export default function App({
     content = (
       <Orders key={route} params={params} result={page === "payment-result"} />
     );
+  else if (page === "account") content = <Account params={params} />;
   else content = <Info page={page} id={id} />;
   return (
     <>
@@ -232,6 +235,7 @@ export default function App({
           ["/services", "LayoutGrid", "خدمات"],
           ["/orders", "ClipboardList", "سفارش‌ها"],
           ["/saved", "Bookmark", "ذخیره‌ها"],
+          ["/account", "UsersRound", "حساب من"],
         ].map(([href, icon, label]) => (
           <a
             className={
@@ -246,5 +250,12 @@ export default function App({
         ))}
       </nav>
     </>
+  );
+}
+export default function App(props) {
+  return (
+    <AuthProvider>
+      <AppShell {...props} />
+    </AuthProvider>
   );
 }

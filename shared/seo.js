@@ -108,7 +108,7 @@ export function seoFor(
       },
     ];
   } else if (
-    ["orders", "saved", "payment-result"].includes(page) ||
+    ["orders", "saved", "payment-result", "account"].includes(page) ||
     (page === "booking" && item)
   ) {
     title = "سفارش و رزرو خدمات";

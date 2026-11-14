@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Breadcrumb, Empty, Icon, Loading } from "./ui";
+import { useAuth } from "./Auth";
 import {
   api,
   dayLabel,
@@ -10,6 +11,7 @@ import {
   writeSaved,
 } from "./lib";
 export default function Orders({ result = false, params }) {
+  const { user, logout } = useAuth();
   const [orders, setOrders] = useState([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
@@ -26,7 +28,9 @@ export default function Orders({ result = false, params }) {
     } catch (e) {
       setError(e.message);
     }
-    const refs = readSaved("khaneyar-orders", []).filter((x) => x.token);
+    const refs = user
+      ? readSaved("khaneyar-orders", []).filter((x) => x.token)
+      : [];
     const results = await Promise.allSettled(
       refs.slice(0, 30).map(async (x) => {
         await api(`/bookings/${x.id}/claim`, {
@@ -57,7 +61,7 @@ export default function Orders({ result = false, params }) {
   }
   useEffect(() => {
     load();
-  }, []);
+  }, [user?.id]);
   async function pay(id) {
     setBusy(id);
     setError("");
@@ -137,6 +141,11 @@ export default function Orders({ result = false, params }) {
         </button>
       </div>
       <div className="orders-tabs">
+        {!user && (
+          <a className="text-link" href="/account?next=%2Forders">
+            ورود به حساب برای مشاهده سفارش‌ها
+          </a>
+        )}
         {[
           ["all", "همه سفارش‌ها"],
           ["awaiting_payment", "در انتظار پرداخت"],
@@ -190,6 +199,20 @@ export default function Orders({ result = false, params }) {
                   <dt>نشانی</dt>
                   <dd>
                     {order.city}، {order.address}
+                    {order.location && (
+                      <>
+                        <br />
+                        <a
+                          className="order-map-link"
+                          href={`https://www.openstreetmap.org/?mlat=${order.location.latitude}&mlon=${order.location.longitude}#map=17/${order.location.latitude}/${order.location.longitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Icon name="MapPin" size={15} /> مشاهده موقعیت روی
+                          نقشه
+                        </a>
+                      </>
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -315,15 +338,16 @@ export default function Orders({ result = false, params }) {
         <Icon name="ShieldCheck" size={20} />
         <div>
           <p>
-            دسترسی سفارش‌ها با نشست خصوصی ۳۰ روزه نگهداری می‌شود. حذف کوکی‌ها یا
-            پایان نشست، دسترسی را حذف می‌کند. این نسخه ورود پیامکی و بازیابی
-            حساب ندارد.
+            سفارش‌ها و نشانی‌های شما به حسابتان متصل‌اند. برای استفاده در دستگاه
+            دیگر، با شماره موبایل و رمز عبور وارد شوید.
           </p>
           <button
             className="text-link"
             onClick={async () => {
               try {
-                await api("/session/logout", { method: "POST", body: "{}" });
+                if (user) await logout();
+                else
+                  await api("/session/logout", { method: "POST", body: "{}" });
                 writeSaved("khaneyar-orders", []);
                 setOrders([]);
               } catch (e) {
