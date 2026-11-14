@@ -18,9 +18,9 @@ export async function startTestApp(t, options = {}) {
   const base = `http://127.0.0.1:${server.address().port}`;
   function client() {
     const jar = new Map();
-    async function request(path, body, headers = {}) {
+    async function request(path, body, headers = {}, method) {
       const res = await fetch(base + path, {
-        method: body === undefined ? "GET" : "POST",
+        method: method || (body === undefined ? "GET" : "POST"),
         redirect: "manual",
         headers: {
           "Content-Type": "application/json",

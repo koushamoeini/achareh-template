@@ -12,6 +12,7 @@ import { createZarinpal } from "./zarinpal.js";
 import { protect } from "./security.js";
 import { installAuth } from "./auth.js";
 import { parseLocation } from "../shared/location.js";
+import { installLocation } from "./location.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -24,6 +25,7 @@ export function createApp(
     baseUrl = "http://127.0.0.1:5173",
     production = false,
     trustedProxy = false,
+    geocoder,
   } = {},
 ) {
   const origin = new URL(baseUrl).origin;
@@ -80,6 +82,7 @@ export function createApp(
     },
   });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
+  installLocation(app, db, auth, { geocoder });
   function authorize(req, res, next) {
     if (!uuid.test(req.params.id))
       return res.status(404).json({ error: "سفارش پیدا نشد." });

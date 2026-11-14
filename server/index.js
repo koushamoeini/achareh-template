@@ -1,9 +1,13 @@
 import { mkdirSync } from "node:fs";
 import { createApp } from "./app.js";
+import { createReverseGeocoder } from "./location.js";
 import { createZarinpal } from "./zarinpal.js";
 import { attachWeb } from "./web.js";
 mkdirSync("data", { recursive: true, mode: 0o700 });
 const { app, db } = createApp("data/bookings.sqlite", {
+  geocoder: createReverseGeocoder({
+    baseUrl: process.env.GEOCODER_BASE_URL || "https://photon.komoot.io",
+  }),
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
   production: process.env.NODE_ENV === "production",
   trustedProxy: process.env.TRUST_PROXY,
