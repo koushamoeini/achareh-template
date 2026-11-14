@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "./ui";
 import { catalogLink, fa } from "./lib";
 import ServiceCard from "./ServiceCard";
+import NearbyServices from "./NearbyServices";
 export function ServiceRow({
   title,
   subtitle,
@@ -142,6 +143,7 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             <small>مشاهده دسته‌ها</small>
           </a>
         </section>
+        <NearbyServices {...shared} />
         <ServiceRow
           title="کارهایی که بیشتر می‌سپارید"
           subtitle="از نظافت خانه تا تعمیر وسیله‌ای که به آن نیاز دارید"

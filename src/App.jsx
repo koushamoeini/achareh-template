@@ -8,6 +8,7 @@ import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
 import { AuthProvider } from "./Auth";
+import { LocationProvider, useLocation } from "./Location";
 import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
@@ -21,8 +22,8 @@ function AppShell({
   const [catalog, setCatalog] = useState(initialCatalog),
     [error, setError] = useState(""),
     [route, setRoute] = useState(initialRoute),
-    [city, setCityState] = useState("تهران"),
     [favorites, setFavorites] = useState([]);
+  const { city, setCity } = useLocation();
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
     [page, id] = path.split("/").filter(Boolean);
@@ -34,7 +35,6 @@ function AppShell({
   };
   useEffect(() => {
     if (!initialCatalog) load();
-    setCityState(readSaved("khaneyar-city", "تهران"));
     setFavorites(readSaved("khaneyar-favorites", []));
   }, []);
   useEffect(() => {
@@ -112,10 +112,6 @@ function AppShell({
     const structured = document.getElementById("structured-data");
     if (structured) structured.textContent = JSON.stringify(meta.schema);
   }, [route, initialSiteUrl, initialIndexable]);
-  const setCity = (value) => {
-    setCityState(value);
-    writeSaved("khaneyar-city", value);
-  };
   const toggleFavorite = (id) =>
     setFavorites((old) => {
       const next = old.includes(id)
@@ -255,7 +251,9 @@ function AppShell({
 export default function App(props) {
   return (
     <AuthProvider>
-      <AppShell {...props} />
+      <LocationProvider>
+        <AppShell {...props} />
+      </LocationProvider>
     </AuthProvider>
   );
 }

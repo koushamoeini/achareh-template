@@ -1,8 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { cityCenters, validPoint } from "../shared/location";
+import { createMapEngine } from "./map-engine";
 import { Icon } from "./ui";
 import "leaflet/dist/leaflet.css";
-export default function MapPicker({ city, value, onChange }) {
+import "maplibre-gl/dist/maplibre-gl.css";
+export default function MapPicker({
+  city,
+  value,
+  onChange,
+  onConfirm,
+  busy = false,
+}) {
   const container = useRef(null),
     map = useRef(null),
     callback = useRef(onChange),
@@ -10,49 +18,45 @@ export default function MapPicker({ city, value, onChange }) {
   const [ready, setReady] = useState(false),
     [error, setError] = useState(""),
     [locating, setLocating] = useState(false),
-    [tileWarning, setTileWarning] = useState(false);
+    [tileWarning, setTileWarning] = useState(false),
+    [moving, setMoving] = useState(false);
   callback.current = onChange;
   useEffect(() => {
-    let disposed = false;
+    const controller = new AbortController();
+    let resize;
     setReady(false);
     setError("");
     setTileWarning(false);
-    let resize;
-    import("leaflet")
-      .then((module) => {
-        if (disposed) return;
-        const L = module.default || module,
-          center = initial.current || {
-            latitude: cityCenters[city][0],
-            longitude: cityCenters[city][1],
-          };
-        const m = L.map(container.current, {
-          scrollWheelZoom: false,
-          zoomControl: true,
-          minZoom: 10,
-          maxZoom: 19,
-        }).setView(
-          [center.latitude, center.longitude],
-          initial.current ? 16 : 13,
-        );
+    const center = initial.current || {
+      latitude: cityCenters[city][0],
+      longitude: cityCenters[city][1],
+    };
+    createMapEngine(container.current, {
+      ...center,
+      zoom: initial.current ? 16 : 13,
+      signal: controller.signal,
+      onTileError: () => {
+        if (!controller.signal.aborted) setTileWarning(true);
+      },
+    })
+      .then((m) => {
+        if (controller.signal.aborted) {
+          m.remove();
+          return;
+        }
         map.current = m;
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-          referrerPolicy: "strict-origin-when-cross-origin",
-        })
-          .on("tileerror", () => {
-            if (!disposed) setTileWarning(true);
-          })
-          .addTo(m);
-        m.on("movestart", () => callback.current(null));
+        m.on("movestart", () => {
+          setMoving(true);
+          callback.current(null);
+        });
+        m.on("moveend", () => setMoving(false));
         m.on("click", (e) => m.panTo(e.latlng));
-        m.getContainer().setAttribute(
+        const target = m.getContainer();
+        target.setAttribute(
           "aria-label",
           "نقشه انتخاب موقعیت؛ با کلیدهای جهت‌دار جابه‌جا کنید",
         );
-        m.getContainer().setAttribute("role", "region");
+        target.setAttribute("role", "region");
         if (typeof ResizeObserver !== "undefined") {
           resize = new ResizeObserver(() => m.invalidateSize());
           resize.observe(container.current);
@@ -60,48 +64,50 @@ export default function MapPicker({ city, value, onChange }) {
         setReady(true);
       })
       .catch(() => {
-        if (!disposed)
-          setError("بارگذاری نقشه انجام نشد. صفحه را دوباره باز کنید.");
+        if (!controller.signal.aborted)
+          setError(
+            "نقشه باز نشد. اتصال را بررسی کنید و دوباره وارد این بخش شوید.",
+          );
       });
     return () => {
-      disposed = true;
+      controller.abort();
       resize?.disconnect();
       map.current?.remove();
       map.current = null;
     };
   }, [city]);
   function confirm() {
-    const point = map.current?.getCenter();
-    if (!point) return;
+    const p = map.current?.getCenter();
+    if (!p) return;
     const next = {
-      latitude: Number(point.lat.toFixed(6)),
-      longitude: Number(point.lng.toFixed(6)),
+      latitude: Number(p.lat.toFixed(6)),
+      longitude: Number(p.lng.toFixed(6)),
     };
     if (!validPoint(city, next.latitude, next.longitude)) {
       setError(
-        "نقطه انتخاب‌شده خارج از محدوده این شهر است. نقشه را به نشانی خود برگردانید.",
+        "موقعیت انتخاب‌شده خارج از محدوده این شهر است. شهر را اصلاح کنید یا نقشه را برگردانید.",
       );
       return;
     }
     setError("");
     callback.current(next);
+    onConfirm?.(next);
   }
   function locate() {
     setError("");
     if (!navigator.geolocation) {
       setError(
-        "مرورگر شما موقعیت‌یابی را پشتیبانی نمی‌کند. نشانی را روی نقشه انتخاب کنید.",
+        "موقعیت‌یابی در این مرورگر در دسترس نیست؛ نقطه را روی نقشه انتخاب کنید.",
       );
       return;
     }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      ({ coords: { latitude, longitude } }) => {
         setLocating(false);
-        const { latitude, longitude } = position.coords;
         if (!validPoint(city, latitude, longitude)) {
           setError(
-            "موقعیت فعلی با شهر انتخاب‌شده همخوانی ندارد. شهر را اصلاح کنید یا نقطه را دستی انتخاب کنید.",
+            "موقعیت فعلی در شهر انتخاب‌شده نیست. ابتدا شهر را اصلاح کنید.",
           );
           return;
         }
@@ -110,74 +116,95 @@ export default function MapPicker({ city, value, onChange }) {
       () => {
         setLocating(false);
         setError(
-          "دسترسی به موقعیت فعلی ممکن نشد. می‌توانید نقشه را دستی جابه‌جا کنید.",
+          "دسترسی به موقعیت داده نشد؛ می‌توانید نقطه را دستی انتخاب کنید.",
         );
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   }
   return (
-    <div className="map-picker">
-      <div className="map-instructions">
-        <strong>
-          <Icon name="MapPin" size={18} /> موقعیت دقیق نشانی در {city}
-        </strong>
-        <p>
-          نقشه را جابه‌جا کنید تا نشان روی درِ ورودی ساختمان قرار بگیرد، سپس
-          موقعیت را تأیید کنید.
-        </p>
-      </div>
+    <div className="map-picker map-picker-modern">
       <div className="map-stage">
         <div ref={container} className="location-map" dir="ltr" />
-        <span className="map-center-pin" aria-hidden="true">
-          <Icon name="MapPin" size={38} />
+        <div
+          className={`address-center-marker ${moving ? "is-moving" : ""}`}
+          aria-hidden="true"
+        >
+          <span>ورودی ساختمان اینجاست</span>
+          <Icon name="MapPin" size={46} />
           <i />
-        </span>
+        </div>
         {!ready && !error && (
           <div className="map-loading" role="status">
-            در حال بارگذاری نقشه…
+            <Icon name="LoaderCircle" className="spin" /> در حال آماده‌کردن
+            نقشه…
           </div>
         )}
+        <div className="map-zoom-controls">
+          <button
+            type="button"
+            disabled={!ready}
+            onClick={() => map.current?.zoomIn()}
+            aria-label="بزرگ‌نمایی نقشه"
+          >
+            <Icon name="Plus" size={20} />
+          </button>
+          <button
+            type="button"
+            disabled={!ready}
+            onClick={() => map.current?.zoomOut()}
+            aria-label="کوچک‌نمایی نقشه"
+          >
+            <Icon name="Minus" size={20} />
+          </button>
+        </div>
         <button
-          className="locate-button"
           type="button"
+          className="locate-button"
           disabled={!ready || locating}
           onClick={locate}
         >
-          <Icon name="MapPin" size={16} />
+          <Icon
+            name={locating ? "LoaderCircle" : "MapPin"}
+            className={locating ? "spin" : ""}
+            size={18}
+          />
           {locating ? "در حال پیدا کردن…" : "موقعیت من"}
         </button>
       </div>
-      <div className="map-confirm-row">
-        <span className={value ? "map-selected" : "muted"} role="status">
-          {value ? (
-            <>
-              <Icon name="CheckCircle2" size={17} /> موقعیت تأیید شد
-            </>
-          ) : (
-            "موقعیت را تأیید کنید"
-          )}
-        </span>
+      <div className="map-action-sheet">
+        <div className="sheet-grabber" />
+        <strong>نقطه دقیق نشانی را انتخاب کنید</strong>
+        <p>نقشه را جابه‌جا کنید تا نشان روی ورودی ساختمان باشد.</p>
+        {value && (
+          <span className="map-selected" role="status">
+            <Icon name="CheckCircle2" size={16} /> موقعیت تأیید شد
+          </span>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {tileWarning && (
+          <p className="map-warning" role="status">
+            بخشی از تصویر نقشه دریافت نشد؛ اتصال را بررسی کنید.
+          </p>
+        )}
         <button
-          className="button secondary"
           type="button"
-          disabled={!ready}
+          className="button primary full-width"
+          disabled={!ready || moving || busy}
           onClick={confirm}
         >
-          تأیید موقعیت روی نقشه
+          {busy
+            ? "در حال دریافت نشانی…"
+            : onConfirm
+              ? "تأیید موقعیت و ادامه"
+              : "تأیید موقعیت روی نقشه"}
+          <Icon name="ArrowLeft" size={18} />
         </button>
       </div>
-      {tileWarning && (
-        <p className="map-warning" role="status">
-          تصویر بعضی بخش‌های نقشه دریافت نشد. اتصال را بررسی کنید و پس از نمایش
-          نقشه، موقعیت را تأیید کنید.
-        </p>
-      )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

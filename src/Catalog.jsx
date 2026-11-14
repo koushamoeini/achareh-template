@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink, fa, normalize } from "./lib";
 import ServiceCard from "./ServiceCard";
+import { useLocation } from "./Location";
 export default function Catalog({
   catalog,
   params,
@@ -10,6 +11,7 @@ export default function Catalog({
   toggleFavorite,
   saved = false,
 }) {
+  const { active, nearby, openPicker } = useLocation();
   const [sort, setSort] = useState("popular"),
     [filterOpen, setFilterOpen] = useState(false);
   const category = params.get("category") || "all",
@@ -26,6 +28,14 @@ export default function Catalog({
         : category === "all" || s.category === category) &&
       normalize(`${s.name} ${s.summary}`).includes(normalize(query)),
   );
+  const nearbyOnly =
+    params.get("nearby") === "1" && nearby?.scope === "coverage";
+  if (nearbyOnly) {
+    const ids = new Set(
+      nearby.groups.flatMap((g) => g.services.map((s) => s.id)),
+    );
+    services = services.filter((s) => ids.has(s.id));
+  }
   if (sort === "cheap") services.sort((a, b) => a.price - b.price);
   if (sort === "expensive") services.sort((a, b) => b.price - a.price);
   return (
@@ -48,6 +58,18 @@ export default function Catalog({
         </button>
       </div>
       <div className="catalog-layout">
+        {active && (
+          <div className="catalog-location-strip">
+            <Icon name="MapPin" size={18} />
+            <span>
+              {active.title || "نشانی من"} · {active.city}{" "}
+              {nearbyOnly ? "· متخصص دارای پوشش این نشانی" : ""}
+            </span>
+            <button className="text-link" onClick={() => openPicker()}>
+              تغییر نشانی
+            </button>
+          </div>
+        )}
         <aside
           className={`catalog-sidebar ${filterOpen ? "filters-open" : ""}`}
         >

@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { AuthContext } from "./Auth";
+import { LocationContext } from "./Location";
 vi.mock("./MapPicker", () => ({
   default: ({ onChange, value }) => (
     <div>
@@ -28,7 +29,26 @@ const testAuth = {
   setUser: () => {},
 };
 const render = (ui) =>
-  rtlRender(<AuthContext.Provider value={testAuth}>{ui}</AuthContext.Provider>);
+  rtlRender(
+    <AuthContext.Provider value={testAuth}>
+      <LocationContext.Provider
+        value={{
+          active: {
+            city: "تهران",
+            latitude: 35.7,
+            longitude: 51.4,
+            street: "خیابان نمونه، کوچه آزمایشی",
+            plaque: "۱۲",
+            unit: "۳",
+            postalCode: "",
+          },
+          openPicker: () => {},
+        }}
+      >
+        {ui}
+      </LocationContext.Provider>
+    </AuthContext.Provider>,
+  );
 import userEvent from "@testing-library/user-event";
 import Header from "./Header";
 import Catalog from "./Catalog";
@@ -183,14 +203,7 @@ describe("booking and payment", () => {
       "کاربر آزمایشی",
     );
     await user.type(screen.getByLabelText("شماره موبایل"), "۰۹۱۲۳۴۵۶۷۸۹");
-    await user.type(
-      screen.getByLabelText("نشانی کامل در تهران"),
-      "خیابان نمونه، کوچه آزمایشی، پلاک ۱",
-    );
-    await user.click(
-      screen.getByRole("button", { name: "تأیید موقعیت روی نقشه" }),
-    );
-    await user.type(screen.getByLabelText(/پلاک/), "۱۲");
+    expect(screen.getByText(/خیابان نمونه، کوچه آزمایشی/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /ادامه؛ بازبینی/ }));
     await user.type(screen.getByLabelText(/کد تخفیف دارید/), "KHANE10");
     await user.click(screen.getByRole("button", { name: "اعمال کد" }));

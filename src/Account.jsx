@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useAuth } from "./Auth";
+import { AddressBook } from "./Location";
 import { api, digits, navigate } from "./lib";
 import { Breadcrumb, Icon, Loading } from "./ui";
 export function safeNext(value) {
@@ -22,7 +23,6 @@ export default function Account({ params = new URLSearchParams() }) {
     [error, setError] = useState(""),
     [show, setShow] = useState(false),
     [message, setMessage] = useState(""),
-    [addresses, setAddresses] = useState(null),
     [changing, setChanging] = useState(false);
   const next = safeNext(params.get("next"));
   async function submit(e) {
@@ -84,58 +84,7 @@ export default function Account({ params = new URLSearchParams() }) {
                 <Icon name="ClipboardList" /> سفارش‌های من{" "}
                 <Icon name="ChevronLeft" size={16} />
               </a>
-              <button
-                className="account-action"
-                onClick={async () => {
-                  setError("");
-                  try {
-                    setAddresses(await api("/addresses"));
-                  } catch (e) {
-                    setError(e.message);
-                  }
-                }}
-              >
-                <Icon name="MapPin" /> نشانی‌های ذخیره‌شده{" "}
-                <Icon name="ChevronDown" size={16} />
-              </button>
-              {addresses && (
-                <div className="account-address-list">
-                  {addresses.length ? (
-                    addresses.map((a) => (
-                      <article key={a.id}>
-                        <strong>
-                          {a.title} · {a.city}
-                        </strong>
-                        <p>
-                          {a.street}، پلاک {a.plaque}
-                          {a.unit ? `، واحد ${a.unit}` : ""}
-                        </p>
-                        <button
-                          className="text-link"
-                          onClick={async () => {
-                            try {
-                              await api(`/addresses/${a.id}`, {
-                                method: "DELETE",
-                              });
-                              setAddresses((old) =>
-                                old.filter((x) => x.id !== a.id),
-                              );
-                            } catch (e) {
-                              setError(e.message);
-                            }
-                          }}
-                        >
-                          حذف نشانی
-                        </button>
-                      </article>
-                    ))
-                  ) : (
-                    <p className="muted">
-                      هنگام ثبت سفارش، نشانی دلخواهتان را ذخیره کنید.
-                    </p>
-                  )}
-                </div>
-              )}
+              <AddressBook />
               <button
                 className="account-action"
                 onClick={() => {
@@ -185,7 +134,6 @@ export default function Account({ params = new URLSearchParams() }) {
                   setBusy(true);
                   try {
                     await logout();
-                    setAddresses(null);
                     navigate("/account");
                   } catch (e) {
                     setError(e.message);

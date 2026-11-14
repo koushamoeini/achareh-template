@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Breadcrumb, Empty, Icon } from "./ui";
 import { useAuth } from "./Auth";
 import { Loading } from "./ui";
-import MapPicker from "./MapPicker";
+import { useLocation } from "./Location";
 import { parseLocation } from "../shared/location";
 import {
   api,
@@ -14,7 +14,7 @@ import {
   saveOrder,
   today,
 } from "./lib";
-function CheckoutForm({ service: s, catalog, city, setCity }) {
+function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
   const { user } = useAuth();
   const [step, setStep] = useState(1),
     [quantity, setQuantity] = useState(1),
@@ -34,27 +34,19 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
     [couponError, setCouponError] = useState(""),
     [created, setCreated] = useState(null),
     [agreed, setAgreed] = useState(false);
-  const [point, setPoint] = useState(null),
-    [address, setAddress] = useState({
-      street: "",
-      plaque: "",
-      unit: "",
-      postalCode: "",
-    }),
-    [saved, setSaved] = useState([]),
-    [addressKey, setAddressKey] = useState("new"),
-    [saveAddress, setSaveAddress] = useState(false),
-    [addressSaved, setAddressSaved] = useState(false);
-  useEffect(() => {
-    api("/addresses")
-      .then(setSaved)
-      .catch(() => {});
-  }, []);
-  useEffect(() => {
-    setPoint(null);
-    setAddressKey("new");
-    setAddressSaved(false);
-  }, [city]);
+  const { active, openPicker } = useLocation();
+  const [snapshot, setSnapshot] = useState(null);
+  const delivery = created && snapshot ? snapshot : active;
+  const city = delivery?.city || currentCity;
+  const point = delivery
+    ? { latitude: delivery.latitude, longitude: delivery.longitude }
+    : null;
+  const address = {
+    street: delivery?.street || "",
+    plaque: delivery?.plaque || "",
+    unit: delivery?.unit || "",
+    postalCode: delivery?.postalCode || "",
+  };
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(`${today()}T12:00:00`);
     d.setDate(d.getDate() + i + 1);
@@ -107,6 +99,8 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
     try {
       let order = created;
       if (!order) {
+        parseLocation({ city, ...address, ...point });
+        setSnapshot({ ...delivery });
         order = await api("/bookings", {
           method: "POST",
           body: JSON.stringify({
@@ -130,18 +124,6 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
           "ذخیره سفارش در مرورگر ممکن نشد. دسترسی ذخیره‌سازی مرورگر را فعال کنید.",
         );
       if (pay) {
-        if (saveAddress && !addressSaved) {
-          await api("/addresses", {
-            method: "POST",
-            body: JSON.stringify({
-              city,
-              ...address,
-              ...point,
-              title: "نشانی سفارش",
-            }),
-          });
-          setAddressSaved(true);
-        }
         const result = await api(`/bookings/${order.id}/payments`, {
           method: "POST",
           token: order.token,
@@ -305,56 +287,51 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
               <p className="muted">
                 نقطه دقیق روی نقشه و جزئیات نشانی را مشخص کنید.
               </p>
-              {saved.filter((a) => a.city === city).length > 0 && (
-                <div className="form-group">
-                  <label htmlFor="saved-address">انتخاب از نشانی‌های من</label>
-                  <select
-                    id="saved-address"
-                    value={addressKey}
-                    onChange={(e) => {
-                      const a = saved.find((x) => x.id === e.target.value);
-                      setAddressKey(e.target.value);
-                      setAddressSaved(!!a);
-                      setSaveAddress(false);
-                      if (a) {
-                        setAddress({
-                          street: a.street,
-                          plaque: a.plaque,
-                          unit: a.unit,
-                          postalCode: a.postalCode,
-                        });
-                        setPoint({
-                          latitude: a.latitude,
-                          longitude: a.longitude,
-                        });
-                      } else {
-                        setPoint(null);
-                        setAddress({
-                          street: "",
-                          plaque: "",
-                          unit: "",
-                          postalCode: "",
-                        });
-                      }
-                    }}
+              <section className="checkout-delivery-card">
+                <div className="delivery-card-top">
+                  <span>
+                    <Icon name="MapPin" size={21} />
+                    <strong>{delivery?.title || "نشانی دریافت خدمت"}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => openPicker()}
                   >
-                    <option value="new">نشانی جدید</option>
-                    {saved
-                      .filter((a) => a.city === city)
-                      .map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.title} · {a.street}
-                        </option>
-                      ))}
-                  </select>
+                    {delivery ? "تغییر نشانی" : "انتخاب نشانی روی نقشه"}
+                  </button>
                 </div>
-              )}
-              <MapPicker
-                key={`${city}-${addressKey}`}
-                city={city}
-                value={point}
-                onChange={setPoint}
-              />
+                {delivery ? (
+                  <>
+                    <p>
+                      {delivery.city}، {delivery.street}
+                    </p>
+                    <div className="delivery-address-parts">
+                      <span>پلاک {delivery.plaque}</span>
+                      {delivery.unit && <span>واحد {delivery.unit}</span>}
+                      {delivery.postalCode && (
+                        <span>کد پستی {delivery.postalCode}</span>
+                      )}
+                    </div>
+                    <span className="map-selected">
+                      <Icon name="CheckCircle2" size={16} /> موقعیت و نشانی
+                      انتخاب‌شده تأیید شده است.
+                    </span>
+                  </>
+                ) : (
+                  <div className="delivery-empty">
+                    <p>نشانی را از نقشه یا نشانی‌های حسابتان انتخاب کنید.</p>
+                    <button
+                      type="button"
+                      className="button primary"
+                      onClick={() => openPicker({ mode: "new" })}
+                    >
+                      انتخاب موقعیت و تکمیل نشانی{" "}
+                      <Icon name="ArrowLeft" size={17} />
+                    </button>
+                  </div>
+                )}
+              </section>
               <div className="form-group">
                 <label htmlFor="customer-name">نام و نام خانوادگی</label>
                 <input
@@ -387,76 +364,6 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
                 />
                 <small>شماره موبایل ۱۱ رقمی با ۰۹ شروع می‌شود.</small>
               </div>
-              <div className="form-group">
-                <label htmlFor="customer-address">نشانی کامل در {city}</label>
-                <textarea
-                  id="customer-address"
-                  required
-                  minLength={10}
-                  maxLength={500}
-                  rows={4}
-                  autoComplete="street-address"
-                  value={address.street}
-                  onChange={(e) =>
-                    setAddress({ ...address, street: e.target.value })
-                  }
-                  placeholder="محله، خیابان اصلی، خیابان فرعی و کوچه"
-                />
-              </div>
-              <div className="address-fields">
-                <div className="form-group">
-                  <label htmlFor="address-plaque">
-                    پلاک <span aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    id="address-plaque"
-                    required
-                    maxLength={20}
-                    value={address.plaque}
-                    onChange={(e) =>
-                      setAddress({ ...address, plaque: e.target.value })
-                    }
-                    placeholder="مثلاً ۱۲"
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="address-unit">واحد (اختیاری)</label>
-                  <input
-                    id="address-unit"
-                    maxLength={12}
-                    value={address.unit}
-                    onChange={(e) =>
-                      setAddress({ ...address, unit: e.target.value })
-                    }
-                    placeholder="مثلاً ۳"
-                  />
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="address-postal">کد پستی (اختیاری)</label>
-                <input
-                  id="address-postal"
-                  dir="ltr"
-                  inputMode="numeric"
-                  pattern="[0-9۰-۹٠-٩]{10}"
-                  maxLength={10}
-                  value={address.postalCode}
-                  onChange={(e) =>
-                    setAddress({ ...address, postalCode: e.target.value })
-                  }
-                  placeholder="۱۰ رقم"
-                />
-              </div>
-              {addressKey === "new" && (
-                <label className="terms-check address-save">
-                  <input
-                    type="checkbox"
-                    checked={saveAddress}
-                    onChange={(e) => setSaveAddress(e.target.checked)}
-                  />
-                  <span>این نشانی برای سفارش‌های بعدی در حسابم ذخیره شود.</span>
-                </label>
-              )}
               <div className="form-actions">
                 <button
                   className="button secondary"
@@ -545,16 +452,6 @@ function CheckoutForm({ service: s, catalog, city, setCity }) {
                     </p>
                   )}
                 </form>
-              )}
-              {saveAddress && !addressSaved && (
-                <label className="terms-check">
-                  <input
-                    type="checkbox"
-                    checked={saveAddress}
-                    onChange={(e) => setSaveAddress(e.target.checked)}
-                  />
-                  <span>این نشانی در حسابم ذخیره شود.</span>
-                </label>
               )}
               <div className="mobile-order-total">
                 <span>
