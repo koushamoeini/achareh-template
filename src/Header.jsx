@@ -211,17 +211,20 @@ export default function Header({ catalog, city, setCity, route }) {
           </nav>
           <label className="city-selector">
             <Icon name="MapPin" size={17} />
-            <select
-              aria-label="شهر دریافت خدمات"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            >
-              {(
-                catalog?.cities || ["تهران", "کرج", "اصفهان", "شیراز", "مشهد"]
-              ).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <span className="city-select-control">
+              <select
+                aria-label="شهر دریافت خدمات"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              >
+                {(
+                  catalog?.cities || ["تهران", "کرج", "اصفهان", "شیراز", "مشهد"]
+                ).map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <Icon name="ChevronDown" size={15} />
+            </span>
           </label>
         </div>
       </div>

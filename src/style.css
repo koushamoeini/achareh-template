@@ -353,12 +353,33 @@ html {
   color: var(--accent);
 }
 .city-selector select {
-  border: 0;
-  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
   color: #666d77;
   font-size: 11px;
   cursor: pointer;
-  padding: 4px;
+  width: 100%;
+  min-height: 40px;
+  padding-block: 8px;
+  padding-inline: 12px 34px;
+  text-align: start;
+  line-height: 1.5;
+}
+.city-select-control {
+  position: relative;
+  display: inline-flex;
+  min-width: 100px;
+}
+.city-selector .city-select-control > svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6c7887;
 }
 .mega-wrapper {
   position: relative;
@@ -4022,7 +4043,7 @@ legend {
   .city-selector select {
     font-size: 14px;
     min-height: 42px;
-    max-width: 90px;
+    max-width: none;
   }
   .mega-menu {
     top: 44px;
