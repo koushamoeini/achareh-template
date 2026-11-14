@@ -28,7 +28,7 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 - Server-calculated prices and `KHANE10` discount: 10%, capped at 100,000 toman. The fixed 50,000 toman reservation deposit is part of the total, not an extra fee.
 - **Actual Zarinpal sandbox integration**: payment request, gateway redirect, server verification, receipt reference, retry after failure/cancellation and idempotent callbacks.
 - Registration and password login using an Iranian mobile number; account-bound orders across devices, private HttpOnly sessions, password changes, unpaid-order cancellation and printable sandbox receipts.
-- Interactive Leaflet/OpenStreetMap address selection, optional device location, required map point/street/plaque, optional unit/postal code and an account address book.
+- Shared header/account/checkout address picker: light vector map, mobile full-screen flow, editable street suggestion, required point/street/plaque, optional unit/postal code and persistent account defaults. Coverage categories use actual provider data, with an explicit city-catalog fallback when none exists.
 - Help, service guides, terms and privacy pages; reduced-motion support and visible keyboard focus.
 
 ## Zarinpal sandbox
@@ -124,8 +124,10 @@ Production SSR, real service URLs, canonical links, Open Graph tags, Service/Bre
 
 Helmet, nonce-based CSP, same-origin JSON writes, request throttling, body limits, session isolation/expiry/logout and server-side payment verification are tested. These changes are hardening, not a security certification or ranking guarantee.
 
-See [deployment, launch, SEO and security guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). Configure real DNS/TLS, inspect the HTTPS deployment and verify Search Console ownership before submitting the sitemap. No live deployment or Search Console setup was performed.
+See [deployment, launch, SEO and security guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). The current demo is deployed at **https://achareh.kmoeini.ir** with indexing disabled; the root domain hosts a separate site. Search Console setup has not been performed.
 
 Additional endpoints: `GET /api/orders` lists only the current session?s orders; `POST /api/session/logout` revokes its access; `POST /api/bookings/:id/claim` migrates an authorized legacy order into the session. New bookings require a registered account and do not return a bearer credential. Legacy anonymous records remain stored and can be claimed only through their existing authorized browser.
 
 For the current mobile/account/map release and exact deployed service, see [account and deployment update](docs/ACCOUNT-AND-MOBILE-UPDATE.md).
+
+For unified address selection, map/geocoder providers, privacy, API details and genuine specialist coverage data, see [location experience](docs/LOCATION-EXPERIENCE.md).

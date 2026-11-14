@@ -12,6 +12,8 @@ New bookings and payment initiation require an authenticated account on the serv
 
 ## Addresses and map
 
+The initial map implementation below has been superseded by the [shared address and coverage update](LOCATION-EXPERIENCE.md): the header, account and checkout now share a mobile map dialog, vector tiles with raster fallback, editable reverse-geocoded suggestions and persistent account defaults.
+
 Checkout uses a separately lazy-loaded Leaflet map and standard OpenStreetMap tiles. The customer moves the map under a fixed entrance pin and explicitly confirms the coordinates. Moving the map invalidates the earlier confirmation. Keyboard panning, zoom buttons, manual selection and optional browser geolocation are supported. Geolocation requires the customer's browser permission; the application permits it only for its own origin.
 
 Coordinates, selected city, street address and plaque are required. Unit and a ten-digit postal code are optional. Coordinates must be finite and within the selected city's approximate service bounds. An invalid/missing point or plaque is rejected by the API even if browser validation is bypassed. The order stores structured coordinates and address fields; account owners can optionally save up to ten addresses and delete their own saved addresses.
