@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  LocateFixed,
   House,
   ArrowUpLeft,
   MapPin,
@@ -51,6 +52,7 @@ import {
   CheckCheck,
 } from "lucide-react";
 const icons = {
+  LocateFixed,
   House,
   ArrowUpLeft,
   MapPin,

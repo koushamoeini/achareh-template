@@ -14,12 +14,15 @@ export default function MapPicker({
   const container = useRef(null),
     map = useRef(null),
     callback = useRef(onChange),
-    initial = useRef(value);
+    initial = useRef(value),
+    selected = useRef(value),
+    locked = useRef(false);
   const [ready, setReady] = useState(false),
     [error, setError] = useState(""),
     [locating, setLocating] = useState(false),
     [tileWarning, setTileWarning] = useState(false),
-    [moving, setMoving] = useState(false);
+    [moving, setMoving] = useState(false),
+    [confirmed, setConfirmed] = useState(value);
   callback.current = onChange;
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +36,7 @@ export default function MapPicker({
     };
     createMapEngine(container.current, {
       ...center,
-      zoom: initial.current ? 16 : 13,
+      zoom: initial.current ? 17 : 15,
       signal: controller.signal,
       onTileError: () => {
         if (!controller.signal.aborted) setTileWarning(true);
@@ -46,11 +49,28 @@ export default function MapPicker({
         }
         map.current = m;
         m.on("movestart", () => {
+          if (controller.signal.aborted || locked.current) return;
           setMoving(true);
-          callback.current(null);
         });
-        m.on("moveend", () => setMoving(false));
-        m.on("click", (e) => m.panTo(e.latlng));
+        m.on("moveend", () => {
+          if (controller.signal.aborted || locked.current) return;
+          setMoving(false);
+          const center = m.getCenter(),
+            previous = selected.current;
+          // Resize and zoom events can fire movestart without changing the pin.
+          if (
+            previous &&
+            (Math.abs(center.lat - previous.latitude) > 0.000001 ||
+              Math.abs(center.lng - previous.longitude) > 0.000001)
+          ) {
+            selected.current = null;
+            setConfirmed(null);
+            callback.current(null);
+          }
+        });
+        m.on("click", (e) => {
+          if (!controller.signal.aborted && !locked.current) m.panTo(e.latlng);
+        });
         const target = m.getContainer();
         target.setAttribute(
           "aria-label",
@@ -58,7 +78,9 @@ export default function MapPicker({
         );
         target.setAttribute("role", "region");
         if (typeof ResizeObserver !== "undefined") {
-          resize = new ResizeObserver(() => m.invalidateSize());
+          resize = new ResizeObserver(() => {
+            if (!controller.signal.aborted) m.invalidateSize();
+          });
           resize.observe(container.current);
         }
         setReady(true);
@@ -90,6 +112,10 @@ export default function MapPicker({
       return;
     }
     setError("");
+    selected.current = next;
+    setConfirmed(next);
+    // Freeze callbacks immediately; busy props arrive on the next render.
+    if (onConfirm) locked.current = true;
     callback.current(next);
     onConfirm?.(next);
   }
@@ -123,15 +149,25 @@ export default function MapPicker({
     );
   }
   return (
-    <div className="map-picker map-picker-modern">
+    <div
+      className={`map-picker map-picker-modern ${busy ? "is-busy" : ""}`}
+      aria-busy={busy}
+    >
       <div className="map-stage">
+        <div className="map-area-label">
+          <span />
+          {city}
+          <small>انتخاب ورودی ساختمان</small>
+        </div>
         <div ref={container} className="location-map" dir="ltr" />
         <div
           className={`address-center-marker ${moving ? "is-moving" : ""}`}
           aria-hidden="true"
         >
-          <span>ورودی ساختمان اینجاست</span>
-          <Icon name="MapPin" size={46} />
+          <span>{moving ? "نشان را روی ورودی ببر" : "ورودی ساختمان"}</span>
+          <div className="entrance-pin">
+            <Icon name="House" size={19} />
+          </div>
           <i />
         </div>
         {!ready && !error && (
@@ -143,7 +179,7 @@ export default function MapPicker({
         <div className="map-zoom-controls">
           <button
             type="button"
-            disabled={!ready}
+            disabled={!ready || busy}
             onClick={() => map.current?.zoomIn()}
             aria-label="بزرگ‌نمایی نقشه"
           >
@@ -151,7 +187,7 @@ export default function MapPicker({
           </button>
           <button
             type="button"
-            disabled={!ready}
+            disabled={!ready || busy}
             onClick={() => map.current?.zoomOut()}
             aria-label="کوچک‌نمایی نقشه"
           >
@@ -161,11 +197,11 @@ export default function MapPicker({
         <button
           type="button"
           className="locate-button"
-          disabled={!ready || locating}
+          disabled={!ready || locating || busy}
           onClick={locate}
         >
           <Icon
-            name={locating ? "LoaderCircle" : "MapPin"}
+            name={locating ? "LoaderCircle" : "LocateFixed"}
             className={locating ? "spin" : ""}
             size={18}
           />
@@ -173,10 +209,12 @@ export default function MapPicker({
         </button>
       </div>
       <div className="map-action-sheet">
-        <div className="sheet-grabber" />
-        <strong>نقطه دقیق نشانی را انتخاب کنید</strong>
-        <p>نقشه را جابه‌جا کنید تا نشان روی ورودی ساختمان باشد.</p>
-        {value && (
+        <div className="map-step-caption">
+          <span>۱</span> موقعیت روی نقشه <i /> <span>۲</span> جزئیات نشانی
+        </div>
+        <strong>اینجا به خدمات نیاز دارید؟</strong>
+        <p>نشان را روی ورودی بگذارید؛ آدرس و پلاک در مرحله بعد.</p>
+        {confirmed && !onConfirm && (
           <span className="map-selected" role="status">
             <Icon name="CheckCircle2" size={16} /> موقعیت تأیید شد
           </span>

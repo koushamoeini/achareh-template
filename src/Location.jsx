@@ -631,14 +631,19 @@ function AddressEditor({ seed, close }) {
             key={city}
             city={city}
             value={point}
-            onChange={setPoint}
+            // Only explicit confirmation commits the address point. Draft map
+            // movement/resizing must never erase a confirmed address.
+            onChange={() => {}}
             onConfirm={confirmMap}
             busy={busy}
           />
-          <p className="geocoder-privacy">
-            با تأیید نقطه، مختصات تقریبی برای پیشنهاد نشانی به Photon /
-            OpenStreetMap ارسال می‌شود. پلاک و اطلاعات شخصی ارسال نمی‌شود.
-          </p>
+          <details className="geocoder-privacy">
+            <summary>درباره نقشه و حریم خصوصی</summary>
+            <p>
+              با تأیید نقطه، مختصات تقریبی برای پیشنهاد نشانی به Photon /
+              OpenStreetMap ارسال می‌شود. پلاک و اطلاعات شخصی ارسال نمی‌شود.
+            </p>
+          </details>
         </>
       ) : (
         <form className="address-details-form" onSubmit={submit}>

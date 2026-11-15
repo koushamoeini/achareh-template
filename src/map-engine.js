@@ -1,4 +1,5 @@
 import vectorWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { localizeMapStyle } from "./map-style";
 export async function createMapEngine(
   container,
   { latitude, longitude, zoom, onTileError, signal },
@@ -10,9 +11,26 @@ export async function createMapEngine(
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
       M.setWorkerUrl(vectorWorkerUrl);
       M.setWorkerCount(1);
+      const styleController = new AbortController();
+      const abortStyle = () => styleController.abort();
+      signal?.addEventListener("abort", abortStyle, { once: true });
+      const styleTimeout = setTimeout(abortStyle, 8500);
+      let style;
+      try {
+        const response = await fetch(
+          "https://tiles.openfreemap.org/styles/liberty",
+          { signal: styleController.signal },
+        );
+        if (!response.ok) throw Error("Map style unavailable");
+        style = localizeMapStyle(await response.json());
+      } finally {
+        clearTimeout(styleTimeout);
+        signal?.removeEventListener("abort", abortStyle);
+      }
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
       raw = new M.Map({
         container,
-        style: "https://tiles.openfreemap.org/styles/positron",
+        style,
         center: [longitude, latitude],
         zoom,
         minZoom: 10,
