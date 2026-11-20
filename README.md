@@ -23,6 +23,7 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 ## What works
 
 - Sticky search header with normalized Persian/Arabic search, desktop category mega menu, keyboard navigation, city selection and mobile bottom navigation.
+- Moon/sun theme control in the header, with saved light/dark preference and device-theme defaults. A first-party script applies the preference before styles paint; strict CSP remains enabled. Theme preference is stored only in browser localStorage, without account/address data.
 - Customer workbook catalog: 19 specialty categories and 191 services; category filtering, search, sorting, saved services and individual detail pages.
 - Three-step reservation: quantity, Persian date labels, arrival window, address, contact details, discount code and cost review.
 - Server-calculated prices and `KHANE10` discount: 10%, capped at 100,000 toman. The fixed 50,000 toman reservation deposit is part of the total, not an extra fee.
@@ -34,6 +35,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 ## Zarinpal sandbox
 
 The customer specialties are imported from `customer files/4574316747930935043_2513751326103907.xlsx` using `python scripts/import-specialties.py`. The importer reads the source without modifying it, accounts for every non-empty cell, retains original cell references/names and fixes six obvious typos. Generated data lives in `server/customer-specialties.json`; the raw customer workbook is excluded from Git. The matching 14 original demo services retain their IDs and demonstration pricing from `server/demo-catalog.js`. New specialties have no fabricated prices/ratings; they show pending pricing, and booking/payment stays disabled until rates are configured. Existing demo prices are not customer-approved rates.
+
+The catalog and persistent dark mode were deployed together on 2026-11-20 as `customer-dark-20261120-r1` at **https://achareh.kmoeini.ir**. Backup: `/opt/kmoeini-achareh/.deploy-backups/customer-dark-20261120-r1`. Only the existing application unit restarted; its environment/service/shared Nginx checksums, root resume page and neighboring PIDs were unchanged. The existing booking was retained. 48 automated checks passed (19 API, 25 component/theme, 4 production SSR), including saved/device theme preferences, blocked storage, pre-paint initialization and strict CSP delivery. Live HTTPS checks verified 191 specialties/19 categories, unpriced-service guards, theme assets/control, accounts, addresses and order access; exact generated QA records were removed afterward. A browser was unavailable for visual/device review.
 
 No paid account or live merchant credential is required. As documented by Zarinpal, its sandbox accepts an arbitrary UUID. The project uses a fixed placeholder UUID by default and **only ever calls `sandbox.zarinpal.com`**. There is no live-payment mode or silent local simulator.
 
