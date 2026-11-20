@@ -23,7 +23,7 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 ## What works
 
 - Sticky search header with normalized Persian/Arabic search, desktop category mega menu, keyboard navigation, city selection and mobile bottom navigation.
-- Six categories and sixteen services; catalog filtering, sorting, locally saved services, individual service pages, included/excluded work and price breakdowns.
+- Customer workbook catalog: 19 specialty categories and 191 services; category filtering, search, sorting, saved services and individual detail pages.
 - Three-step reservation: quantity, Persian date labels, arrival window, address, contact details, discount code and cost review.
 - Server-calculated prices and `KHANE10` discount: 10%, capped at 100,000 toman. The fixed 50,000 toman reservation deposit is part of the total, not an extra fee.
 - **Actual Zarinpal sandbox integration**: payment request, gateway redirect, server verification, receipt reference, retry after failure/cancellation and idempotent callbacks.
@@ -32,6 +32,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 - Help, service guides, terms and privacy pages; reduced-motion support and visible keyboard focus.
 
 ## Zarinpal sandbox
+
+The customer specialties are imported from `customer files/4574316747930935043_2513751326103907.xlsx` using `python scripts/import-specialties.py`. The importer reads the source without modifying it, accounts for every non-empty cell, retains original cell references/names and fixes six obvious typos. Generated data lives in `server/customer-specialties.json`; the raw customer workbook is excluded from Git. The matching 14 original demo services retain their IDs and demonstration pricing from `server/demo-catalog.js`. New specialties have no fabricated prices/ratings; they show pending pricing, and booking/payment stays disabled until rates are configured. Existing demo prices are not customer-approved rates.
 
 No paid account or live merchant credential is required. As documented by Zarinpal, its sandbox accepts an arbitrary UUID. The project uses a fixed placeholder UUID by default and **only ever calls `sandbox.zarinpal.com`**. There is no live-payment mode or silent local simulator.
 

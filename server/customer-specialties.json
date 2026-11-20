@@ -1,0 +1,1343 @@
+{
+  "source": "4574316747930935043_2513751326103907.xlsx",
+  "categoryCount": 19,
+  "specialtyCount": 191,
+  "groups": [
+    {
+      "id": "hvac",
+      "name": "تاسیسات سرمایشی و گرمایشی",
+      "icon": "Wind",
+      "image": "ac",
+      "sourceCell": "A1",
+      "sourceName": "تاسیسات سرمایشی و گرمایشی",
+      "specialties": [
+        {
+          "id": "ac",
+          "name": "تعمیر کولر گازی",
+          "sourceCell": "A2",
+          "sourceName": "تعمیر کولر گازی"
+        },
+        {
+          "id": "hvac-722648eb5b",
+          "name": "تعمیر کولر آبی",
+          "sourceCell": "A3",
+          "sourceName": "تعمیر کولر آبی"
+        },
+        {
+          "id": "hvac-a6e99683f3",
+          "name": "نصب کولر گازی",
+          "sourceCell": "A4",
+          "sourceName": "نصب کولر گازی"
+        },
+        {
+          "id": "hvac-d60d0988c6",
+          "name": "سرویس و شستشوی کولر",
+          "sourceCell": "A5",
+          "sourceName": "سرویس و شستشوی کولر"
+        },
+        {
+          "id": "hvac-887486d702",
+          "name": "شارژ گاز کولر",
+          "sourceCell": "A6",
+          "sourceName": "شارژ گاز کولر"
+        },
+        {
+          "id": "hvac-af5ab000df",
+          "name": "تعمیر فن کویل",
+          "sourceCell": "A7",
+          "sourceName": "تعمیر فن کویل"
+        },
+        {
+          "id": "heating",
+          "name": "تعمیر پکیج دیواری",
+          "sourceCell": "A8",
+          "sourceName": "تعمیر پکیج دیواری"
+        },
+        {
+          "id": "hvac-4686e23ce0",
+          "name": "تعمیر آبگرمکن",
+          "sourceCell": "A9",
+          "sourceName": "تعمیر آبگرمکن"
+        },
+        {
+          "id": "hvac-9c196140eb",
+          "name": "تعمیر شوفاژ و رادیاتور",
+          "sourceCell": "A10",
+          "sourceName": "تعمیر شوفاژ و رادیاتور"
+        },
+        {
+          "id": "hvac-189dfdff56",
+          "name": "تعمیر موتورخانه",
+          "sourceCell": "A11",
+          "sourceName": "تعمیر موتورخانه"
+        },
+        {
+          "id": "hvac-fd42e74950",
+          "name": "تعمیر سیستم گرمایش از کف",
+          "sourceCell": "A12",
+          "sourceName": "تعمیر سیستم گرمایش از کف"
+        },
+        {
+          "id": "hvac-0a8158253e",
+          "name": "تعمیر هواکش و سیستم تهویه",
+          "sourceCell": "A13",
+          "sourceName": "تعمیر هواکش و سیستم تهویه"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "name": "لوله کشی و تاسیسات آب و فاضلاب",
+      "icon": "Droplets",
+      "image": "plumbing",
+      "sourceCell": "B1",
+      "sourceName": "لوله کشی و تاسیسات آب و فاضلاب",
+      "specialties": [
+        {
+          "id": "install-a5248e5c05",
+          "name": "لوله کشی آب سرد و گرم",
+          "sourceCell": "B2",
+          "sourceName": "لوله کشی آب سرد و گرم"
+        },
+        {
+          "id": "install-5fac5160c5",
+          "name": "لوله کشی فاضلاب",
+          "sourceCell": "B3",
+          "sourceName": "لوله کشی فاضلاب"
+        },
+        {
+          "id": "plumbing",
+          "name": "رفع نشتی شیرآلات",
+          "sourceCell": "B4",
+          "sourceName": "رفع نشتی شیرآلات"
+        },
+        {
+          "id": "install-7875a45757",
+          "name": "نصب شیر آلات",
+          "sourceCell": "B5",
+          "sourceName": "نصب شیر آلات"
+        },
+        {
+          "id": "install-0ec76fd65f",
+          "name": "تعمیر فلاش تانک",
+          "sourceCell": "B6",
+          "sourceName": "تعمیر فلاش تانک"
+        },
+        {
+          "id": "install-8995996667",
+          "name": "نصب و تعمیر توالت فرنگی",
+          "sourceCell": "B7",
+          "sourceName": "نصب و تعمیر توالت فرنگی"
+        },
+        {
+          "id": "install-5b53282170",
+          "name": "نصب روشویی و سینک",
+          "sourceCell": "B8",
+          "sourceName": "نصب روشویی و سینک"
+        },
+        {
+          "id": "install-a653b9cad5",
+          "name": "رفع گرفتگی لوله و فاضلاب",
+          "sourceCell": "B9",
+          "sourceName": "رفع گرفتگی لوله و فاضلاب"
+        },
+        {
+          "id": "install-abf87c25b9",
+          "name": "لوله بازکنی",
+          "sourceCell": "B10",
+          "sourceName": "لوله بازکنی"
+        },
+        {
+          "id": "install-8181768bda",
+          "name": "تشخیص ترکیدگی لوله",
+          "sourceCell": "B11",
+          "sourceName": "تشخیص ترکیدگی لوله"
+        },
+        {
+          "id": "install-6ce9b2f548",
+          "name": "نصب پمپ آب",
+          "sourceCell": "B12",
+          "sourceName": "نصب پمپ آب"
+        },
+        {
+          "id": "install-fd97d60fbd",
+          "name": "نصب و تعمیر مخزن آب",
+          "sourceCell": "B13",
+          "sourceName": "نصب و تعمیر مخزن آب"
+        },
+        {
+          "id": "install-a07b4dc8ee",
+          "name": "سرویس و تعمیر آبگرمکن",
+          "sourceCell": "B14",
+          "sourceName": "سرویس و تعمیر آبگرمکن"
+        }
+      ]
+    },
+    {
+      "id": "electrical",
+      "name": "برق کاری و برق ساختمان",
+      "icon": "Zap",
+      "image": "electric",
+      "sourceCell": "C1",
+      "sourceName": "برق کاری و برق ساختمان",
+      "specialties": [
+        {
+          "id": "electric",
+          "name": "رفع اتصالی برق",
+          "sourceCell": "C2",
+          "sourceName": "رفع اتصالی برق"
+        },
+        {
+          "id": "electrical-8357d22ede",
+          "name": "تعمیر پریز و کلید",
+          "sourceCell": "C3",
+          "sourceName": "تعمیر پریز و کلید"
+        },
+        {
+          "id": "electrical-b6a7278737",
+          "name": "سیم کشی ساختمان",
+          "sourceCell": "C4",
+          "sourceName": "سیم کشی ساختمان"
+        },
+        {
+          "id": "lights",
+          "name": "نصب لوستر و چراغ",
+          "sourceCell": "C5",
+          "sourceName": "نصب لوستر و چراغ"
+        },
+        {
+          "id": "electrical-93333bd989",
+          "name": "نصب روشنایی سقفی",
+          "sourceCell": "C6",
+          "sourceName": "نصب روشنایی سقفی"
+        },
+        {
+          "id": "electrical-95309842c8",
+          "name": "نصب و تعمیر آیفون تصویری",
+          "sourceCell": "C7",
+          "sourceName": "نصب و تعمیر آیفون تصویری"
+        },
+        {
+          "id": "electrical-98e356e047",
+          "name": "تعمیر جعبه فیوز",
+          "sourceCell": "C8",
+          "sourceName": "تعمیر جعبه فیوز"
+        },
+        {
+          "id": "electrical-678b094ba1",
+          "name": "نصب محافظ برق",
+          "sourceCell": "C9",
+          "sourceName": "نصب محافظ رق"
+        },
+        {
+          "id": "electrical-b79c6f3ef0",
+          "name": "نصب سنسور روشنایی",
+          "sourceCell": "C10",
+          "sourceName": "نصب سنسور روشنایی"
+        },
+        {
+          "id": "electrical-247106d04e",
+          "name": "نورپردازی ساختمان",
+          "sourceCell": "C11",
+          "sourceName": "نورپردازی ساختمان"
+        },
+        {
+          "id": "electrical-6fafa8f036",
+          "name": "نصب سیستم برق هوشمند",
+          "sourceCell": "C12",
+          "sourceName": "نصب سیستم برق هوشمند"
+        },
+        {
+          "id": "electrical-60fb201058",
+          "name": "عیب یابی برق ساختمان",
+          "sourceCell": "C13",
+          "sourceName": "عیب یابی برق ساختمان"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "name": "تعمیر لوازم خانگی",
+      "icon": "Wrench",
+      "image": "washer",
+      "sourceCell": "D1",
+      "sourceName": "تعمیر لوازم خانگی",
+      "specialties": [
+        {
+          "id": "washer",
+          "name": "تعمیر ماشین لباسشویی",
+          "sourceCell": "D2",
+          "sourceName": "تعمیر ماشین لباسشویی"
+        },
+        {
+          "id": "repair-d5719683f6",
+          "name": "تعمیر ماشین ظرفشویی",
+          "sourceCell": "D3",
+          "sourceName": "تعمیر ماشین ظرفشویی"
+        },
+        {
+          "id": "repair-6550e66903",
+          "name": "تعمیر یخچال و فریزر",
+          "sourceCell": "D4",
+          "sourceName": "تعمیر یخچال و فریزر"
+        },
+        {
+          "id": "repair-602be2bf9c",
+          "name": "تعمیر ساید بای ساید",
+          "sourceCell": "D5",
+          "sourceName": "تعمیر ساید بای ساید"
+        },
+        {
+          "id": "repair-06d95100d5",
+          "name": "تعمیر اجاق گاز",
+          "sourceCell": "D6",
+          "sourceName": "تعمیر اجاق گاز"
+        },
+        {
+          "id": "repair-556011da80",
+          "name": "تعمیر فر و ماکروفر",
+          "sourceCell": "D7",
+          "sourceName": "تعمیر فر و ماکروفر"
+        },
+        {
+          "id": "repair-915d5284ae",
+          "name": "تعمیر هود آشپزخانه",
+          "sourceCell": "D8",
+          "sourceName": "تعمیر هود آشپزخانه"
+        },
+        {
+          "id": "repair-14105556a8",
+          "name": "تعمیر جاروبرقی",
+          "sourceCell": "D9",
+          "sourceName": "تعمیر جاروبرقی"
+        },
+        {
+          "id": "repair-e8b271219c",
+          "name": "تعمیر تلویزیون",
+          "sourceCell": "D10",
+          "sourceName": "تعمیر تلویزیون"
+        },
+        {
+          "id": "repair-b36d42421d",
+          "name": "تعمیر اتو و لوازم برقی کوچک",
+          "sourceCell": "D11",
+          "sourceName": "تعمیر اتو و لوازم برقی کوچک"
+        },
+        {
+          "id": "repair-9651328e22",
+          "name": "تعمیر آبسرد کن",
+          "sourceCell": "D12",
+          "sourceName": "تعمیر آبسرد کن"
+        },
+        {
+          "id": "repair-bfb73f5552",
+          "name": "تعمیر چای ساز و قهوه ساز",
+          "sourceCell": "D13",
+          "sourceName": "تعمیر چای ساز و قهوه ساز"
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "name": "خدمات نظافت و شستشو",
+      "icon": "Sparkles",
+      "image": "cleaning",
+      "sourceCell": "E1",
+      "sourceName": "خدمات نظافت و شستشو",
+      "specialties": [
+        {
+          "id": "home-clean",
+          "name": "نظافت منزل",
+          "sourceCell": "E2",
+          "sourceName": "نظافت منزل"
+        },
+        {
+          "id": "stairs",
+          "name": "نظافت راه پله",
+          "sourceCell": "E3",
+          "sourceName": "نظافت راه پله"
+        },
+        {
+          "id": "clean-7de42f5295",
+          "name": "نظافت محل کار",
+          "sourceCell": "E4",
+          "sourceName": "نظافت محل کار"
+        },
+        {
+          "id": "clean-9bfd05b7a1",
+          "name": "نظافت بعد از ساخت و ساز",
+          "sourceCell": "E5",
+          "sourceName": "نظافت بعد از ساخت و ساز"
+        },
+        {
+          "id": "clean-d6186c5382",
+          "name": "نظافت قبل و بعد اسباب کشی",
+          "sourceCell": "E6",
+          "sourceName": "نظافت قبل و بعد اسباب کشی"
+        },
+        {
+          "id": "sofa",
+          "name": "شستشوی مبل",
+          "sourceCell": "E7",
+          "sourceName": "شستشوی مبل"
+        },
+        {
+          "id": "carpet",
+          "name": "شستشوی فرش",
+          "sourceCell": "E8",
+          "sourceName": "شستشوی فرش"
+        },
+        {
+          "id": "clean-d8e11f0271",
+          "name": "شستشوی پرده",
+          "sourceCell": "E9",
+          "sourceName": "شستشوی پرده"
+        },
+        {
+          "id": "clean-4ec4cd56e2",
+          "name": "شیشه شویی",
+          "sourceCell": "E10",
+          "sourceName": "شیشه شویی"
+        },
+        {
+          "id": "clean-d4a12d701f",
+          "name": "نظافت آشپزخانه",
+          "sourceCell": "E11",
+          "sourceName": "نظافت آشپزخانه"
+        },
+        {
+          "id": "clean-ed3504b5bb",
+          "name": "نظافت سرویس بهداشتی",
+          "sourceCell": "E12",
+          "sourceName": "نظافت سرویس بهداشتی"
+        }
+      ]
+    },
+    {
+      "id": "carpentry",
+      "name": "خدمات نجاری و کابینت",
+      "icon": "Hammer",
+      "image": null,
+      "sourceCell": "F1",
+      "sourceName": "خدمات نجاری و کابینت",
+      "specialties": [
+        {
+          "id": "carpentry-818986dab9",
+          "name": "تعمیر کابینت",
+          "sourceCell": "F2",
+          "sourceName": "تعمیر کابینت"
+        },
+        {
+          "id": "carpentry-36fb8f6c6e",
+          "name": "ساخت کابینت آشپزخانه",
+          "sourceCell": "F3",
+          "sourceName": "ساخت کابینت آشپزخانه"
+        },
+        {
+          "id": "carpentry-a33351d6d1",
+          "name": "نصب کابینت",
+          "sourceCell": "F4",
+          "sourceName": "نصب کابینت"
+        },
+        {
+          "id": "carpentry-98c6ab8085",
+          "name": "تعمیر درب چوبی",
+          "sourceCell": "F5",
+          "sourceName": "تعمیر درب چوبی"
+        },
+        {
+          "id": "carpentry-6adcc0876f",
+          "name": "تعمیر کمد دیواری",
+          "sourceCell": "F6",
+          "sourceName": "تعمیر کمد دیواری"
+        },
+        {
+          "id": "carpentry-92c399d4ae",
+          "name": "ساخت و نصب قفسه",
+          "sourceCell": "F7",
+          "sourceName": "ساخت و نصب قفسه"
+        },
+        {
+          "id": "carpentry-ae84f4c82b",
+          "name": "تعمیر میز و صندلی",
+          "sourceCell": "F8",
+          "sourceName": "تعمیر میز و صندلی"
+        },
+        {
+          "id": "carpentry-13220fc2ed",
+          "name": "نصب درب و چهارچوب",
+          "sourceCell": "F9",
+          "sourceName": "نصب درب و چهارچوب"
+        },
+        {
+          "id": "carpentry-4c4d2a808a",
+          "name": "تعمیرکشو و ریل",
+          "sourceCell": "F10",
+          "sourceName": "تعمیرکشو و ریل"
+        },
+        {
+          "id": "carpentry-bac12c1ec8",
+          "name": "نصب پارکت و کف پوش",
+          "sourceCell": "F11",
+          "sourceName": "نصب پارکت و کف پوش"
+        }
+      ]
+    },
+    {
+      "id": "decor",
+      "name": "نقاشی و دکوراسیون داخلی",
+      "icon": "Armchair",
+      "image": null,
+      "sourceCell": "G1",
+      "sourceName": "نقاشی و دکوراسیون داخلی",
+      "specialties": [
+        {
+          "id": "decor-61a95b9e73",
+          "name": "نقاشی ساختمان",
+          "sourceCell": "G2",
+          "sourceName": "نقاشی ساختمان"
+        },
+        {
+          "id": "decor-84c218b843",
+          "name": "نقاشی دیوار و سقف",
+          "sourceCell": "G3",
+          "sourceName": "نقاشی دیوار و سقف"
+        },
+        {
+          "id": "decor-16f03a54aa",
+          "name": "کاغذ دیواری",
+          "sourceCell": "G4",
+          "sourceName": "کاغذ دیواری"
+        },
+        {
+          "id": "decor-974ff12497",
+          "name": "نصب پوستر دیواری",
+          "sourceCell": "G5",
+          "sourceName": "نصب پوستر دیواری"
+        },
+        {
+          "id": "decor-ee3c2a7e15",
+          "name": "پتینه کاری",
+          "sourceCell": "G6",
+          "sourceName": "پتینه کاری"
+        },
+        {
+          "id": "decor-ca049b87cc",
+          "name": "گچ کاری و گچ بری",
+          "sourceCell": "G7",
+          "sourceName": "گچ کاری و گچ بری"
+        },
+        {
+          "id": "decor-34fe723cd7",
+          "name": "نورپردازی دکوراتیو",
+          "sourceCell": "G8",
+          "sourceName": "نورپردازی دکوراتیو"
+        },
+        {
+          "id": "decor-d09dc4fbe0",
+          "name": "اجرای سقف کاذب",
+          "sourceCell": "G9",
+          "sourceName": "اجرای سقف کاذب"
+        },
+        {
+          "id": "decor-feae396faf",
+          "name": "اجرای کناف",
+          "sourceCell": "G10",
+          "sourceName": "اجرای کناف"
+        },
+        {
+          "id": "decor-2c288da76b",
+          "name": "نصب دیوارپوش",
+          "sourceCell": "G11",
+          "sourceName": "نصب دیوارپوش"
+        },
+        {
+          "id": "decor-2421266ad7",
+          "name": "طراحی و اجرای دکوراسیون داخلی",
+          "sourceCell": "G12",
+          "sourceName": "طراحی و اجرای دکوراسیون داخلی"
+        }
+      ]
+    },
+    {
+      "id": "masonry",
+      "name": "کاشی کاری و بنایی",
+      "icon": "Hammer",
+      "image": null,
+      "sourceCell": "H1",
+      "sourceName": "کاشی کاری و بنایی",
+      "specialties": [
+        {
+          "id": "masonry-6132e2728c",
+          "name": "کاشی کاری",
+          "sourceCell": "H2",
+          "sourceName": "کاشی کاری"
+        },
+        {
+          "id": "masonry-5b935daedf",
+          "name": "سرامیک کاری",
+          "sourceCell": "H3",
+          "sourceName": "سرامیک کاری"
+        },
+        {
+          "id": "masonry-bc1cd19a8b",
+          "name": "سنگ کاری",
+          "sourceCell": "H4",
+          "sourceName": "سنگ کاری"
+        },
+        {
+          "id": "masonry-7f17f559c1",
+          "name": "موزاییک کاری",
+          "sourceCell": "H5",
+          "sourceName": "موزاییک کاری"
+        },
+        {
+          "id": "masonry-e7b7062b1e",
+          "name": "بندکشی",
+          "sourceCell": "H6",
+          "sourceName": "بندکشی"
+        },
+        {
+          "id": "masonry-2497e5d977",
+          "name": "تعمیر و ترمیم دیوار",
+          "sourceCell": "H7",
+          "sourceName": "تعمیر و ترمیم دیوار"
+        },
+        {
+          "id": "masonry-2d2105f907",
+          "name": "گچ کاری",
+          "sourceCell": "H8",
+          "sourceName": "گچ کاری"
+        },
+        {
+          "id": "masonry-3b609de1e6",
+          "name": "سیمان کاری",
+          "sourceCell": "H9",
+          "sourceName": "سیمان کاری"
+        },
+        {
+          "id": "masonry-bb672ca53c",
+          "name": "دیوارچینی",
+          "sourceCell": "H10",
+          "sourceName": "دیوارچینی"
+        },
+        {
+          "id": "masonry-106c4cf2ca",
+          "name": "تخریب و جمع آوری مصالح",
+          "sourceCell": "H11",
+          "sourceName": "تخریب و جمع آوری مصالح"
+        },
+        {
+          "id": "masonry-eaba6d44a4",
+          "name": "عایق کاری رطوبتی",
+          "sourceCell": "H12",
+          "sourceName": "عایق کاری رطوبتی"
+        },
+        {
+          "id": "masonry-2b24a1f8ad",
+          "name": "ایزوگام و آسفالت پشت بام",
+          "sourceCell": "H13",
+          "sourceName": "ایزوگام و آسفالت پشت بام"
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "name": "نصب و مونتاژ وسایل منزل",
+      "icon": "Wrench",
+      "image": null,
+      "sourceCell": "A15",
+      "sourceName": "نصب و مونتاژ وسایل منزل",
+      "specialties": [
+        {
+          "id": "assembly-06af81a083",
+          "name": "نصب تلویزیون روی دیوار",
+          "sourceCell": "A16",
+          "sourceName": "نصب تلویزیون روی دیوار"
+        },
+        {
+          "id": "assembly-a2f28c549c",
+          "name": "نصب پرده و کرکره",
+          "sourceCell": "A17",
+          "sourceName": "نصب پرده و کرکره"
+        },
+        {
+          "id": "assembly-c1ea2c16ad",
+          "name": "نصب تابلو و آینه",
+          "sourceCell": "A18",
+          "sourceName": "نصب تابلو و آینه"
+        },
+        {
+          "id": "assembly-a841a34d66",
+          "name": "مونتاژ مبلمان",
+          "sourceCell": "A19",
+          "sourceName": "مونتاژ مبلمان"
+        },
+        {
+          "id": "assembly-99311bbbc1",
+          "name": "مونتاژ تخت و کمد",
+          "sourceCell": "A20",
+          "sourceName": "مونتاژ تخت و کمد"
+        },
+        {
+          "id": "assembly-786e1e6387",
+          "name": "نصب قفسه و شلف",
+          "sourceCell": "A21",
+          "sourceName": "نصب قفسه و شلف"
+        },
+        {
+          "id": "assembly-984776e596",
+          "name": "نصب تجهیزات آشپزخانه",
+          "sourceCell": "A22",
+          "sourceName": "نصب تجهیزات آشپزخانه"
+        },
+        {
+          "id": "assembly-cf9b1b7e01",
+          "name": "نصب تجهیزات سرویس بهداشتی",
+          "sourceCell": "A23",
+          "sourceName": "نصب تجهیزات سرویس بهداشتی"
+        },
+        {
+          "id": "assembly-d034199a3d",
+          "name": "نصب درب و قفل",
+          "sourceCell": "A24",
+          "sourceName": "نصب درب و قفل"
+        },
+        {
+          "id": "assembly-f01aa73689",
+          "name": "تعویض دستگیره و یراق آلات",
+          "sourceCell": "A25",
+          "sourceName": "تعویض دستگیره و یراق آلات"
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "name": "خدمات حمل و نقل و اسباب کشی",
+      "icon": "Truck",
+      "image": "moving",
+      "sourceCell": "B15",
+      "sourceName": "خدمات حمل و نقل و اسباب کشی",
+      "specialties": [
+        {
+          "id": "moving",
+          "name": "اسباب کشی منزل",
+          "sourceCell": "B16",
+          "sourceName": "اسباب کشی منزل"
+        },
+        {
+          "id": "move-fdf3ffc70b",
+          "name": "اسباب کشی اداری",
+          "sourceCell": "B17",
+          "sourceName": "اسباب کشی اداری"
+        },
+        {
+          "id": "move-5370234ada",
+          "name": "حمل اثاثیه",
+          "sourceCell": "B18",
+          "sourceName": "حمل اثاثیه"
+        },
+        {
+          "id": "packing",
+          "name": "بسته بندی وسایل",
+          "sourceCell": "B19",
+          "sourceName": "بسته بندی وسایل"
+        },
+        {
+          "id": "move-0cc85ec7f5",
+          "name": "باز و بسته کردن مبلمان",
+          "sourceCell": "B20",
+          "sourceName": "باز و بسته کردن مبلمان"
+        },
+        {
+          "id": "move-69c5c2b3b4",
+          "name": "حمل وسایل سنگین",
+          "sourceCell": "B21",
+          "sourceName": "حمل وسایل سنگین"
+        },
+        {
+          "id": "move-da11b32a65",
+          "name": "وانت بار",
+          "sourceCell": "B22",
+          "sourceName": "وانت باز"
+        },
+        {
+          "id": "move-cab4e28f1c",
+          "name": "کامیون و خاور",
+          "sourceCell": "B23",
+          "sourceName": "کامیون و خاور"
+        },
+        {
+          "id": "move-49e602d5d7",
+          "name": "چیدمان وسایل",
+          "sourceCell": "B24",
+          "sourceName": "چیدمان وسایل"
+        }
+      ]
+    },
+    {
+      "id": "doors",
+      "name": "خدمات درب و پنجره و شیشه",
+      "icon": "House",
+      "image": null,
+      "sourceCell": "C15",
+      "sourceName": "خدمات درب و پنجره و شیشه",
+      "specialties": [
+        {
+          "id": "doors-e059177af5",
+          "name": "تعمیر درب و پنجره",
+          "sourceCell": "C16",
+          "sourceName": "تعمیر درب و پنجره"
+        },
+        {
+          "id": "doors-1280146d0b",
+          "name": "نصب پنجره دوجداره",
+          "sourceCell": "C17",
+          "sourceName": "نصب پنجره دوجداره"
+        },
+        {
+          "id": "doors-eda5afd6b5",
+          "name": "تعمیر پنجره upvc",
+          "sourceCell": "C18",
+          "sourceName": "تعمیر پنجره upvc"
+        },
+        {
+          "id": "doors-4db5848784",
+          "name": "تعویض شیشه",
+          "sourceCell": "C19",
+          "sourceName": "تعویض شیشه"
+        },
+        {
+          "id": "doors-111c7dada1",
+          "name": "شیشه بری",
+          "sourceCell": "C20",
+          "sourceName": "شیشه بری"
+        },
+        {
+          "id": "doors-18434db852",
+          "name": "نصب توری",
+          "sourceCell": "C21",
+          "sourceName": "نصب توری"
+        },
+        {
+          "id": "doors-0857855356",
+          "name": "تعمیر کرکره برقی",
+          "sourceCell": "C22",
+          "sourceName": "تعمیر کرکره برقی"
+        },
+        {
+          "id": "doors-623b0ab990",
+          "name": "تعمیر درب اتوماتیک",
+          "sourceCell": "C23",
+          "sourceName": "تعمیر درب اتوماتیک"
+        },
+        {
+          "id": "doors-3da84b80c4",
+          "name": "آهنگری و جوشکاری",
+          "sourceCell": "C24",
+          "sourceName": "آهنگری و جوشکاری"
+        },
+        {
+          "id": "doors-954a8fcb05",
+          "name": "ساخت حفاظ و نرده",
+          "sourceCell": "C25",
+          "sourceName": "ساخت حفاظ و نرده"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "خدمات امنیتی و هوشمندسازی",
+      "icon": "ShieldCheck",
+      "image": null,
+      "sourceCell": "D15",
+      "sourceName": "خدمات امنیتی و وشمندسازی",
+      "specialties": [
+        {
+          "id": "security-c5952216a8",
+          "name": "نصب دوربین مدار بسته",
+          "sourceCell": "D16",
+          "sourceName": "نصب دوربین مدار بسته"
+        },
+        {
+          "id": "security-df1ebaf017",
+          "name": "تعمیر دوربین مداربسته",
+          "sourceCell": "D17",
+          "sourceName": "تعمیر دوربین مداربسته"
+        },
+        {
+          "id": "security-3093be2d68",
+          "name": "نصب دزدگیر",
+          "sourceCell": "D18",
+          "sourceName": "نصب دزدگیر"
+        },
+        {
+          "id": "security-30df4cafa3",
+          "name": "نصب قفل دیجیتال",
+          "sourceCell": "D19",
+          "sourceName": "نصب قفل دیجیتال"
+        },
+        {
+          "id": "security-6a0d7f80a6",
+          "name": "نصب آیفون تصویری",
+          "sourceCell": "D20",
+          "sourceName": "نب آیفون تصویری"
+        },
+        {
+          "id": "security-ccd0f9e5f6",
+          "name": "نصب سیستم کنترل تردد",
+          "sourceCell": "D21",
+          "sourceName": "نصب سیستم کنترل تردد"
+        },
+        {
+          "id": "security-91e5ca237b",
+          "name": "هوشمندسازی روشنایی",
+          "sourceCell": "D22",
+          "sourceName": "خهوشمندسازی روشنایی"
+        },
+        {
+          "id": "security-57d7d32f47",
+          "name": "هوشمندسازی تجهیزات منزل",
+          "sourceCell": "D23",
+          "sourceName": "هوشمندسازی تجهیزات منزل"
+        },
+        {
+          "id": "security-d6fcb3443d",
+          "name": "نصب سنسورهای امنیتی",
+          "sourceCell": "D24",
+          "sourceName": "نصب سنسورهای امنیتی"
+        },
+        {
+          "id": "security-b73d127c5e",
+          "name": "نصب سیستم اعلام حریق",
+          "sourceCell": "D25",
+          "sourceName": "نصب سیستم اعلام حریق"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "خدمات باغبانی و فضای سبز",
+      "icon": "Sprout",
+      "image": "garden",
+      "sourceCell": "E15",
+      "sourceName": "خدمات باغبانی و فضای سبز",
+      "specialties": [
+        {
+          "id": "garden-f3dc160ab0",
+          "name": "باغبانی منزل",
+          "sourceCell": "E16",
+          "sourceName": "باغبانی منزل"
+        },
+        {
+          "id": "garden",
+          "name": "نگهداری گل و گیاه",
+          "sourceCell": "E17",
+          "sourceName": "نگهداری گل و گیاه"
+        },
+        {
+          "id": "garden-c94d7c9126",
+          "name": "طراحی فضای سبز",
+          "sourceCell": "E18",
+          "sourceName": "طراحی فضای سبز"
+        },
+        {
+          "id": "garden-77101096c5",
+          "name": "چمن زنی",
+          "sourceCell": "E19",
+          "sourceName": "چمن زنی"
+        },
+        {
+          "id": "pruning",
+          "name": "هرس درختان",
+          "sourceCell": "E20",
+          "sourceName": "هرس درختان"
+        },
+        {
+          "id": "garden-3547474134",
+          "name": "سم پاشی گیاهان",
+          "sourceCell": "E21",
+          "sourceName": "سم پاشی گیاهان"
+        },
+        {
+          "id": "garden-db475ca7dd",
+          "name": "نصب سیستم آبیاری",
+          "sourceCell": "E22",
+          "sourceName": "نصب سیستم آبیاری"
+        },
+        {
+          "id": "garden-ad7af9565a",
+          "name": "نظافت حیاط و باغچه",
+          "sourceCell": "E23",
+          "sourceName": "نظافت حیاط و باغچه"
+        },
+        {
+          "id": "garden-32ef1de4e9",
+          "name": "نگهداری فضای سبز ساختمان",
+          "sourceCell": "E24",
+          "sourceName": "نگهداری فضای سبز ساختمان"
+        }
+      ]
+    },
+    {
+      "id": "construction",
+      "name": "خدمات تخصصی ساختمان و پیمانکاری",
+      "icon": "Hammer",
+      "image": null,
+      "sourceCell": "F15",
+      "sourceName": "خدمات تخصصی ساختمان و پیمانکاری",
+      "specialties": [
+        {
+          "id": "construction-54c6edf179",
+          "name": "بازسازی کامل منزل",
+          "sourceCell": "F16",
+          "sourceName": "بازسازی کامل منزل"
+        },
+        {
+          "id": "construction-046f0bf4db",
+          "name": "بازسازی ساختمان",
+          "sourceCell": "F17",
+          "sourceName": "بازسازی ساختمان"
+        },
+        {
+          "id": "construction-27d308d0b8",
+          "name": "بازسازی سرویس بهداشتی",
+          "sourceCell": "F18",
+          "sourceName": "بازسازی سرویس بهداشتی"
+        },
+        {
+          "id": "construction-cbf5a7c8da",
+          "name": "بازسازی آشپزخانه",
+          "sourceCell": "F19",
+          "sourceName": "بازسازی آشپزخانه"
+        },
+        {
+          "id": "construction-a20bf72996",
+          "name": "مدیریت پروژه ساختمانی",
+          "sourceCell": "F20",
+          "sourceName": "مدیریت پروژه ساختمانی"
+        },
+        {
+          "id": "construction-80b50c49c3",
+          "name": "پیمانکاری ساختمان",
+          "sourceCell": "F21",
+          "sourceName": "پیمانکاری ساختمان"
+        },
+        {
+          "id": "construction-d8be6b776b",
+          "name": "اجرای تاسیسات مکانیکی",
+          "sourceCell": "F22",
+          "sourceName": "اجرای تاسیسات مکانیکی"
+        },
+        {
+          "id": "construction-276caa3007",
+          "name": "اجرای تاسیسات برقی",
+          "sourceCell": "F23",
+          "sourceName": "اجرای تاسیسات برقی"
+        },
+        {
+          "id": "construction-a62e362e40",
+          "name": "اجرای نما",
+          "sourceCell": "F24",
+          "sourceName": "اجرای نما"
+        },
+        {
+          "id": "construction-2f0aa79547",
+          "name": "عایق کاری ساختمان",
+          "sourceCell": "F25",
+          "sourceName": "عایق کاری ساختمان"
+        }
+      ]
+    },
+    {
+      "id": "handyman",
+      "name": "خدمات متفرقه منزل",
+      "icon": "Wrench",
+      "image": null,
+      "sourceCell": "G15",
+      "sourceName": "خدمات متفرقه منزل",
+      "specialties": [
+        {
+          "id": "handyman-df7970c393",
+          "name": "تعمیرات جزئی منزل",
+          "sourceCell": "G16",
+          "sourceName": "تعمیرات جزئی منزل"
+        },
+        {
+          "id": "handyman-40bac49495",
+          "name": "تعمیر قفل و کلید",
+          "sourceCell": "G17",
+          "sourceName": "تعمیر قفل و کلید"
+        },
+        {
+          "id": "handyman-db0a597310",
+          "name": "کلیدسازی",
+          "sourceCell": "G18",
+          "sourceName": "کلیدسازی"
+        },
+        {
+          "id": "handyman-e2e1e9ecbc",
+          "name": "تعمیر کرکره",
+          "sourceCell": "G19",
+          "sourceName": "تعمیر کرکره"
+        },
+        {
+          "id": "handyman-34b436a375",
+          "name": "تعمیر وسایل خانگی متفرقه",
+          "sourceCell": "G20",
+          "sourceName": "تعمیر سایل خانگی متفرقه"
+        },
+        {
+          "id": "handyman-96582b219e",
+          "name": "نصب تجهیزات مختلف",
+          "sourceCell": "G21",
+          "sourceName": "نصب تجهیزات مختلف"
+        },
+        {
+          "id": "handyman-bfd4aea5b4",
+          "name": "تعمیرات عمومی ساختمان",
+          "sourceCell": "G22",
+          "sourceName": "تعمیرات عمومی ساختمان"
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "name": "مراسم و مناسبتها",
+      "icon": "CalendarCheck",
+      "image": null,
+      "sourceCell": "H15",
+      "sourceName": "مراسم و مناسبتها",
+      "specialties": [
+        {
+          "id": "events-60e7ad7c78",
+          "name": "عکاسی و فیلم برداری",
+          "sourceCell": "H16",
+          "sourceName": "عکاسی و فیلم برداری"
+        },
+        {
+          "id": "events-2c90289d6a",
+          "name": "خدمات مجالس",
+          "sourceCell": "H17",
+          "sourceName": "خدمات مجالس"
+        },
+        {
+          "id": "events-308791a5db",
+          "name": "پذیرایی و مهمانداری",
+          "sourceCell": "H18",
+          "sourceName": "پذیرایی و مهمانداری"
+        },
+        {
+          "id": "events-458c34fb19",
+          "name": "تهیه غذا و کترینگ",
+          "sourceCell": "H19",
+          "sourceName": "تهیه غذا و کترینگ"
+        },
+        {
+          "id": "events-b93d9759cc",
+          "name": "کیک و شیرینی",
+          "sourceCell": "H20",
+          "sourceName": "کیک و شیرینی"
+        },
+        {
+          "id": "events-82d48045ee",
+          "name": "گل آرایی و تزئینات",
+          "sourceCell": "H21",
+          "sourceName": "گل آرایی و تزئینات"
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "name": "خدمات دیجیتال و کسب و کار",
+      "icon": "LayoutGrid",
+      "image": null,
+      "sourceCell": "B26",
+      "sourceName": "خدمات دیجیتال و کسب و کار",
+      "specialties": [
+        {
+          "id": "digital-41a2f00e5e",
+          "name": "طراحی سایت",
+          "sourceCell": "B27",
+          "sourceName": "طراحی سایت"
+        },
+        {
+          "id": "digital-0d21200400",
+          "name": "برنامه نویسی",
+          "sourceCell": "B28",
+          "sourceName": "برنامه نویسی"
+        },
+        {
+          "id": "digital-11c34feff4",
+          "name": "طراحی گرافیک",
+          "sourceCell": "B29",
+          "sourceName": "طراحی گرافیک"
+        },
+        {
+          "id": "digital-2b31f847ab",
+          "name": "سئو و دیجیتال مارکتینگ",
+          "sourceCell": "B30",
+          "sourceName": "سئو و دیجیتال مارکتینگ"
+        },
+        {
+          "id": "digital-d04f11e702",
+          "name": "تولید محتوا",
+          "sourceCell": "B31",
+          "sourceName": "تولید محتوا"
+        },
+        {
+          "id": "digital-3139da2c5c",
+          "name": "خدمات شبکه و کامپیوتر",
+          "sourceCell": "B32",
+          "sourceName": "خدمات شبکه و کامپیوتر"
+        },
+        {
+          "id": "digital-afe50a3dee",
+          "name": "حسابداری و امور مالیاتی",
+          "sourceCell": "B33",
+          "sourceName": "حسابداری و امور مالیاتی"
+        },
+        {
+          "id": "digital-5ccece0251",
+          "name": "خدمات حقوقی و ثبتی",
+          "sourceCell": "B34",
+          "sourceName": "خدمات حقوقی و ثبتی"
+        },
+        {
+          "id": "digital-37e2fdb79c",
+          "name": "ترجمه",
+          "sourceCell": "B35",
+          "sourceName": "ترجمه"
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "name": "تعمیرات موبایل و تبلت",
+      "icon": "Phone",
+      "image": null,
+      "sourceCell": "C26",
+      "sourceName": "تعمیرات موبایل و تبلت",
+      "specialties": [
+        {
+          "id": "mobile-858dd4cca0",
+          "name": "تعمیرات سخت افزاری موبایل",
+          "sourceCell": "C27",
+          "sourceName": "تعمیرات سخت افزاری موبایل"
+        },
+        {
+          "id": "mobile-8d7b4694db",
+          "name": "تعمیرات نرم افزاری موبایل",
+          "sourceCell": "C28",
+          "sourceName": "تعمیرات نرم افزاری موبایل"
+        },
+        {
+          "id": "mobile-e21ca24299",
+          "name": "تعویض ال سی دی و تاچ",
+          "sourceCell": "C29",
+          "sourceName": "تعویض ال سی دی و تاچ"
+        },
+        {
+          "id": "mobile-4a54bd69b7",
+          "name": "تعویض باتری",
+          "sourceCell": "C30",
+          "sourceName": "تعویض باتری"
+        },
+        {
+          "id": "mobile-61517b8235",
+          "name": "تعمیر سوکت شارژ",
+          "sourceCell": "C31",
+          "sourceName": "تعمیر سوکت شارژ"
+        },
+        {
+          "id": "mobile-51f25c31e4",
+          "name": "تعمیر برد آی سی",
+          "sourceCell": "C32",
+          "sourceName": "تعمیر برد آی سی"
+        },
+        {
+          "id": "mobile-b3566a4fb6",
+          "name": "تعمیر تبلت",
+          "sourceCell": "C33",
+          "sourceName": "تعمیر تبلت"
+        },
+        {
+          "id": "mobile-9825210630",
+          "name": "بازیابی اطلاعات موبایل",
+          "sourceCell": "C34",
+          "sourceName": "بازیابی اطلاعات موبایل"
+        },
+        {
+          "id": "mobile-862a32ffed",
+          "name": "تعمیرات تخصصی آیفون",
+          "sourceCell": "C35",
+          "sourceName": "تعمیرات تخصصی آیفون"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "name": "تعمیرات کامپیوتر و لپ تاپ",
+      "icon": "SlidersHorizontal",
+      "image": null,
+      "sourceCell": "D26",
+      "sourceName": "تعمیرات کامپیوتر و لپ تاپ",
+      "specialties": [
+        {
+          "id": "computer-b00b879c3f",
+          "name": "تعمیر لپ تاپ",
+          "sourceCell": "D27",
+          "sourceName": "تعمیر لپ تاپ"
+        },
+        {
+          "id": "computer-29bb6477df",
+          "name": "تعمیرات سخت افزاری",
+          "sourceCell": "D28",
+          "sourceName": "تعمیرات سخت افزاری"
+        },
+        {
+          "id": "computer-264670d976",
+          "name": "تعمیرات نرم افزاری",
+          "sourceCell": "D29",
+          "sourceName": "تعمیرات نرم افزاری"
+        },
+        {
+          "id": "computer-a8fd7743cd",
+          "name": "نصب ویندوز و نرم افزار",
+          "sourceCell": "D30",
+          "sourceName": "نصب ویندوز و نرم افزار"
+        },
+        {
+          "id": "computer-d7d44febae",
+          "name": "ارتقاء و تعویض قطعات",
+          "sourceCell": "D31",
+          "sourceName": "ارتقاء و تعویض قطعات"
+        },
+        {
+          "id": "computer-2b631bd785",
+          "name": "تعمیر مادربرد",
+          "sourceCell": "D32",
+          "sourceName": "تعمیر مادربرد"
+        },
+        {
+          "id": "computer-c840a8098d",
+          "name": "تعمیر مانیتور",
+          "sourceCell": "D33",
+          "sourceName": "تعمیر مانیتور"
+        },
+        {
+          "id": "computer-0925a52c47",
+          "name": "بازیابی اطلاعات و هارد",
+          "sourceCell": "D34",
+          "sourceName": "بازیابی اطلاعات و هارد"
+        },
+        {
+          "id": "computer-f66c598f0b",
+          "name": "عیب یابی و مشکل شبکه",
+          "sourceCell": "D35",
+          "sourceName": "عیب یابی و مشکل شبکه"
+        }
+      ]
+    }
+  ]
+}

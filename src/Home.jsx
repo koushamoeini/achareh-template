@@ -65,9 +65,10 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
       <div className="container home-page">
         <section className="home-intro">
           <div>
-            <h1>برای هر کارِ خانه، یک کاربلد.</h1>
+            <h1>برای هر کار، تخصص مورد نیازت را پیدا کن.</h1>
             <p>
-              خدمت مورد نیازت را انتخاب کن؛ جزئیات و هزینه را قبل از سفارش ببین.
+              از تعمیرات و خدمات خانه تا خدمات دیجیتال؛ تخصص مورد نیازت را
+              انتخاب کن.
             </p>
           </div>
           <span className="location-note">

@@ -5,6 +5,32 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app.js";
 import { testAddress } from "./test-support.js";
+import {
+  services as customerServices,
+  categories as customerCategories,
+  specialtySource,
+} from "./catalog.js";
+import { quote } from "./pricing.js";
+
+test("customer specialties retain all source groups and never price an unconfigured specialty", () => {
+  assert.equal(specialtySource.categoryCount, 19);
+  assert.equal(specialtySource.specialtyCount, 191);
+  assert.equal(new Set(customerServices.map((s) => s.id)).size, 191);
+  assert.equal(customerCategories.length, 20);
+  for (const category of customerCategories.filter((c) => c.id !== "all"))
+    assert.ok(customerServices.some((s) => s.category === category.id));
+  for (const service of customerServices) {
+    assert.ok(customerCategories.some((c) => c.id === service.category));
+    assert.match(service.sourceCell, /^[A-H][0-9]+$/);
+    if (service.pricingPending) {
+      assert.equal(service.price, null);
+      assert.throws(() => quote({ service: service.id }), /تعرفه/);
+    }
+  }
+  assert.ok(customerServices.some((s) => s.name === "طراحی سایت"));
+  assert.ok(customerServices.some((s) => s.name === "تعمیرات تخصصی آیفون"));
+  assert.equal(quote({ service: "home-clean" }).total, 390000);
+});
 
 test("catalog and booking validation, persistence, and private data boundary", async () => {
   const dir = mkdtempSync(join(tmpdir(), "khaneyar-"));
@@ -15,7 +41,8 @@ test("catalog and booking validation, persistence, and private data boundary", a
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const catalog = await (await fetch(base + "/api/services")).json();
-    assert.equal(catalog.services.length, 16);
+    assert.equal(catalog.services.length, 191);
+    assert.equal(catalog.categories.length, 20);
     const booking = {
       ...testAddress,
       service: "home-clean",

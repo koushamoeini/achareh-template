@@ -589,6 +589,12 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
 }
 export default function Checkout(props) {
   const { user, loading, error, refresh } = useAuth();
+  if (props.service?.pricingPending)
+    return (
+      <Empty title="تعرفه این تخصص هنوز تعیین نشده است">
+        <a href={`/service/${props.service.id}`}>بازگشت به جزئیات تخصص</a>
+      </Empty>
+    );
   if (loading) return <Loading />;
   if (!user)
     return (

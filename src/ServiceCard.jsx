@@ -6,7 +6,13 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
     <article className="service-card">
       <div className="service-photo">
         <a href={`/service/${s.id}`} tabIndex={-1} aria-hidden="true">
-          <img src={`/images/${s.image}.jpg`} alt="" loading="lazy" />
+          {s.image ? (
+            <img src={`/images/${s.image}.jpg`} alt="" loading="lazy" />
+          ) : (
+            <div className={`specialty-art specialty-${s.category}`}>
+              <Icon name={s.icon} size={54} />
+            </div>
+          )}
         </a>
         {s.tag && <span className="service-tag">{s.tag}</span>}
         <button
@@ -24,16 +30,24 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
         </a>
         <p>{s.summary || s.description}</p>
         <div className="service-meta">
-          <span>
-            <Icon name="Star" size={13} />
-            {s.rating}
-            <small>امتیاز نمونه</small>
-          </span>
+          {s.rating && (
+            <span>
+              <Icon name="Star" size={13} />
+              {s.rating}
+              <small>امتیاز نمونه</small>
+            </span>
+          )}
           <span>{s.duration || "با هماهنگی شما"}</span>
         </div>
         <div className="service-price">
           <span>
-            از <strong>{money(s.price)}</strong>
+            {s.pricingPending ? (
+              <strong className="pending-price">تعرفه در حال تکمیل</strong>
+            ) : (
+              <>
+                از <strong>{money(s.price)}</strong>
+              </>
+            )}
           </span>
           <a href={`/service/${s.id}`} aria-label={`جزئیات ${s.name}`}>
             <Icon name="ArrowLeft" size={19} />

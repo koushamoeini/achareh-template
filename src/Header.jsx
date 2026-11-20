@@ -40,7 +40,9 @@ export default function Header({ catalog, city, setCity, route }) {
   }, []);
   const suggestions =
     catalog?.services
-      .filter((s) => normalize(s.name).includes(normalize(query)))
+      .filter((s) =>
+        normalize(`${s.name} ${s.summary || ""}`).includes(normalize(query)),
+      )
       .slice(0, 6) || [];
   const categories = catalog?.categories.filter((c) => c.id !== "all") || [];
   const current = categories.find((c) => c.id === active);
@@ -70,7 +72,7 @@ export default function Header({ catalog, city, setCity, route }) {
             <Icon name="Search" />
             <input
               aria-label="جستجو در خدمات"
-              placeholder="جستجو در خدمات خانه‌یار"
+              placeholder="جستجوی تخصص؛ مثلاً تعمیر موبایل یا طراحی سایت"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);

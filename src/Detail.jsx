@@ -27,7 +27,13 @@ export default function Detail({
       <div className="detail-layout">
         <div className="detail-main">
           <div className="detail-cover">
-            <img src={`/images/${s.image}.jpg`} alt={s.name} />
+            {s.image ? (
+              <img src={`/images/${s.image}.jpg`} alt={s.name} />
+            ) : (
+              <div className={`specialty-art specialty-${s.category}`}>
+                <Icon name={s.icon} size={82} />
+              </div>
+            )}
             <span>
               <Icon name={s.icon} size={24} /> {category.name}
             </span>
@@ -52,10 +58,12 @@ export default function Detail({
             <span>
               <Icon name="Clock" size={17} /> زمان تقریبی: {s.duration}
             </span>
-            <span>
-              <Icon name="Star" size={16} />
-              {s.rating} <small>امتیاز نمایشی</small>
-            </span>
+            {s.rating && (
+              <span>
+                <Icon name="Star" size={16} />
+                {s.rating} <small>امتیاز نمایشی</small>
+              </span>
+            )}
             <span>
               <Icon name="MapPin" size={17} />
               {city}
@@ -128,90 +136,136 @@ export default function Detail({
           </section>
           <section className="detail-section" id="service-pricing">
             <h2>هزینه {s.name}</h2>
-            <p>
-              مبلغ پایه برای یک {s.unit} در نظر گرفته شده است. اگر تعداد بیشتری
-              نیاز دارید، در مرحله ثبت سفارش انتخاب کنید. هزینه قطعه و کار اضافه
-              فقط پس از هماهنگی جداگانه محاسبه می‌شود.
-            </p>
-            <div className="price-table">
-              <div>
-                <span>خدمت پایه · یک {s.unit}</span>
-                <strong>{money(s.price)}</strong>
-              </div>
-              <div>
-                <span>پیش‌پرداخت رزرو</span>
-                <strong>{money(50000)}</strong>
-              </div>
-              <div>
-                <span>باقی‌مانده هزینه پایه</span>
-                <strong>{money(s.price - 50000)}</strong>
-              </div>
-            </div>
-            <p className="fine-print">
-              پرداخت در این پروژه فقط در سندباکس زرین‌پال است. هزینه واقعی
-              دریافت و متخصص اعزام نمی‌شود.
-            </p>
+            {s.pricingPending ? (
+              <p>
+                این تخصص به فهرست خدمات اضافه شده است. تعرفه و شرایط ثبت سفارش
+                هنوز تعیین نشده و پرداخت آن فعلاً فعال نیست.
+              </p>
+            ) : (
+              <>
+                <p>
+                  مبلغ پایه برای یک {s.unit} در نظر گرفته شده است. اگر تعداد
+                  بیشتری نیاز دارید، در مرحله ثبت سفارش انتخاب کنید. هزینه قطعه
+                  و کار اضافه فقط پس از هماهنگی جداگانه محاسبه می‌شود.
+                </p>
+                <div className="price-table">
+                  <div>
+                    <span>خدمت پایه · یک {s.unit}</span>
+                    <strong>{money(s.price)}</strong>
+                  </div>
+                  <div>
+                    <span>پیش‌پرداخت رزرو</span>
+                    <strong>{money(50000)}</strong>
+                  </div>
+                  <div>
+                    <span>باقی‌مانده هزینه پایه</span>
+                    <strong>{money(s.price - 50000)}</strong>
+                  </div>
+                </div>
+                <p className="fine-print">
+                  پرداخت در این پروژه فقط در سندباکس زرین‌پال است. هزینه واقعی
+                  دریافت و متخصص اعزام نمی‌شود.
+                </p>
+              </>
+            )}
           </section>
           <section className="detail-section" id="detail-faq">
             <h2>سؤالات متداول</h2>
-            <details>
-              <summary>
-                آیا قیمت نهایی با مبلغ پایه فرق دارد؟
-                <Icon name="Plus" size={17} />
-              </summary>
-              <p>
-                برای همین خدمت و تعداد انتخاب‌شده، مبلغ برآورد در خلاصه سفارش
-                مشخص است. قطعات و کارهای خارج از شرح خدمت شامل آن نیستند.
-              </p>
-            </details>
-            <details>
-              <summary>
-                می‌توانم زمان سفارش را انتخاب کنم؟
-                <Icon name="Plus" size={17} />
-              </summary>
-              <p>
-                بله، روز و بازه مراجعه را هنگام رزرو مشخص کنید. در نسخه نمایشی،
-                این انتخاب ذخیره می‌شود و به متخصص واقعی ارسال نمی‌شود.
-              </p>
-            </details>
-            <details>
-              <summary>
-                اگر از پرداخت منصرف شدم چه می‌شود؟
-                <Icon name="Plus" size={17} />
-              </summary>
-              <p>
-                سفارش در بخش سفارش‌های من باقی می‌ماند و می‌توانید پرداخت را
-                دوباره انجام دهید. تا پیش از پرداخت و در نبود تراکنش در انتظار،
-                امکان لغو سفارش وجود دارد.
-              </p>
-            </details>
+            {s.pricingPending ? (
+              <details>
+                <summary>
+                  چرا ثبت سفارش این تخصص فعال نیست؟
+                  <Icon name="Plus" size={17} />
+                </summary>
+                <p>
+                  ابتدا باید تعرفه و شرایط ارائه این خدمت تکمیل شود. فعلاً
+                  می‌توانید آن را ذخیره کنید یا تخصص‌های مرتبط را ببینید.
+                </p>
+              </details>
+            ) : (
+              <>
+                <details>
+                  <summary>
+                    آیا قیمت نهایی با مبلغ پایه فرق دارد؟
+                    <Icon name="Plus" size={17} />
+                  </summary>
+                  <p>
+                    برای همین خدمت و تعداد انتخاب‌شده، مبلغ برآورد در خلاصه
+                    سفارش مشخص است. قطعات و کارهای خارج از شرح خدمت شامل آن
+                    نیستند.
+                  </p>
+                </details>
+                <details>
+                  <summary>
+                    می‌توانم زمان سفارش را انتخاب کنم؟
+                    <Icon name="Plus" size={17} />
+                  </summary>
+                  <p>
+                    بله، روز و بازه مراجعه را هنگام رزرو مشخص کنید. در نسخه
+                    نمایشی، این انتخاب ذخیره می‌شود و به متخصص واقعی ارسال
+                    نمی‌شود.
+                  </p>
+                </details>
+                <details>
+                  <summary>
+                    اگر از پرداخت منصرف شدم چه می‌شود؟
+                    <Icon name="Plus" size={17} />
+                  </summary>
+                  <p>
+                    سفارش در بخش سفارش‌های من باقی می‌ماند و می‌توانید پرداخت را
+                    دوباره انجام دهید. تا پیش از پرداخت و در نبود تراکنش در
+                    انتظار، امکان لغو سفارش وجود دارد.
+                  </p>
+                </details>
+              </>
+            )}
           </section>
         </div>
         <aside className="booking-summary">
           <span className="availability">
-            <i /> امکان ثبت درخواست در {city}
+            <i />{" "}
+            {s.pricingPending
+              ? "تخصص ثبت‌شده در فهرست خدمات"
+              : `امکان ثبت درخواست در ${city}`}
           </span>
           <h2>{s.name}</h2>
-          <p>هزینه پایه برای یک {s.unit}</p>
+          <p>
+            {s.pricingPending
+              ? "تعرفه و شرایط در حال تکمیل است"
+              : `هزینه پایه برای یک ${s.unit}`}
+          </p>
           <div className="summary-price">
-            <small>شروع از</small>
-            <strong>{money(s.price)}</strong>
+            {!s.pricingPending && <small>شروع از</small>}
+            <strong>
+              {s.pricingPending ? "تعرفه تعیین نشده" : money(s.price)}
+            </strong>
           </div>
-          <a href={`/booking/${s.id}`} className="button primary full-width">
-            انتخاب زمان و ثبت سفارش <Icon name="ArrowLeft" size={18} />
-          </a>
-          <div className="summary-feature">
-            <Icon name="CalendarCheck" size={19} />
-            <span>انتخاب روز و ساعت مراجعه</span>
-          </div>
-          <div className="summary-feature">
-            <Icon name="ReceiptText" size={19} />
-            <span>مشاهده ریز هزینه قبل از پرداخت</span>
-          </div>
-          <div className="summary-feature">
-            <Icon name="CreditCard" size={19} />
-            <span>پیش‌پرداخت آزمایشی با زرین‌پال</span>
-          </div>
+          {s.pricingPending ? (
+            <button className="button secondary full-width" disabled>
+              ثبت سفارش پس از تعیین تعرفه
+            </button>
+          ) : (
+            <>
+              <a
+                href={`/booking/${s.id}`}
+                className="button primary full-width"
+              >
+                انتخاب زمان و ثبت سفارش <Icon name="ArrowLeft" size={18} />
+              </a>
+              <div className="summary-feature">
+                <Icon name="CalendarCheck" size={19} />
+                <span>انتخاب روز و ساعت مراجعه</span>
+              </div>
+              <div className="summary-feature">
+                <Icon name="ReceiptText" size={19} />
+                <span>مشاهده ریز هزینه قبل از پرداخت</span>
+              </div>
+              <div className="summary-feature">
+                <Icon name="CreditCard" size={19} />
+                <span>پیش‌پرداخت آزمایشی با زرین‌پال</span>
+              </div>
+            </>
+          )}
           <a href="/help" className="summary-help">
             درباره سفارش سؤال دارید؟
           </a>

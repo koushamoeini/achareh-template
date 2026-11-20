@@ -36,8 +36,12 @@ export default function Catalog({
     );
     services = services.filter((s) => ids.has(s.id));
   }
-  if (sort === "cheap") services.sort((a, b) => a.price - b.price);
-  if (sort === "expensive") services.sort((a, b) => b.price - a.price);
+  if (sort === "cheap" || sort === "expensive")
+    services.sort((a, b) => {
+      if (a.price == null || b.price == null)
+        return Number(a.price == null) - Number(b.price == null);
+      return sort === "cheap" ? a.price - b.price : b.price - a.price;
+    });
   return (
     <div className="container page-content">
       <Breadcrumb items={[[title]]} />

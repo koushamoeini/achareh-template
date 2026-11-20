@@ -11,6 +11,10 @@ export function quote({ service, quantity = 1, coupon = "" } = {}) {
     typeof coupon !== "string"
   )
     throw new Error("خدمت یا تعداد انتخاب‌شده معتبر نیست.");
+  if (!Number.isFinite(item.price) || item.price <= 0)
+    throw new Error(
+      "تعرفه این تخصص هنوز تعیین نشده است؛ ثبت سفارش و پرداخت فعلاً فعال نیست.",
+    );
   const code = coupon.trim().toUpperCase();
   if (code && code !== "KHANE10") throw new Error("کد تخفیف معتبر نیست.");
   const subtotal = item.price * quantity;
