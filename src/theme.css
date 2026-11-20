@@ -1,0 +1,403 @@
+:root {
+  color-scheme: light;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: #647385;
+  background: var(--surface);
+}
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #dce4ed;
+  background: #111821;
+  --ink: #e4ebf3;
+  --muted: #a4b1c2;
+  --line: #303c4c;
+  --surface: #1b2532;
+  --accent: #f18d70;
+  --accent-dark: #ffa58a;
+  --accent-pale: #382a29;
+  --panel: #17212d;
+  --panel-raised: #202d3b;
+}
+:root[data-theme="dark"] body {
+  background: #111821;
+}
+:root[data-theme="dark"]
+  :is(
+    .site-header,
+    .header-main,
+    .nav-border,
+    .mega-menu,
+    .search-popover,
+    .service-card,
+    .booking-summary,
+    .checkout-panel,
+    .checkout-receipt,
+    .order-card,
+    .auth-card,
+    .location-dialog,
+    .location-dialog-header,
+    .address-choice-footer,
+    .map-action-sheet,
+    .address-details-footer,
+    .checkout-panel .form-actions,
+    .round-button,
+    .icon-button,
+    .secondary,
+    .skip-link,
+    .date-options > label,
+    .slot-options > label,
+    .quantity-control,
+    .location-city-select,
+    .form-group input,
+    .form-group select,
+    .form-group textarea,
+    .coupon-form input,
+    .sort-bar select,
+    .map-zoom-controls,
+    .map-picker-modern .locate-button,
+    .address-center-marker > span,
+    .map-area-label
+  ) {
+  background-color: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"]
+  :is(
+    .utility-bar,
+    .mega-categories,
+    .header-search form,
+    .site-footer,
+    .notice,
+    .empty-state,
+    .order-reference,
+    .payment-result,
+    .chosen-point-summary,
+    .checkout-delivery-card,
+    .catalog-location-strip,
+    .coverage-empty,
+    .nearby-prompt,
+    .price-table > div:first-child,
+    .map-step-caption > span,
+    .sheet-grabber
+  ) {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme="dark"]
+  :is(
+    .header-search form:focus-within,
+    .mega-categories > button[aria-selected="true"],
+    .search-popover > a:hover,
+    .catalog-sidebar > a:hover,
+    .header-location:hover,
+    .secondary:hover:not(:disabled),
+    .orders-link:hover,
+    .dialog-icon-button:hover,
+    .map-zoom-controls button:hover
+  ) {
+  background-color: var(--panel-raised);
+}
+:root[data-theme="dark"]
+  :is(
+    p,
+    small,
+    label,
+    legend,
+    dt,
+    .muted,
+    .fine-print,
+    .utility-bar,
+    .location-note,
+    .breadcrumb,
+    .sort-bar,
+    .popover-label,
+    .service-meta,
+    .service-meta span,
+    .service-price > span,
+    .detail-facts,
+    .detail-facts > span,
+    .summary-feature,
+    .quantity-row p,
+    .checkout-steps > li,
+    .receipt-service span,
+    .cost-list dt,
+    .receipt-secure,
+    .gateway-choice p,
+    .agreed,
+    .order-info,
+    .order-info span,
+    .order-reference,
+    .order-total > span,
+    .account-address-card p,
+    .delivery-address-parts,
+    .map-step-caption,
+    .map-area-label small,
+    .address-choice small,
+    .footer-bottom,
+    .theme-toggle,
+    .auth-tabs button,
+    .password-input > button
+  ) {
+  color: #aebccc;
+}
+:root[data-theme="dark"]
+  :is(
+    .brand,
+    .service-name,
+    .service-price strong,
+    .sort-bar select,
+    .order-total strong,
+    .cost-list dd,
+    .receipt-service strong,
+    .address-choice strong,
+    .account-address-card strong,
+    .header-location strong,
+    .header-location small,
+    .map-action-sheet > strong,
+    .delivery-card-top strong,
+    .chosen-point-summary strong
+  ) {
+  color: var(--ink);
+}
+:root[data-theme="dark"]
+  :is(
+    .service-card,
+    .catalog-sidebar,
+    .sort-bar,
+    .booking-summary,
+    .detail-tabs,
+    .price-table > div,
+    .date-options > label,
+    .slot-options > label,
+    .quantity-control,
+    .order-card,
+    .order-summary,
+    .account-address-card,
+    .checkout-delivery-card,
+    .catalog-location-strip,
+    .coverage-empty,
+    .address-choice-row,
+    .address-choice,
+    .location-dialog-header,
+    .address-title-options button,
+    .map-zoom-controls button,
+    .receipt-service,
+    .header-account,
+    .orders-link,
+    .nearby-categories button,
+    .offer-banner,
+    .detail-section,
+    .footer-bottom,
+    .map-area-label small
+  ) {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #8e9cac;
+}
+:root[data-theme="dark"] .primary {
+  background: #bc4c31;
+  color: #fff;
+}
+:root[data-theme="dark"] .brand-mark {
+  background: #bc4c31;
+  color: #fff;
+}
+:root[data-theme="dark"] .primary:hover:not(:disabled) {
+  background: #ce5a3e;
+}
+:root[data-theme="dark"]
+  :is(.text-link, .auth-tabs .active, .detail-tabs a:first-child) {
+  color: var(--accent);
+}
+:root[data-theme="dark"] .main-campaign {
+  background: #27312e;
+}
+:root[data-theme="dark"] .campaign-photo::after {
+  background: linear-gradient(to left, #27312e, transparent 65%);
+}
+:root[data-theme="dark"] .campaign-copy h2 {
+  color: #e3eee6;
+}
+:root[data-theme="dark"] .campaign-copy p {
+  color: #c0cbbc;
+}
+:root[data-theme="dark"] :is(.campaign-overline, .campaign-index) {
+  color: #d0ba94;
+}
+:root[data-theme="dark"] .side-campaign {
+  background: #243345;
+  border-color: #3c4c60;
+}
+:root[data-theme="dark"] .side-campaign h2 {
+  color: #e2ebf7;
+}
+:root[data-theme="dark"]
+  :is(.side-campaign p, .campaign-link, .side-campaign-top) {
+  color: #b7cce3;
+}
+:root[data-theme="dark"] .dark-button {
+  background: #d9e4dc;
+  color: #22342c;
+}
+:root[data-theme="dark"] .dark-button:hover {
+  background: #eff6f0;
+}
+:root[data-theme="dark"] .shortcut-icon {
+  background: #25303c;
+  color: #b9c7d7;
+  border-color: #344254;
+}
+:root[data-theme="dark"] :is(.category-clean, .category-move) {
+  background: #332e29;
+  color: #d5b999;
+}
+:root[data-theme="dark"] .category-garden {
+  background: #25362d;
+  color: #abc6a3;
+}
+:root[data-theme="dark"] .category-install {
+  background: #352c29;
+  color: #d8b5a3;
+}
+:root[data-theme="dark"] .service-photo {
+  background: var(--surface);
+}
+:root[data-theme="dark"] :is(.save-button, .service-tag, .detail-cover > span) {
+  background: #17212ded;
+  color: #e5edf6;
+  border-color: #435062;
+}
+:root[data-theme="dark"] .save-button.is-saved {
+  color: #ff9d84;
+}
+:root[data-theme="dark"] .specialty-art {
+  background: linear-gradient(140deg, #25313d, #1b2632);
+  color: #a2bbce;
+}
+:root[data-theme="dark"]
+  :is(
+    .specialty-decor,
+    .specialty-events,
+    .specialty-carpentry,
+    .specialty-masonry,
+    .specialty-construction
+  ) {
+  background: linear-gradient(140deg, #35312d, #282724);
+  color: #ceb698;
+}
+:root[data-theme="dark"]
+  :is(
+    .offer-banner,
+    .offer-ticket,
+    .deposit-line,
+    .mobile-order-total,
+    .date-options .chosen,
+    .slot-options .chosen,
+    .address-title-options .selected,
+    .account-address-card.selected,
+    .nearby-categories button.active
+  ) {
+  background: #352a27;
+  border-color: #815141;
+  color: #efb59e;
+}
+:root[data-theme="dark"]
+  :is(
+    .date-options .chosen strong,
+    .deposit-line strong,
+    .mobile-order-total strong,
+    .nearby-categories button.active,
+    .address-title-options .selected
+  ) {
+  color: #f5c5b4;
+}
+:root[data-theme="dark"]
+  :is(.gateway-choice, .status-awaiting_payment, .payment-warning) {
+  background: #332e21;
+  border-color: #615433;
+  color: #e4d3a0;
+}
+:root[data-theme="dark"]
+  :is(
+    .status-paid,
+    .payment-success,
+    .account-success,
+    .checkout-steps > li.completed > span
+  ) {
+  background: #20382c;
+  border-color: #3c6851;
+  color: #afd9bd;
+}
+:root[data-theme="dark"] :is(.status-cancelled, .status-expired) {
+  background: #29333e;
+  color: #bfccd9;
+}
+:root[data-theme="dark"] :is(.error-box, .danger-text) {
+  background: #3b2727;
+  color: #ffc0b3;
+  border-color: #71433c;
+}
+:root[data-theme="dark"] :is(.error, .map-warning) {
+  color: #f5b4a2;
+}
+:root[data-theme="dark"]
+  :is(
+    .account-address-card header > span,
+    .map-step-caption > span:first-child
+  ) {
+  background: #3d2e28;
+  color: #f0b79f;
+}
+:root[data-theme="dark"] .mobile-bottom-nav {
+  background: #17212df5;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .mobile-bottom-nav a {
+  color: #b4c2d2;
+}
+:root[data-theme="dark"] .mobile-bottom-nav a.active {
+  color: var(--accent);
+}
+:root[data-theme="dark"] .address-details-footer {
+  box-shadow: 0 -6px 15px #11182180;
+}
+:root[data-theme="dark"] .location-dialog::backdrop {
+  background: #04080ec9;
+}
+@media (max-width: 760px) {
+  .theme-toggle {
+    width: 36px;
+    min-width: 36px;
+    height: 38px;
+    margin-left: 6px;
+  }
+}
+@media print {
+  .theme-toggle {
+    display: none !important;
+  }
+  :root[data-theme="dark"],
+  :root[data-theme="dark"] body {
+    background: white;
+    color: #222;
+  }
+  :root[data-theme="dark"] body * {
+    color: #222 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+}

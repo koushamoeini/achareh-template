@@ -13,6 +13,7 @@ import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
 import "./style.css";
+import "./theme.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",

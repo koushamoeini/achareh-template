@@ -45,6 +45,24 @@ test("production HTML contains plumbing content, clean links, canonical and hone
   assert.ok(html.includes(`nonce="${nonce}"`));
   assert.match(html, /id="initial-data"/);
 });
+test("theme bootstrap is served under the existing strict CSP before styles", async (t) => {
+  const request = await setup(t);
+  const response = await request("/");
+  const html = await response.text();
+  assert.ok(html.includes('src="/assets/theme-init-v1.js"'));
+  assert.ok(
+    html.indexOf("/assets/theme-init-v1.js") < html.indexOf('rel="stylesheet"'),
+  );
+  assert.ok(html.includes("theme-toggle"));
+  const bootstrap = await request("/assets/theme-init-v1.js");
+  assert.equal(bootstrap.status, 200);
+  assert.match(bootstrap.headers.get("content-type"), /javascript/);
+  assert.match(await bootstrap.text(), /khaneyar-theme/);
+  assert.doesNotMatch(
+    response.headers.get("content-security-policy"),
+    /unsafe-inline|unsafe-eval/,
+  );
+});
 test("sitemap uses the fixed domain, excludes private routes; unknown routes really return 404", async (t) => {
   const request = await setup(t);
   const sitemap = await (await request("/sitemap.xml")).text();

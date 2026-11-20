@@ -3,6 +3,7 @@ import { Brand, Icon } from "./ui";
 import { catalogLink, normalize, navigate } from "./lib";
 import { useAuth } from "./Auth";
 import { useLocation } from "./Location";
+import ThemeToggle from "./ThemeToggle";
 export default function Header({ catalog, city, setCity, route }) {
   const { user, loading } = useAuth();
   const { active: deliveryAddress, openPicker } = useLocation();
@@ -106,6 +107,7 @@ export default function Header({ catalog, city, setCity, route }) {
           )}
         </div>
         <div className="header-account">
+          <ThemeToggle />
           <a className="login-link" href="/account">
             <Icon name="UsersRound" size={18} />
             <span>
