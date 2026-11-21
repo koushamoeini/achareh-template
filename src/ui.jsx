@@ -118,7 +118,7 @@ export function Brand() {
     <a className="brand" href="/" aria-label="خانه‌یار، صفحه اصلی">
       <img
         className="brand-mark"
-        src="/assets/khaneyar-mark-v1.png"
+        src="/assets/khaneyar-mark-v2.png"
         alt=""
         width="40"
         height="40"

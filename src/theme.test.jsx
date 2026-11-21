@@ -80,7 +80,7 @@ it("synchronizes an explicit preference changed in another tab", () => {
   expect(document.documentElement.dataset.theme).toBe("light");
 });
 it("bootstrap applies stored theme before React and handles unavailable storage", () => {
-  const script = readFileSync("public/assets/theme-init-v2.js", "utf8");
+  const script = readFileSync("public/assets/theme-init-v3.js", "utf8");
   for (const saved of ["dark", "light", null]) {
     const root = { dataset: {} },
       meta = { content: "" };
@@ -90,7 +90,7 @@ it("bootstrap applies stored theme before React and handles unavailable storage"
       document: { documentElement: root, querySelector: () => meta },
     });
     expect(root.dataset.theme).toBe(saved === "light" ? "light" : "dark");
-    expect(meta.content).toBe(saved === "light" ? "#ffffff" : "#0b191a");
+    expect(meta.content).toBe(saved === "light" ? "#faf8f4" : "#141b2b");
   }
   const root = { dataset: {} };
   runInNewContext(script, {

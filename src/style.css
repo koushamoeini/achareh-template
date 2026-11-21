@@ -7,16 +7,25 @@
 }
 :root {
   font-family: Vazirmatn, Tahoma, sans-serif;
-  color: #30343b;
-  background: #fff;
+  color: #263044;
+  background: var(--page);
   font-synthesis: none;
-  --accent: #ce4827;
-  --accent-dark: #ca4221;
-  --accent-pale: #fff2ed;
-  --ink: #292e36;
-  --muted: #69717d;
-  --line: #e9eaed;
-  --surface: #f7f8fa;
+  --page: #faf8f4;
+  --ink: #202a3d;
+  --muted: #5e6573;
+  --line: #e2ded5;
+  --surface: #f4f1ea;
+  --brand: #26365a;
+  --brand-ink: #26365a;
+  --brand-wash: #e9edf6;
+  --gold: #e6b45d;
+  --gold-hover: #f1c77d;
+  --gold-ink: #6b461a;
+  --gold-wash: #faf0dc;
+  --gold-line: #d4b887;
+  --accent: var(--brand);
+  --accent-dark: #1b2949;
+  --accent-pale: var(--gold-wash);
 }
 * {
   box-sizing: border-box;
@@ -847,7 +856,7 @@ html {
   color: var(--accent) !important;
 }
 .is-saved svg {
-  fill: #ffe6dc;
+  fill: var(--gold);
 }
 .service-card-content {
   padding: 15px 14px 10px;
@@ -913,38 +922,38 @@ html {
   padding: 4px;
 }
 .offer-banner {
-  border: 1px solid #f2dfd3;
+  border: 1px solid var(--gold-line);
   border-radius: 9px;
   padding: 22px 27px;
   display: flex;
   align-items: center;
   gap: 20px;
-  background: #fff9f4;
+  background: var(--gold-wash);
 }
 .offer-ticket {
   width: 56px;
   height: 56px;
   display: grid;
   place-items: center;
-  border: 1px dashed #e9b495;
+  border: 1px dashed var(--gold-line);
   border-radius: 10px;
-  background: #fff2e8;
-  color: #9f663d;
+  background: var(--gold-wash);
+  color: var(--gold-ink);
   transform: rotate(-6deg);
 }
 .offer-banner h2 {
   font-size: 17px;
   margin-bottom: 7px;
   font-weight: 600;
-  color: #8c5c3f;
+  color: var(--gold-ink);
 }
 .offer-banner p {
   font-size: 10px;
-  color: #7f6f64;
+  color: var(--gold-ink);
   margin: 0;
 }
 .coupon-preview {
-  border-right: 1px dashed #decbb9;
+  border-right: 1px dashed var(--gold-line);
   padding: 4px 23px;
   margin-right: auto;
   text-align: center;
@@ -952,19 +961,19 @@ html {
 .coupon-preview small {
   display: block;
   font-size: 9px;
-  color: #7f6f64;
+  color: var(--gold-ink);
   margin-bottom: 5px;
 }
 .coupon-preview strong {
   font-size: 21px;
   letter-spacing: 2px;
   font-family: monospace;
-  color: #926a4c;
+  color: var(--gold-ink);
 }
 .offer-banner > .text-link {
   font-size: 11px;
   margin-right: 10px;
-  color: #976741;
+  color: var(--gold-ink);
 }
 .practical-guides {
   margin-top: 34px;
@@ -1755,7 +1764,7 @@ legend {
 .slot-options .chosen {
   color: var(--accent);
   border-color: #e5a18c;
-  background: #fff8f5;
+  background: var(--gold-wash);
 }
 .date-options .chosen strong {
   color: var(--accent);
@@ -1893,7 +1902,7 @@ legend {
 .deposit-line {
   margin: 20px -22px 0;
   padding: 17px 22px;
-  background: #fff8f4;
+  background: var(--gold-wash);
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -3818,7 +3827,7 @@ legend {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -100%);
-  color: #cf4729;
+  color: var(--brand-ink);
   z-index: 400;
   pointer-events: none;
   display: flex;
@@ -4236,7 +4245,7 @@ legend {
     gap: 15px;
     padding: 16px;
     border: 1px solid #f0dfd6;
-    background: #fff8f4;
+    background: var(--gold-wash);
     border-radius: 8px;
     margin: 18px 0;
     font-size: 12px;
@@ -4966,8 +4975,8 @@ legend {
 }
 .address-title-options .selected {
   border-color: #e8b6a4;
-  background: #fff4ef;
-  color: #bd583b;
+  background: var(--gold-wash);
+  color: var(--gold-ink);
 }
 .address-details-footer {
   position: sticky;
@@ -5020,7 +5029,7 @@ legend {
 }
 .account-address-card.selected {
   border-color: #e7b9a9;
-  background: #fffbf8;
+  background: var(--gold-wash);
 }
 .account-address-card header {
   display: flex;
@@ -5034,8 +5043,8 @@ legend {
 }
 .account-address-card header > span {
   font-size: 9px;
-  color: #bc6549;
-  background: #fff0e8;
+  color: var(--gold-ink);
+  background: var(--gold-wash);
   padding: 4px 7px;
   border-radius: 4px;
 }
@@ -5238,9 +5247,9 @@ legend {
   margin-right: 3px;
 }
 .nearby-categories button.active {
-  background: #fff4ee;
+  background: var(--gold-wash);
   border-color: #ecc5b5;
-  color: #bd6144;
+  color: var(--gold-ink);
 }
 .nearby-service-grid {
   display: grid;
@@ -5848,7 +5857,7 @@ legend {
   margin-bottom: 7px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #c56143;
+  background: var(--brand);
   color: #fff;
   box-shadow: 0 3px 12px #70392140;
 }
@@ -5860,7 +5869,7 @@ legend {
   bottom: -7px;
   left: 50%;
   transform: translateX(-50%) rotate(45deg);
-  background: #c56143;
+  background: var(--brand);
   border-right: 3px solid #fff;
   border-bottom: 3px solid #fff;
 }
@@ -5893,7 +5902,7 @@ legend {
 }
 .map-step-caption > span:first-child {
   background: #fcf0e9;
-  color: #bd6245;
+  color: var(--gold-ink);
 }
 .map-step-caption i {
   width: 24px;

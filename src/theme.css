@@ -18,20 +18,25 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #deeeeb;
-  background: #0b191a;
-  --ink: #e7f4f1;
-  --muted: #a9c1bd;
-  --line: #2d4949;
-  --surface: #172e2f;
-  --accent: #ffa962;
-  --accent-dark: #ffc593;
-  --accent-pale: #3d2c22;
-  --panel: #112526;
-  --panel-raised: #1d3738;
+  color: #e5eaf4;
+  --page: #141b2b;
+  --ink: #edf0f8;
+  --muted: #adb7cb;
+  --line: #364258;
+  --surface: #253048;
+  --brand-ink: #ccd8f4;
+  --brand-wash: #293955;
+  --gold-ink: #f3cf90;
+  --gold-wash: #382f23;
+  --gold-line: #76613e;
+  --accent: var(--gold);
+  --accent-dark: var(--gold-hover);
+  --accent-pale: var(--gold-wash);
+  --panel: #1c2639;
+  --panel-raised: #283651;
 }
 :root[data-theme="dark"] body {
-  background: #0b191a;
+  background: var(--page);
 }
 :root[data-theme="dark"]
   :is(
@@ -209,11 +214,11 @@
   color: #8e9cac;
 }
 :root[data-theme="dark"] .primary {
-  background: #ffa962;
-  color: #28170d;
+  background: var(--gold);
+  color: #141b2b;
 }
 :root[data-theme="dark"] .primary:hover:not(:disabled) {
-  background: #ffc08b;
+  background: var(--gold-hover);
 }
 :root[data-theme="dark"]
   :is(.text-link, .auth-tabs .active, .detail-tabs a:first-child) {
@@ -273,12 +278,12 @@
   background: var(--surface);
 }
 :root[data-theme="dark"] :is(.save-button, .service-tag, .detail-cover > span) {
-  background: #112526ed;
+  background: #1c2639ed;
   color: #e5edf6;
   border-color: #435062;
 }
 :root[data-theme="dark"] .save-button.is-saved {
-  color: #ff9d84;
+  color: var(--gold);
 }
 :root[data-theme="dark"] .specialty-art {
   background: linear-gradient(140deg, #25313d, #1b2632);
@@ -307,9 +312,9 @@
     .account-address-card.selected,
     .nearby-categories button.active
   ) {
-  background: #352a27;
-  border-color: #815141;
-  color: #efb59e;
+  background: var(--gold-wash);
+  border-color: var(--gold-line);
+  color: var(--gold-ink);
 }
 :root[data-theme="dark"]
   :is(
@@ -319,7 +324,7 @@
     .nearby-categories button.active,
     .address-title-options .selected
   ) {
-  color: #f5c5b4;
+  color: var(--gold-ink);
 }
 :root[data-theme="dark"]
   :is(.gateway-choice, .status-awaiting_payment, .payment-warning) {
@@ -359,7 +364,7 @@
   color: #f0b79f;
 }
 :root[data-theme="dark"] .mobile-bottom-nav {
-  background: #112526f5;
+  background: #1c2639f5;
   border-color: var(--line);
 }
 :root[data-theme="dark"] .mobile-bottom-nav a {
@@ -369,7 +374,7 @@
   color: var(--accent);
 }
 :root[data-theme="dark"] .address-details-footer {
-  box-shadow: 0 -6px 15px #0b191a80;
+  box-shadow: 0 -6px 15px #141b2b80;
 }
 :root[data-theme="dark"] .location-dialog::backdrop {
   background: #04080ec9;

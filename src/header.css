@@ -1,5 +1,5 @@
 .marketplace-header {
-  border-block-start: 3px solid #087d80;
+  border-block-start: 3px solid var(--brand);
   border-block-end: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
@@ -26,7 +26,7 @@
   background: var(--surface);
 }
 .marketplace-header .header-search form:focus-within {
-  border-color: var(--teal);
+  border-color: var(--brand);
 }
 .header-search-submit {
   width: 37px;
@@ -35,10 +35,10 @@
   display: grid;
   place-items: center;
   border-radius: 7px;
-  color: var(--teal-ink);
+  color: var(--brand-ink);
 }
 .header-search-submit:hover {
-  background: var(--teal-wash);
+  background: var(--brand-wash);
 }
 .marketplace-header .header-account {
   justify-self: end;
@@ -64,7 +64,7 @@
   .header-account
   :is(.orders-link, .icon-button, .theme-toggle):hover {
   background: var(--surface);
-  color: var(--teal-ink);
+  color: var(--brand-ink);
 }
 .marketplace-header .header-account .login-link {
   min-height: 38px;
@@ -74,7 +74,7 @@
   color: var(--ink);
 }
 .marketplace-header .header-account .login-link:hover {
-  border-color: var(--teal);
+  border-color: var(--brand);
 }
 .marketplace-header .nav-border {
   border: 0;
@@ -126,8 +126,8 @@
   width: 31px;
   height: 31px;
   border-radius: 7px;
-  color: var(--teal-ink);
-  background: var(--teal-wash);
+  color: var(--brand-ink);
+  background: var(--brand-wash);
 }
 .header-address-copy {
   display: grid;

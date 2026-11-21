@@ -49,12 +49,12 @@ test("theme bootstrap is served under the existing strict CSP before styles", as
   const request = await setup(t);
   const response = await request("/");
   const html = await response.text();
-  assert.ok(html.includes('src="/assets/theme-init-v2.js"'));
+  assert.ok(html.includes('src="/assets/theme-init-v3.js"'));
   assert.ok(
-    html.indexOf("/assets/theme-init-v2.js") < html.indexOf('rel="stylesheet"'),
+    html.indexOf("/assets/theme-init-v3.js") < html.indexOf('rel="stylesheet"'),
   );
   assert.ok(html.includes("theme-toggle"));
-  const bootstrap = await request("/assets/theme-init-v2.js");
+  const bootstrap = await request("/assets/theme-init-v3.js");
   assert.equal(bootstrap.status, 200);
   assert.match(bootstrap.headers.get("content-type"), /javascript/);
   assert.match(await bootstrap.text(), /khaneyar-theme/);
