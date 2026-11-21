@@ -1,3 +1,4 @@
+import { servicePath } from "../shared/service-routes";
 import React, { useEffect, useState } from "react";
 import { Breadcrumb, Empty, Icon } from "./ui";
 import { useAuth } from "./Auth";
@@ -138,7 +139,7 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
   }
   return (
     <div className="container page-content checkout-page">
-      <Breadcrumb items={[[s.name, `/service/${s.id}`], ["ثبت سفارش"]]} />
+      <Breadcrumb items={[[s.name, servicePath(s.id)], ["ثبت سفارش"]]} />
       <div className="page-title">
         <div>
           <h1>رزرو {s.name}</h1>
@@ -146,7 +147,7 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
             جزئیات را مشخص کنید؛ قبل از پرداخت، همه‌چیز را یک‌بار مرور می‌کنیم.
           </p>
         </div>
-        <a className="text-link" href={`/service/${s.id}`}>
+        <a className="text-link" href={servicePath(s.id)}>
           <Icon name="ArrowRight" size={16} /> بازگشت به خدمت
         </a>
       </div>
@@ -598,7 +599,7 @@ export default function Checkout(props) {
   if (props.service?.pricingPending)
     return (
       <Empty title="تعرفه این تخصص هنوز تعیین نشده است">
-        <a href={`/service/${props.service.id}`}>بازگشت به جزئیات تخصص</a>
+        <a href={servicePath(props.service.id)}>بازگشت به جزئیات تخصص</a>
       </Empty>
     );
   if (loading) return <Loading />;
@@ -609,7 +610,7 @@ export default function Checkout(props) {
           items={[
             [
               props.service?.name || "خدمت",
-              props.service ? `/service/${props.service.id}` : "/services",
+              props.service ? servicePath(props.service.id) : "/services",
             ],
             ["ثبت سفارش"],
           ]}
@@ -629,7 +630,7 @@ export default function Checkout(props) {
           </a>
           <a
             className="text-link"
-            href={props.service ? `/service/${props.service.id}` : "/services"}
+            href={props.service ? servicePath(props.service.id) : "/services"}
           >
             بازگشت به خدمت
           </a>

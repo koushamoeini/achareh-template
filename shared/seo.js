@@ -1,4 +1,6 @@
 import { services, categories } from "../server/catalog.js";
+import { findService, servicePath } from "./service-routes.js";
+import { serviceContent } from "./service-content.js";
 const brand = "خانه‌یار";
 export const plumbingCopy = [
   "تعمیر لوله‌کشی، رفع نشتی آب و تعمیر شیرآلات از کارهایی است که بهتر است بعد از مشخص‌شدن محل خرابی و نوع اتصال قیمت‌گذاری شود. در این خدمت، بررسی لوله‌های در دسترس، اتصالات زیر سینک، شیرآلات و نشتی‌های قابل مشاهده انجام می‌شود.",
@@ -10,7 +12,9 @@ export const publicPaths = [
   ...categories
     .filter((c) => c.id !== "all")
     .map((c) => `/services?category=${c.id}`),
-  ...services.map((s) => `/service/${s.id}`),
+  ...services
+    .filter((s) => !s.pricingPending || serviceContent[s.id])
+    .map((s) => servicePath(s.id)),
   "/help",
   "/about",
   "/terms",
@@ -25,11 +29,14 @@ export function seoFor(
   const origin = new URL(siteUrl).origin,
     url = new URL(route, origin),
     path = url.pathname;
-  const [page, id] = path.split("/").filter(Boolean),
-    item = services.find((s) => s.id === id);
-  let title = "خدمات منزل؛ نظافت، تعمیرات و تأسیسات",
+  const [page, id, extra] = path.split("/").filter(Boolean),
+    item =
+      page === "service"
+        ? !extra && findService(services, id)
+        : services.find((s) => s.id === id);
+  let title = "خانه‌یار، خدمات منزل و تعمیرات ساختمان",
     description =
-      "خدمات نظافت منزل، تعمیر لوله‌کشی، تعمیر لوازم و تأسیسات ساختمان؛ جزئیات خدمات و هزینه را ببینید و زمان مراجعه را انتخاب کنید.",
+      "خدمات خانه‌یار را در دسته‌های نظافت منزل، تعمیر لوازم خانگی، نقاشی ساختمان و لوله‌کشی پیدا کنید. شرح کار و عوامل تعیین هزینه هر تخصص را بخوانید.",
     status = 200,
     privatePage = false,
     canonicalPath = path;
@@ -39,21 +46,30 @@ export function seoFor(
       "@id": `${origin}/#website`,
       url: origin + "/",
       name: brand,
+      alternateName: ["خانه یار", "Khaneyar"],
       inLanguage: "fa-IR",
     },
   ];
   if (page === "service" && item) {
+    const editorial = serviceContent[item.id];
+    canonicalPath = servicePath(item.id);
+    if (item.pricingPending && !editorial) privatePage = true;
     title =
-      item.id === "plumbing"
+      editorial?.title ??
+      (item.id === "plumbing"
         ? "تعمیر لوله‌کشی و رفع نشتی آب؛ شرح خدمات و هزینه"
-        : `${item.name}؛ شرح خدمات و هزینه`;
-    description = `${item.summary}. موارد شامل خدمت، هزینه پایه، زمان مراجعه و شرایط ${item.name} را بررسی و درخواست خود را ثبت کنید.`;
+        : `${item.name}، ${item.pricingPending ? "آشنایی با تخصص" : "شرح خدمات و هزینه"}`);
+    description =
+      editorial?.description ??
+      (item.pricingPending
+        ? `با تخصص ${item.name} در دسته ${item.summary} آشنا شوید.`
+        : `${item.summary}. شرح خدمت، هزینه پایه و شرایط ${item.name} را بررسی کنید.`);
     schema.push({
       "@type": "Service",
       name: item.name,
       serviceType: item.name,
       description,
-      url: origin + path,
+      url: origin + canonicalPath,
       inLanguage: "fa-IR",
     });
     schema.push({
@@ -63,14 +79,14 @@ export function seoFor(
         {
           "@type": "ListItem",
           position: 2,
-          name: "خدمات",
-          item: origin + "/services",
+          name: categories.find((c) => c.id === item.category)?.name || "خدمات",
+          item: `${origin}/services?category=${item.category}`,
         },
         {
           "@type": "ListItem",
           position: 3,
           name: item.name,
-          item: origin + path,
+          item: origin + canonicalPath,
         },
       ],
     });
@@ -81,10 +97,17 @@ export function seoFor(
     title = category
       ? `${category.name}؛ فهرست خدمات و قیمت پایه`
       : "فهرست خدمات منزل و قیمت پایه";
-    description = `${title}؛ شرح هر خدمت، موارد خارج از قیمت و امکان انتخاب زمان مراجعه در خانه‌یار.`;
+    description = category
+      ? `${category.name} در خانه‌یار. تخصص‌های این دسته را ببینید و درباره شرح کار و شرایط هر خدمت بخوانید.`
+      : "دسته‌بندی خدمات خانه‌یار، از نظافت و تعمیرات خانه تا بازسازی و خدمات دیجیتال. تخصص مورد نیازتان را در فهرست پیدا کنید.";
     if (category && category.id !== "all")
       canonicalPath = `/services?category=${category.id}`;
-    if (url.searchParams.has("q")) privatePage = true;
+    if (
+      url.searchParams.has("q") ||
+      url.searchParams.has("nearby") ||
+      (url.searchParams.has("category") && !category)
+    )
+      privatePage = true;
   } else if (["help", "about", "terms"].includes(page)) {
     title = {
       help: "راهنمای سفارش و پرسش‌های متداول",
@@ -128,7 +151,8 @@ export function seoFor(
     privatePage = true;
   }
   return {
-    title: `${title} | ${brand}`,
+    title: path === "/" ? title : `${title} | ${brand}`,
+    siteName: brand,
     description,
     canonical: origin + canonicalPath,
     robots:
@@ -137,6 +161,6 @@ export function seoFor(
         : "noindex,follow",
     status,
     schema: { "@context": "https://schema.org", "@graph": schema },
-    image: `${origin}/images/${item?.image || "hero"}.jpg`,
+    image: `${origin}/images/${item?.image || "home-workshop"}.jpg`,
   };
 }

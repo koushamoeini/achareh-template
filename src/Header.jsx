@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Brand, Icon } from "./ui";
 import { catalogLink, normalize, navigate } from "./lib";
+import { servicePath } from "../shared/service-routes";
 import { useAuth } from "./Auth";
 import ThemeToggle from "./ThemeToggle";
 export default function Header({ catalog, route }) {
@@ -89,7 +90,7 @@ export default function Header({ catalog, route }) {
               </span>
               {suggestions.length ? (
                 suggestions.map((s) => (
-                  <a key={s.id} href={`/service/${s.id}`}>
+                  <a key={s.id} href={servicePath(s.id)}>
                     <Icon name={s.icon} />
                     <span>{s.name}</span>
                     <Icon name="ChevronLeft" size={15} />
@@ -200,7 +201,7 @@ export default function Header({ catalog, route }) {
                     {catalog?.services
                       .filter((s) => s.category === active)
                       .map((s) => (
-                        <a key={s.id} href={`/service/${s.id}`}>
+                        <a key={s.id} href={servicePath(s.id)}>
                           <Icon name={s.icon} />
                           <span>
                             {s.name}

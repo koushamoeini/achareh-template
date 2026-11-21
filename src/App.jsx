@@ -13,6 +13,7 @@ import { LocationProvider, useLocation } from "./Location";
 import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
+import { findService } from "../shared/service-routes";
 import "./style.css";
 import "./theme.css";
 import "./marketplace.css";
@@ -107,6 +108,11 @@ function AppShell({
     setMeta("og:description", meta.description, true);
     setMeta("og:url", meta.canonical, true);
     setMeta("og:image", meta.image, true);
+    setMeta("og:site_name", meta.siteName, true);
+    setMeta("twitter:card", "summary_large_image");
+    setMeta("twitter:title", meta.title);
+    setMeta("twitter:description", meta.description);
+    setMeta("twitter:image", meta.image);
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement("link");
@@ -143,7 +149,7 @@ function AppShell({
     content = <Catalog {...shared} params={params} saved={page === "saved"} />;
   else if (page === "service")
     content = (
-      <Detail {...shared} service={catalog.services.find((s) => s.id === id)} />
+      <Detail {...shared} service={findService(catalog.services, id)} />
     );
   else if (page === "booking")
     content = (

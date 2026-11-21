@@ -77,6 +77,40 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
   const robots = await (await request("/robots.txt")).text();
   assert.match(robots, /Sitemap: https:\/\/kmoeini.ir\/sitemap.xml/);
 });
+test("building painting is discoverable through the home page, with a single canonical and useful server-rendered content", async (t) => {
+  const request = await setup(t);
+  const landing = await request("/service/building-painting");
+  assert.equal(landing.status, 200);
+  assert.equal(landing.headers.get("X-Robots-Tag"), "index,follow");
+  const html = await landing.text();
+  assert.match(html, /<title>نقاشی ساختمان، رنگ دیوار و سقف و برآورد هزینه/);
+  assert.match(html, /رنگ اکریلیک یا روغنی/);
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/kmoeini.ir\/service\/building-painting"/,
+  );
+  const legacy = await request("/service/decor-61a95b9e73");
+  assert.equal(legacy.status, 301);
+  assert.equal(legacy.headers.get("location"), "/service/building-painting");
+  assert.equal(
+    (await request("/service/building-painting/unknown")).status,
+    404,
+  );
+  const home = await (await request("/")).text();
+  assert.match(home, /href="\/service\/building-painting">نقاشی ساختمان<\/a>/);
+  assert.match(home, /property="og:site_name" content="خانه‌یار"/);
+  assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
+  const sitemap = await (await request("/sitemap.xml")).text();
+  assert.match(sitemap, /\/service\/building-painting<\/loc>/);
+  assert.doesNotMatch(
+    sitemap,
+    /\/service\/decor-61a95b9e73|\/service\/decor-84c218b843/,
+  );
+  assert.equal(
+    (await request("/service/decor-84c218b843")).headers.get("X-Robots-Tag"),
+    "noindex,follow",
+  );
+});
 test("staging, search and private pages cannot be indexed; query strings cannot inject scripts", async (t) => {
   const request = await setup(t);
   for (const path of [

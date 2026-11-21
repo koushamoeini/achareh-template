@@ -94,9 +94,13 @@ export function attachWeb(
           (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""),
       );
     const meta = seoFor(req.originalUrl, { siteUrl: origin, indexable });
+    if (meta.status === 200 && req.path.startsWith("/service/")) {
+      const pathname = new URL(meta.canonical).pathname;
+      if (pathname !== req.path) return res.redirect(301, pathname);
+    }
     try {
       const nonce = res.locals.cspNonce;
-      const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="${meta.robots}"><link rel="canonical" href="${escape(meta.canonical)}"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${escape(meta.canonical)}"><meta property="og:image" content="${escape(meta.image)}"><meta name="twitter:card" content="summary_large_image"><script id="structured-data" type="application/ld+json" nonce="${nonce}">${safeJSON(meta.schema)}</script>`;
+      const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="${meta.robots}"><link rel="canonical" href="${escape(meta.canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(meta.siteName)}"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${escape(meta.canonical)}"><meta property="og:image" content="${escape(meta.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${escape(meta.image)}"><script id="structured-data" type="application/ld+json" nonce="${nonce}">${safeJSON(meta.schema)}</script>`;
       const catalog = { categories, services, cities, timeSlots };
       const body = render(req.originalUrl, catalog, {
         siteUrl: origin,

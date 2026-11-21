@@ -3,6 +3,7 @@ import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink, money } from "./lib";
 import { ServiceRow } from "./Home";
 import { plumbingCopy } from "../shared/seo";
+import { serviceContent } from "../shared/service-content";
 export default function Detail({
   service: s,
   catalog,
@@ -19,6 +20,7 @@ export default function Detail({
       </Empty>
     );
   const category = catalog.categories.find((c) => c.id === s.category);
+  const editorial = serviceContent[s.id];
   return (
     <div className="container page-content">
       <Breadcrumb
@@ -40,10 +42,8 @@ export default function Detail({
           </div>
           <div className="detail-heading">
             <div>
-              <h1>
-                {s.name} در {city}
-              </h1>
-              <p>{s.summary}</p>
+              <h1>{s.name}</h1>
+              <p>{editorial?.description || s.summary}</p>
             </div>
             <button
               className={`button secondary ${favorites.includes(s.id) ? "is-saved" : ""}`}
@@ -64,10 +64,12 @@ export default function Detail({
                 {s.rating} <small>امتیاز نمایشی</small>
               </span>
             )}
-            <span>
-              <Icon name="MapPin" size={17} />
-              {city}
-            </span>
+            {!s.pricingPending && (
+              <span>
+                <Icon name="MapPin" size={17} />
+                {city}
+              </span>
+            )}
           </div>
           <nav className="detail-tabs" aria-label="بخش‌های خدمت">
             <a
@@ -113,6 +115,12 @@ export default function Detail({
                 ))}
               </>
             )}
+            {editorial?.sections.map((section) => (
+              <div key={section.title}>
+                <h2>{section.title}</h2>
+                <p>{section.text}</p>
+              </div>
+            ))}
             <h2>چه کارهایی انجام می‌شود؟</h2>
             <ul className="included-list">
               {s.includes.map((x) => (
@@ -171,6 +179,15 @@ export default function Detail({
           </section>
           <section className="detail-section" id="detail-faq">
             <h2>سؤالات متداول</h2>
+            {editorial?.questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Icon name="Plus" size={17} />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
             {s.pricingPending ? (
               <details>
                 <summary>

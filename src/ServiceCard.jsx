@@ -1,11 +1,12 @@
 import React from "react";
 import { Icon } from "./ui";
 import { money } from "./lib";
+import { servicePath } from "../shared/service-routes";
 export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
   return (
     <article className="service-card">
       <div className="service-photo">
-        <a href={`/service/${s.id}`} tabIndex={-1} aria-hidden="true">
+        <a href={servicePath(s.id)} tabIndex={-1} aria-hidden="true">
           {s.image ? (
             <img src={`/images/${s.image}.jpg`} alt="" loading="lazy" />
           ) : (
@@ -25,7 +26,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
         </button>
       </div>
       <div className="service-card-content">
-        <a href={`/service/${s.id}`} className="service-name">
+        <a href={servicePath(s.id)} className="service-name">
           {s.name}
         </a>
         <p>{s.summary || s.description}</p>
@@ -49,7 +50,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
               </>
             )}
           </span>
-          <a href={`/service/${s.id}`} aria-label={`جزئیات ${s.name}`}>
+          <a href={servicePath(s.id)} aria-label={`جزئیات ${s.name}`}>
             <Icon name="ArrowLeft" size={19} />
           </a>
         </div>

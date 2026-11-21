@@ -6,6 +6,7 @@ import NearbyServices from "./NearbyServices";
 import { useAuth } from "./Auth";
 import { useLocation } from "./Location";
 import SponsoredAds from "./SponsoredAds";
+import { servicePath } from "../shared/service-routes";
 export function ServiceRow({
   title,
   subtitle,
@@ -120,6 +121,11 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             <a className="button home-hero-action" href={catalogLink()}>
               مشاهده همه خدمات <Icon name="ArrowLeft" size={19} />
             </a>
+            <nav className="home-service-links" aria-label="خدمات منتخب">
+              <a href={servicePath("decor-61a95b9e73")}>نقاشی ساختمان</a>
+              <a href={servicePath("plumbing")}>تعمیر لوله‌کشی</a>
+              <a href={servicePath("home-clean")}>نظافت منزل</a>
+            </nav>
           </div>
           <img
             src="/images/home-workshop.jpg"
