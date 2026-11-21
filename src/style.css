@@ -1349,6 +1349,15 @@ html {
   height: 100%;
   object-fit: cover;
 }
+.service-photo-credit {
+  margin: 6px 4px 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.service-photo-credit a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .detail-cover > span {
   position: absolute;
   right: 18px;

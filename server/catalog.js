@@ -1,4 +1,5 @@
 import customerCatalog from "./customer-specialties.json" with { type: "json" };
+import servicePhotos from "./service-photos.json" with { type: "json" };
 import { services as demoServices } from "./demo-catalog.js";
 export const categories = [
   { id: "all", name: "همه خدمات", icon: "LayoutGrid" },
@@ -16,6 +17,7 @@ const categoryPhotos = new Set([
 export const services = customerCatalog.groups.flatMap((group) =>
   group.specialties.map((specialty) => {
     const demo = previous.get(specialty.id);
+    const photo = servicePhotos[specialty.id];
     return {
       price: null,
       rating: null,
@@ -34,10 +36,12 @@ export const services = customerCatalog.groups.flatMap((group) =>
       category: group.id,
       name: specialty.name,
       summary: demo?.summary || group.name,
-      image:
-        demo?.image ||
-        group.image ||
-        (categoryPhotos.has(group.id) ? group.id : null),
+      image: photo
+        ? `services/${specialty.id}`
+        : demo?.image ||
+          group.image ||
+          (categoryPhotos.has(group.id) ? group.id : null),
+      ...(photo?.author && { photoCredit: photo }),
       icon: demo?.icon || group.icon,
       pricingPending: !demo,
       sourceCell: specialty.sourceCell,

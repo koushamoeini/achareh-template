@@ -1,5 +1,10 @@
 # Photography sources
 
+Service catalog photographs are listed by service ID in
+[`server/service-photos.json`](../../server/service-photos.json). The catalog
+files have been resized and compressed for web delivery. Wikimedia Commons
+credits and license links also appear beneath the relevant service photos.
+
 Downloaded from images.unsplash.com; photo identifiers:
 
 | Local file   | Unsplash photo ID                                                                              |

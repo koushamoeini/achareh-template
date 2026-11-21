@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { createApp } from "./app.js";
+import { services } from "./catalog.js";
+import servicePhotos from "./service-photos.json" with { type: "json" };
 import { attachWeb } from "./web.js";
 import { render } from "../dist/server/entry-server.js";
 async function setup(t, indexable = true) {
@@ -61,6 +64,33 @@ test("theme bootstrap is served under the existing strict CSP before styles", as
   assert.doesNotMatch(
     response.headers.get("content-security-policy"),
     /unsafe-inline|unsafe-eval/,
+  );
+});
+test("each catalog service serves its own credited JPEG", async (t) => {
+  const request = await setup(t);
+  const sources = new Set();
+  const files = new Set();
+  for (const { id, image } of services) {
+    const photo = servicePhotos[id];
+    assert.ok(photo?.source, `Missing photo source for ${id}`);
+    assert.ok(!sources.has(photo.source), `Repeated photo source for ${id}`);
+    sources.add(photo.source);
+    assert.equal(image, `services/${id}`);
+    const response = await request(`/images/${image}.jpg`);
+    assert.equal(response.status, 200, id);
+    assert.equal(response.headers.get("content-type"), "image/jpeg", id);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.readUInt16BE(), 0xffd8, id);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    assert.ok(!files.has(digest), `Repeated photo content for ${id}`);
+    files.add(digest);
+  }
+  assert.equal(files.size, Object.keys(servicePhotos).length);
+  const html = await (await request("/service/plumbing")).text();
+  assert.match(html, /src="\/images\/services\/plumbing\.jpg"/);
+  assert.match(
+    html,
+    /property="og:image" content="https:\/\/kmoeini\.ir\/images\/services\/plumbing\.jpg"/,
   );
 });
 test("sitemap uses the fixed domain, excludes private routes; unknown routes really return 404", async (t) => {

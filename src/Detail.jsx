@@ -38,6 +38,23 @@ export default function Detail({
               <Icon name={s.icon} size={24} /> {category.name}
             </span>
           </div>
+          {s.photoCredit && (
+            <p className="service-photo-credit">
+              عکس{" "}
+              <bdi>
+                <a href={s.photoCredit.source} title={s.photoCredit.title}>
+                  {s.photoCredit.author}
+                </a>
+              </bdi>
+              {" · "}
+              {s.photoCredit.licenseUrl ? (
+                <a href={s.photoCredit.licenseUrl}>{s.photoCredit.license}</a>
+              ) : (
+                s.photoCredit.license
+              )}
+              {" · تغییر اندازه برای نمایش"}
+            </p>
+          )}
           <div className="detail-heading">
             <div>
               <h1>{s.name}</h1>
