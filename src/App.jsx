@@ -7,13 +7,14 @@ import Checkout from "./Checkout";
 import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
-import { AuthProvider } from "./Auth";
+import { AuthProvider, useAuth } from "./Auth";
 import { LocationProvider, useLocation } from "./Location";
 import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
 import "./style.css";
 import "./theme.css";
+import "./marketplace.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",
@@ -25,6 +26,8 @@ function AppShell({
     [route, setRoute] = useState(initialRoute),
     [favorites, setFavorites] = useState([]);
   const { city, setCity } = useLocation();
+  const { user } = useAuth();
+  const professional = user?.role === "professional";
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
     [page, id] = path.split("/").filter(Boolean);
@@ -150,11 +153,26 @@ function AppShell({
         service={catalog.services.find((s) => s.id === id)}
       />
     );
+  else if (page === "orders" && professional)
+    content = (
+      <Empty title="سفارش‌ها در حساب مشتری نمایش داده می‌شوند">
+        <a href="/professional">پنل متخصص</a>
+      </Empty>
+    );
   else if (page === "orders" || page === "payment-result")
     content = (
       <Orders key={route} params={params} result={page === "payment-result"} />
     );
   else if (page === "account") content = <Account params={params} />;
+  else if (page === "professional")
+    content = (
+      <Account
+        key="professional"
+        role="professional"
+        params={params}
+        catalog={catalog}
+      />
+    );
   else content = <Info page={page} id={id} />;
   return (
     <>
@@ -205,6 +223,7 @@ function AppShell({
             <a href="/services">همه خدمات</a>
             <a href="/orders">سفارش‌های من</a>
             <a href="/saved">خدمات ذخیره‌شده</a>
+            <a href="/professional">ورود و ثبت‌نام متخصص</a>
           </div>
           <div className="footer-payment">
             <h3>پرداخت آزمایشی</h3>
@@ -232,7 +251,11 @@ function AppShell({
           ["/services", "LayoutGrid", "خدمات"],
           ["/orders", "ClipboardList", "سفارش‌ها"],
           ["/saved", "Bookmark", "ذخیره‌ها"],
-          ["/account", "UsersRound", "حساب من"],
+          [
+            professional ? "/professional" : "/account",
+            "UsersRound",
+            professional ? "پنل متخصص" : "حساب من",
+          ],
         ].map(([href, icon, label]) => (
           <a
             className={

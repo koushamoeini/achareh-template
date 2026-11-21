@@ -44,6 +44,16 @@ export function installAuth(
  CREATE TABLE IF NOT EXISTS account_sessions (hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS user_orders (booking_id TEXT PRIMARY KEY REFERENCES bookings(id),user_id TEXT NOT NULL REFERENCES users(id));
  CREATE INDEX IF NOT EXISTS user_orders_owner ON user_orders(user_id);`);
+  if (
+    !db
+      .prepare("PRAGMA table_info(users)")
+      .all()
+      .some((column) => column.name === "role")
+  ) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','professional'))",
+    );
+  }
   const cookieName = production
     ? "__Host-khaneyar_account"
     : "khaneyar_account";
@@ -64,13 +74,15 @@ export function installAuth(
     return (
       db
         .prepare(
-          "SELECT s.hash,u.id,u.name,u.phone FROM account_sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>?",
+          "SELECT s.hash,u.id,u.name,u.phone,u.role FROM account_sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>?",
         )
         .get(digest(raw), Date.now()) || null
     );
   }
   function publicUser(row) {
-    return row ? { id: row.id, name: row.name, phone: row.phone } : null;
+    return row
+      ? { id: row.id, name: row.name, phone: row.phone, role: row.role }
+      : null;
   }
   function createSession(req, res, user) {
     const previous = session(req);
@@ -85,7 +97,7 @@ export function installAuth(
       Date.now() + ttl,
     );
     res.cookie(cookieName, token, { ...cookieOptions, maxAge: ttl });
-    claimGuestOrders(req, user.id);
+    if (user.role === "customer") claimGuestOrders(req, user.id);
   }
   function required(req, res, next) {
     const user = session(req);
@@ -96,6 +108,16 @@ export function installAuth(
       });
     req.user = user;
     next();
+  }
+  function only(role) {
+    return (req, res, next) =>
+      required(req, res, () => {
+        if (req.user.role !== role)
+          return res
+            .status(403)
+            .json({ error: "این بخش برای نقش حساب شما در دسترس نیست." });
+        next();
+      });
   }
   const loginLimit = rateLimit({
     windowMs: 15 * 60000,
@@ -118,9 +140,10 @@ export function installAuth(
     res.json({ user: publicUser(session(req)) }),
   );
   app.post("/api/auth/register", signupLimit, async (req, res) => {
-    const { name, password } = req.body ?? {},
+    const { name, password, role = "customer" } = req.body ?? {},
       phone = latinDigits(req.body?.phone).trim();
     if (
+      !["customer", "professional"].includes(role) ||
       typeof name !== "string" ||
       name.trim().length < 3 ||
       name.trim().length > 100 ||
@@ -138,12 +161,15 @@ export function installAuth(
     const passwordHash = await hashPassword(password),
       id = randomUUID();
     try {
-      db.prepare("INSERT INTO users VALUES (?,?,?,?,?)").run(
+      db.prepare(
+        "INSERT INTO users (id,name,phone,password_hash,created_at,role) VALUES (?,?,?,?,?,?)",
+      ).run(
         id,
         name.trim(),
         phone,
         passwordHash,
         new Date().toISOString(),
+        role,
       );
     } catch (e) {
       if (e.code?.startsWith("ERR_SQLITE"))
@@ -152,7 +178,7 @@ export function installAuth(
           .json({ error: "ثبت‌نام انجام نشد. اطلاعات را بررسی کنید." });
       throw e;
     }
-    const user = { id, name: name.trim(), phone };
+    const user = { id, name: name.trim(), phone, role };
     createSession(req, res, user);
     res.status(201).json({ user });
   });
@@ -171,7 +197,11 @@ export function installAuth(
       ? db.prepare("SELECT * FROM users WHERE phone=?").get(phone)
       : null;
     const valid = await checkPassword(password, user?.password_hash || dummy);
-    if (!user || !valid)
+    if (
+      !user ||
+      !valid ||
+      (req.body?.role !== undefined && req.body.role !== user.role)
+    )
       return res
         .status(401)
         .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
@@ -207,5 +237,9 @@ export function installAuth(
     createSession(req, res, user);
     res.json({ ok: true });
   });
-  return { session, required, publicUser };
+  return {
+    session,
+    customer: only("customer"),
+    professional: only("professional"),
+  };
 }

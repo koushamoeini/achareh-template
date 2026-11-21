@@ -44,7 +44,8 @@ function guestAddress() {
   }
 }
 export function LocationProvider({ children }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user: account, loading: authLoading } = useAuth();
+  const user = account?.role === "professional" ? null : account;
   const [city, setCityState] = useState("تهران"),
     [active, setActive] = useState(null),
     [addresses, setAddresses] = useState([]),

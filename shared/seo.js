@@ -108,10 +108,12 @@ export function seoFor(
       },
     ];
   } else if (
-    ["orders", "saved", "payment-result", "account"].includes(page) ||
+    ["orders", "saved", "payment-result", "account", "professional"].includes(
+      page,
+    ) ||
     (page === "booking" && item)
   ) {
-    title = "سفارش و رزرو خدمات";
+    title = page === "professional" ? "ورود و پنل متخصص" : "سفارش و رزرو خدمات";
     privatePage = true;
   } else if (page) {
     title = "صفحه پیدا نشد";

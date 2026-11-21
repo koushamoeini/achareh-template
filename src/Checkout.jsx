@@ -589,6 +589,12 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
 }
 export default function Checkout(props) {
   const { user, loading, error, refresh } = useAuth();
+  if (user?.role === "professional")
+    return (
+      <Empty title="ثبت سفارش با حساب مشتری انجام می‌شود">
+        <a href="/account">رفتن به ورود مشتری</a>
+      </Empty>
+    );
   if (props.service?.pricingPending)
     return (
       <Empty title="تعرفه این تخصص هنوز تعیین نشده است">

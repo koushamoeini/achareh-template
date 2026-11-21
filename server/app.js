@@ -13,6 +13,7 @@ import { protect } from "./security.js";
 import { installAuth } from "./auth.js";
 import { parseLocation } from "../shared/location.js";
 import { installLocation } from "./location.js";
+import { installProfessional } from "./professional.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -83,7 +84,13 @@ export function createApp(
   });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   installLocation(app, db, auth, { geocoder });
+  installProfessional(app, db, auth);
   function authorize(req, res, next) {
+    const user = auth.session(req);
+    if (user?.role === "professional")
+      return res
+        .status(403)
+        .json({ error: "سفارش‌های مشتری در پنل متخصص در دسترس نیست." });
     if (!uuid.test(req.params.id))
       return res.status(404).json({ error: "سفارش پیدا نشد." });
     const row = db.prepare(orderQuery).get(req.params.id);
@@ -91,7 +98,6 @@ export function createApp(
       .prepare("SELECT user_id FROM user_orders WHERE booking_id=?")
       .get(req.params.id);
     if (owner) {
-      const user = auth.session(req);
       if (!row || !user || owner.user_id !== user.id)
         return res
           .status(404)
@@ -149,6 +155,10 @@ export function createApp(
   );
   app.get("/api/orders", (req, res) => {
     const account = auth.session(req);
+    if (account?.role === "professional")
+      return res
+        .status(403)
+        .json({ error: "سفارش‌های مشتری در پنل متخصص در دسترس نیست." });
     if (account) {
       const owned = db
         .prepare(
@@ -195,7 +205,7 @@ export function createApp(
       res.status(400).json({ error: e.message });
     }
   });
-  app.get("/api/addresses", auth.required, (req, res) =>
+  app.get("/api/addresses", auth.customer, (req, res) =>
     res.json(
       db
         .prepare(
@@ -204,7 +214,7 @@ export function createApp(
         .all(req.user.id),
     ),
   );
-  app.post("/api/addresses", auth.required, (req, res) => {
+  app.post("/api/addresses", auth.customer, (req, res) => {
     let address;
     try {
       address = parseLocation(req.body);
@@ -238,7 +248,7 @@ export function createApp(
     );
     res.status(201).json({ id, title, ...address });
   });
-  app.delete("/api/addresses/:id", auth.required, (req, res) => {
+  app.delete("/api/addresses/:id", auth.customer, (req, res) => {
     const result = db
       .prepare("DELETE FROM saved_addresses WHERE id=? AND user_id=?")
       .run(req.params.id, req.user.id);
@@ -246,7 +256,7 @@ export function createApp(
       return res.status(404).json({ error: "نشانی پیدا نشد." });
     res.json({ ok: true });
   });
-  app.post("/api/bookings", auth.required, (req, res) => {
+  app.post("/api/bookings", auth.customer, (req, res) => {
     const {
       service,
       city,
@@ -335,7 +345,7 @@ export function createApp(
   app.get("/api/bookings/:id", authorize, (req, res) =>
     res.json(publicOrder(req.order)),
   );
-  app.post("/api/bookings/:id/claim", auth.required, authorize, (req, res) => {
+  app.post("/api/bookings/:id/claim", auth.customer, authorize, (req, res) => {
     db.prepare("INSERT OR IGNORE INTO user_orders VALUES (?,?)").run(
       req.order.id,
       req.user.id,
@@ -360,7 +370,7 @@ export function createApp(
   });
   app.post(
     "/api/bookings/:id/payments",
-    auth.required,
+    auth.customer,
     authorize,
     async (req, res) => {
       const owner = db

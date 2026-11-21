@@ -2,6 +2,84 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { startTestApp, testAddress } from "./test-support.js";
+
+test("professional accounts manage their own profile apart from customer orders and addresses", async (t) => {
+  const { client } = await startTestApp(t);
+  const customer = client(),
+    professional = client(),
+    other = client(),
+    guest = client();
+  const credentials = {
+    name: "کاربر آزمایشی",
+    phone: "09123456780",
+    password: "long-test-password",
+    role: "professional",
+  };
+  const profile = { city: "تهران", specialties: ["plumbing"], accepting: true };
+  const route = "/api/professional/profile";
+  assert.equal((await guest.request(route)).status, 401);
+  assert.equal(
+    (
+      await customer.request("/api/auth/register", {
+        ...credentials,
+        role: "customer",
+        phone: "09123456781",
+      })
+    ).status,
+    201,
+  );
+  assert.equal((await customer.request(route, profile, {}, "PUT")).status, 403);
+  const registered = await professional.request(
+    "/api/auth/register",
+    credentials,
+  );
+  assert.equal(registered.status, 201);
+  assert.equal((await registered.json()).user.role, "professional");
+  assert.equal(
+    (
+      await guest.request("/api/auth/login", {
+        ...credentials,
+        role: "customer",
+      })
+    ).status,
+    401,
+  );
+  assert.equal((await professional.request("/api/bookings", {})).status, 403);
+  assert.equal((await professional.request("/api/orders")).status, 403);
+  assert.equal((await professional.request("/api/addresses")).status, 403);
+  assert.equal(
+    (
+      await professional.request(
+        route,
+        { ...profile, specialties: ["unknown"] },
+        {},
+        "PUT",
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await professional.request(route, profile, {}, "PUT")).status,
+    200,
+  );
+  assert.equal(
+    (
+      await other.request("/api/auth/register", {
+        ...credentials,
+        phone: "09123456782",
+      })
+    ).status,
+    201,
+  );
+  assert.deepEqual(await (await other.request(route)).json(), {
+    profile: null,
+  });
+  assert.equal(
+    (await guest.request("/api/auth/login", credentials)).status,
+    200,
+  );
+  assert.deepEqual(await (await guest.request(route)).json(), { profile });
+});
 const registration = {
   name: "کاربر حساب",
   phone: "09123456789",

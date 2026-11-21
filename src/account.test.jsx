@@ -25,6 +25,47 @@ const guest = {
   setUser: vi.fn(),
   logout: async () => {},
 };
+it("lets a specialist filter the catalog and save a private work profile", async () => {
+  const interaction = userEvent.setup();
+  const professional = {
+    id: "expert",
+    name: "متخصص نمونه",
+    role: "professional",
+  };
+  let saved;
+  fetch.mockImplementation((url, options) => {
+    if (url !== "/api/professional/profile")
+      throw Error(`Unexpected request: ${url}`);
+    if (options?.method === "PUT") saved = JSON.parse(options.body);
+    return json({ profile: saved || null });
+  });
+  render(
+    <AuthContext.Provider value={{ ...guest, user: professional }}>
+      <Account role="professional" catalog={{ categories, services, cities }} />
+    </AuthContext.Provider>,
+  );
+  expect(
+    await screen.findByRole("heading", { name: "پنل متخصص" }),
+  ).toBeTruthy();
+  await interaction.selectOptions(
+    await screen.findByLabelText("دسته تخصص"),
+    "digital",
+  );
+  await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");
+  await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
+  await interaction.click(
+    screen.getByRole("checkbox", { name: "برای پذیرش کار آماده‌ام" }),
+  );
+  await interaction.click(
+    screen.getByRole("button", { name: "ذخیره پروفایل" }),
+  );
+  expect(await screen.findByText("پروفایل کاری ذخیره شد.")).toBeTruthy();
+  expect(saved).toEqual({
+    city: "تهران",
+    specialties: [services.find((service) => service.name === "طراحی سایت").id],
+    accepting: true,
+  });
+});
 it("direct checkout requires an account and preserves the chosen service in the login link", () => {
   render(
     <AuthContext.Provider value={guest}>

@@ -3,13 +3,18 @@ import { useAuth } from "./Auth";
 import { AddressBook } from "./Location";
 import { api, digits, navigate } from "./lib";
 import { Breadcrumb, Icon, Loading } from "./ui";
+import ProfessionalPanel from "./ProfessionalPanel";
 export function safeNext(value) {
   return typeof value === "string" &&
     /^\/(?:booking\/[a-z-]+|orders)(?:\?[^#]*)?$/.test(value)
     ? value
     : "/account";
 }
-export default function Account({ params = new URLSearchParams() }) {
+export default function Account({
+  params = new URLSearchParams(),
+  role = "customer",
+  catalog,
+}) {
   const {
     user,
     loading,
@@ -25,6 +30,7 @@ export default function Account({ params = new URLSearchParams() }) {
     [message, setMessage] = useState(""),
     [changing, setChanging] = useState(false);
   const next = safeNext(params.get("next"));
+  const professional = role === "professional";
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -32,13 +38,14 @@ export default function Account({ params = new URLSearchParams() }) {
     const data = Object.fromEntries(new FormData(e.currentTarget));
     delete data.terms;
     data.phone = digits(data.phone);
+    data.role = role;
     try {
       const result = await api(
         `/auth/${mode === "register" ? "register" : "login"}`,
         { method: "POST", body: JSON.stringify(data) },
       );
       setUser(result.user);
-      navigate(next);
+      navigate(professional ? "/professional" : next);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -63,6 +70,51 @@ export default function Account({ params = new URLSearchParams() }) {
     }
   }
   if (loading) return <Loading />;
+  if (user && (user.role || "customer") !== role)
+    return (
+      <div className="container page-content account-page">
+        <section className="auth-card">
+          <h1>
+            حساب {user.role === "professional" ? "متخصص" : "مشتری"} فعال است
+          </h1>
+          <a
+            className="button primary"
+            href={user.role === "professional" ? "/professional" : "/account"}
+          >
+            رفتن به پنل حساب
+          </a>
+          <p>برای ورود با حساب دیگری، ابتدا از این حساب خارج شوید.</p>
+          <button
+            className="button secondary"
+            onClick={async () => {
+              try {
+                await logout();
+              } catch (e) {
+                setError(e.message);
+              }
+            }}
+          >
+            خروج از حساب
+          </button>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+        </section>
+      </div>
+    );
+  if (user && professional)
+    return (
+      <div className="container page-content account-page">
+        <ProfessionalPanel
+          key={user.id}
+          catalog={catalog}
+          user={user}
+          logout={logout}
+        />
+      </div>
+    );
   return (
     <div className="container page-content account-page">
       <Breadcrumb items={[[user ? "حساب من" : "ورود و ثبت‌نام"]]} />
@@ -177,13 +229,35 @@ export default function Account({ params = new URLSearchParams() }) {
             <Icon name="House" size={29} />
           </span>
           <h1>
-            {mode === "register" ? "ساخت حساب خانه‌یار" : "ورود به خانه‌یار"}
+            {professional
+              ? mode === "register"
+                ? "ثبت‌نام متخصص"
+                : "ورود متخصص"
+              : mode === "register"
+                ? "ساخت حساب خانه‌یار"
+                : "ورود به خانه‌یار"}
           </h1>
           <p>
-            {next.startsWith("/booking/")
-              ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
-              : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
+            {professional
+              ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
+              : next.startsWith("/booking/")
+                ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
+                : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
           </p>
+          <nav className="role-switch" aria-label="نوع حساب">
+            <a
+              aria-current={!professional ? "page" : undefined}
+              href="/account"
+            >
+              مشتری
+            </a>
+            <a
+              aria-current={professional ? "page" : undefined}
+              href="/professional"
+            >
+              متخصص
+            </a>
+          </nav>
           <div className="auth-tabs">
             <button
               className={mode === "login" ? "active" : ""}

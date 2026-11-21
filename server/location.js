@@ -138,6 +138,10 @@ export function installLocation(
   });
   app.get("/api/location/active", (req, res) => {
     const user = auth.session(req);
+    if (user?.role === "professional")
+      return res
+        .status(403)
+        .json({ error: "نشانی سفارش در حساب مشتری مدیریت می‌شود." });
     if (!user) return res.json({ address: null });
     const pref = db
       .prepare(
@@ -146,7 +150,7 @@ export function installLocation(
       .get(user.id);
     res.json({ address: pref ? readAddress(pref.address_id, user.id) : null });
   });
-  app.post("/api/location/active", auth.required, (req, res) => {
+  app.post("/api/location/active", auth.customer, (req, res) => {
     const id = req.body?.addressId;
     if (id === null) {
       db.prepare("DELETE FROM user_location_preferences WHERE user_id=?").run(
@@ -164,7 +168,7 @@ export function installLocation(
     ).run(req.user.id, id);
     res.json({ address });
   });
-  app.patch("/api/addresses/:id", auth.required, (req, res) => {
+  app.patch("/api/addresses/:id", auth.customer, (req, res) => {
     if (!readAddress(req.params.id, req.user.id))
       return res.status(404).json({ error: "نشانی پیدا نشد." });
     let a;

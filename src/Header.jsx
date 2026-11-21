@@ -108,10 +108,19 @@ export default function Header({ catalog, city, setCity, route }) {
         </div>
         <div className="header-account">
           <ThemeToggle />
-          <a className="login-link" href="/account">
+          <a
+            className="login-link"
+            href={user?.role === "professional" ? "/professional" : "/account"}
+          >
             <Icon name="UsersRound" size={18} />
             <span>
-              {loading ? "حساب کاربری" : user ? "حساب من" : "ورود / ثبت‌نام"}
+              {loading
+                ? "حساب کاربری"
+                : user?.role === "professional"
+                  ? "پنل متخصص"
+                  : user
+                    ? "حساب من"
+                    : "ورود / ثبت‌نام"}
             </span>
           </a>
           <a
@@ -121,9 +130,11 @@ export default function Header({ catalog, city, setCity, route }) {
           >
             <Icon name="Bookmark" />
           </a>
-          <a className="orders-link" href="/orders">
-            <Icon name="ClipboardList" /> سفارش‌های من
-          </a>
+          {user?.role !== "professional" && (
+            <a className="orders-link" href="/orders">
+              <Icon name="ClipboardList" /> سفارش‌های من
+            </a>
+          )}
         </div>
       </header>
       <div className="nav-border">
@@ -215,30 +226,32 @@ export default function Header({ catalog, city, setCity, route }) {
             <a href={catalogLink("install")}>تأسیسات</a>
             <a href="/help">پرسش‌های متداول</a>
           </nav>
-          <button
-            className={`header-location ${deliveryAddress ? "has-address" : ""}`}
-            onClick={() => openPicker()}
-            aria-label={
-              deliveryAddress
-                ? `تغییر نشانی: ${deliveryAddress.city}، ${deliveryAddress.street}`
-                : "انتخاب موقعیت و نشانی دریافت خدمات"
-            }
-          >
-            <Icon name="MapPin" size={20} />
-            <span>
-              <small>
-                {deliveryAddress
-                  ? "خدمات برای این نشانی"
-                  : "شهر و نشانی دریافت خدمات"}
-              </small>
-              <strong>
-                {deliveryAddress
-                  ? `${deliveryAddress.title || "نشانی من"} · ${deliveryAddress.city}`
-                  : `${city}؛ انتخاب نشانی`}
-              </strong>
-            </span>
-            <Icon name="ChevronDown" size={15} />
-          </button>
+          {user?.role !== "professional" && (
+            <button
+              className={`header-location ${deliveryAddress ? "has-address" : ""}`}
+              onClick={() => openPicker()}
+              aria-label={
+                deliveryAddress
+                  ? `تغییر نشانی: ${deliveryAddress.city}، ${deliveryAddress.street}`
+                  : "انتخاب موقعیت و نشانی دریافت خدمات"
+              }
+            >
+              <Icon name="MapPin" size={20} />
+              <span>
+                <small>
+                  {deliveryAddress
+                    ? "خدمات برای این نشانی"
+                    : "شهر و نشانی دریافت خدمات"}
+                </small>
+                <strong>
+                  {deliveryAddress
+                    ? `${deliveryAddress.title || "نشانی من"} · ${deliveryAddress.city}`
+                    : `${city}؛ انتخاب نشانی`}
+                </strong>
+              </span>
+              <Icon name="ChevronDown" size={15} />
+            </button>
+          )}
         </div>
       </div>
     </div>
