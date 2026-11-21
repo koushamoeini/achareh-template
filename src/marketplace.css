@@ -6,6 +6,112 @@
   --teal-ink: #056466;
   --teal-wash: #e9f7f6;
 }
+.sponsor-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  margin-block: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.sponsor-label {
+  color: var(--teal-ink);
+  font-weight: 650;
+}
+.sponsor-card h2 {
+  font-size: 19px;
+  margin: 4px 0;
+}
+.sponsor-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sponsor-card .button {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.sponsor-popup {
+  position: fixed;
+  z-index: 70;
+  flex-direction: column;
+  align-items: start;
+  inset-inline-end: 18px;
+  bottom: 18px;
+  width: min(350px, calc(100vw - 36px));
+  max-height: 65dvh;
+  overflow: auto;
+  margin: 0;
+  padding-inline-end: 45px;
+  box-shadow: 0 8px 26px #07181935;
+}
+.sponsor-close {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 5px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.sponsor-close:hover {
+  background: var(--accent-pale);
+}
+.ad-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+.ad-admin-list ul {
+  list-style: none;
+  padding: 0;
+}
+.ad-admin-list li button {
+  display: grid;
+  gap: 5px;
+  text-align: start;
+  padding: 12px;
+  width: 100%;
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.ad-admin-list li button[aria-pressed="true"] {
+  background: var(--teal-wash);
+  color: var(--teal-ink);
+}
+.ad-admin-form fieldset {
+  min-inline-size: 0;
+}
+.ad-admin-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ad-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .ad-admin-layout,
+  .ad-admin-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sponsor-card {
+    flex-wrap: wrap;
+  }
+  .sponsor-popup {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
 :root[data-theme="dark"] {
   --teal: #75d6d0;
   --teal-ink: #a4e9e4;

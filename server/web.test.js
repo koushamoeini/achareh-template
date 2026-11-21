@@ -81,6 +81,7 @@ test("staging, search and private pages cannot be indexed; query strings cannot 
   const request = await setup(t);
   for (const path of [
     "/orders",
+    "/admin",
     "/saved",
     "/booking/plumbing",
     "/payment-result",

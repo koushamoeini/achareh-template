@@ -108,9 +108,14 @@ export function seoFor(
       },
     ];
   } else if (
-    ["orders", "saved", "payment-result", "account", "professional"].includes(
-      page,
-    ) ||
+    [
+      "orders",
+      "saved",
+      "payment-result",
+      "account",
+      "professional",
+      "admin",
+    ].includes(page) ||
     (page === "booking" && item)
   ) {
     title = page === "professional" ? "ورود و پنل متخصص" : "سفارش و رزرو خدمات";

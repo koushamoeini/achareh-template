@@ -22,6 +22,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 
 ## What works
 
+To manage homepage ads, register an ordinary customer account. From the app directory on the machine hosting the site's database, run `npm run admin -- grant <customer-mobile>`. Sign in with that account at `/admin`. Use `revoke` in place of `grant` to remove access. Campaigns can appear as a labelled homepage banner or a dismissible pop-up. New drafts start disabled. The newest saved eligible campaign takes each placement. A pop-up appears after a short delay, at most once per browser tab session per campaign.
+
 - Sticky search header with normalized Persian/Arabic search, desktop category mega menu, keyboard navigation, city selection and mobile bottom navigation.
 - Moon/sun theme control in the header, with saved light/dark preference and device-theme defaults. A first-party script applies the preference before styles paint; strict CSP remains enabled. Theme preference is stored only in browser localStorage, without account/address data.
 - Customer workbook catalog: 19 specialty categories and 191 services; category filtering, search, sorting, saved services and individual detail pages.

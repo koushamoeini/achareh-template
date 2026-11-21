@@ -14,6 +14,7 @@ import { installAuth } from "./auth.js";
 import { parseLocation } from "../shared/location.js";
 import { installLocation } from "./location.js";
 import { installProfessional } from "./professional.js";
+import { installAdvertising } from "./advertising.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -85,6 +86,7 @@ export function createApp(
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   installLocation(app, db, auth, { geocoder });
   installProfessional(app, db, auth);
+  installAdvertising(app, db, auth);
   function authorize(req, res, next) {
     const user = auth.session(req);
     if (user?.role === "professional")

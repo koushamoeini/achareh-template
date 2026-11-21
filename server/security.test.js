@@ -3,6 +3,104 @@ import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { startTestApp, testAddress } from "./test-support.js";
 
+test("only granted admins can publish campaigns and the public feed respects schedule and placement", async (t) => {
+  const { db, client } = await startTestApp(t);
+  const guest = client(),
+    signed = client();
+  const credentials = {
+    name: "Campaign test",
+    phone: "09123456771",
+    password: "campaign-test-password",
+    admin: true,
+  };
+  const campaign = {
+    sponsor: "Example Company",
+    title: "Example campaign",
+    message: "Example copy",
+    cta: "Read more",
+    url: "https://example.com/offer",
+    placement: "banner",
+    enabled: true,
+  };
+  const adminPath = "/api/admin/ads";
+  assert.equal((await guest.request(adminPath, campaign)).status, 401);
+  const registration = await signed.request("/api/auth/register", credentials);
+  assert.equal(registration.status, 201);
+  const { user } = await registration.json();
+  assert.equal((await signed.request(adminPath, campaign)).status, 403);
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(user.id);
+  assert.equal(
+    (await (await signed.request("/api/auth/me")).json()).user.admin,
+    true,
+  );
+  assert.equal(
+    (
+      await signed.request(adminPath, {
+        ...campaign,
+        url: "http://example.com",
+      })
+    ).status,
+    400,
+  );
+  const creation = await signed.request(adminPath, {
+    ...campaign,
+    starts_at: Date.now() + 60_000,
+  });
+  assert.equal(creation.status, 201);
+  const { id } = await creation.json();
+  const feed = async () => await (await guest.request("/api/ads")).json();
+  assert.deepEqual(await feed(), { banner: null, popup: null });
+  assert.equal(
+    (await signed.request(`${adminPath}/${id}`, campaign, {}, "PUT")).status,
+    200,
+  );
+  assert.equal((await feed()).banner.id, id);
+  assert.equal(
+    (
+      await signed.request(
+        `${adminPath}/${id}`,
+        { ...campaign, placement: "popup" },
+        {},
+        "PUT",
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await feed()).popup.id, id);
+  assert.equal((await feed()).banner, null);
+  assert.equal(
+    (
+      await signed.request(
+        `${adminPath}/${id}`,
+        { ...campaign, ends_at: Date.now() - 1000 },
+        {},
+        "PUT",
+      )
+    ).status,
+    200,
+  );
+  assert.deepEqual(await feed(), { banner: null, popup: null });
+  assert.equal(
+    (
+      await signed.request(
+        `${adminPath}/${id}`,
+        { ...campaign, enabled: false },
+        {},
+        "PUT",
+      )
+    ).status,
+    200,
+  );
+  assert.deepEqual(await feed(), { banner: null, popup: null });
+  assert.equal(
+    (await signed.request(`${adminPath}/${id}`, {}, {}, "DELETE")).status,
+    200,
+  );
+  assert.deepEqual(await (await signed.request(adminPath)).json(), []);
+  db.prepare("DELETE FROM site_admins WHERE user_id=?").run(user.id);
+  assert.equal((await signed.request(adminPath)).status, 403);
+});
+
 test("professional accounts manage their own profile apart from customer orders and addresses", async (t) => {
   const { client } = await startTestApp(t);
   const customer = client(),

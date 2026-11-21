@@ -5,6 +5,7 @@ import ServiceCard from "./ServiceCard";
 import NearbyServices from "./NearbyServices";
 import { useAuth } from "./Auth";
 import { useLocation } from "./Location";
+import SponsoredAds from "./SponsoredAds";
 export function ServiceRow({
   title,
   subtitle,
@@ -126,6 +127,7 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             height="800"
           />
         </section>
+        <SponsoredAds />
         <section
           className="home-category-section"
           aria-labelledby="home-category-title"

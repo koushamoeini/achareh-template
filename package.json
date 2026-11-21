@@ -7,6 +7,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "admin": "node server/manage-admin.js",
     "dev": "concurrently -k \"node --env-file-if-exists=.env --watch server/index.js --dev\" \"vite --host 127.0.0.1 --strictPort\"",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist/server",
     "start": "node --env-file-if-exists=.env server/index.js",

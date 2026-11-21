@@ -57,6 +57,10 @@ export function installAuth(
   const cookieName = production
     ? "__Host-khaneyar_account"
     : "khaneyar_account";
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS site_admins (user_id TEXT PRIMARY KEY REFERENCES users(id))",
+  );
+  const hasAdmin = db.prepare("SELECT 1 FROM site_admins WHERE user_id=?");
   const cookieOptions = {
     path: "/",
     httpOnly: true,
@@ -81,7 +85,13 @@ export function installAuth(
   }
   function publicUser(row) {
     return row
-      ? { id: row.id, name: row.name, phone: row.phone, role: row.role }
+      ? {
+          id: row.id,
+          name: row.name,
+          phone: row.phone,
+          role: row.role,
+          admin: !!hasAdmin.get(row.id),
+        }
       : null;
   }
   function createSession(req, res, user) {
@@ -239,6 +249,12 @@ export function installAuth(
   });
   return {
     session,
+    admin: (req, res, next) =>
+      required(req, res, () => {
+        if (!hasAdmin.get(req.user.id))
+          return res.status(403).json({ error: "دسترسی مدیریت لازم است." });
+        next();
+      }),
     customer: only("customer"),
     professional: only("professional"),
   };

@@ -6,7 +6,7 @@ import { Breadcrumb, Icon, Loading } from "./ui";
 import ProfessionalPanel from "./ProfessionalPanel";
 export function safeNext(value) {
   return typeof value === "string" &&
-    /^\/(?:booking\/[a-z-]+|orders)(?:\?[^#]*)?$/.test(value)
+    /^\/(?:booking\/[a-z-]+|orders|admin)(?:\?[^#]*)?$/.test(value)
     ? value
     : "/account";
 }
@@ -23,13 +23,15 @@ export default function Account({
     setUser,
     logout,
   } = useAuth();
-  const [mode, setMode] = useState("login"),
+  const [selectedMode, setMode] = useState("login"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [show, setShow] = useState(false),
     [message, setMessage] = useState(""),
     [changing, setChanging] = useState(false);
   const next = safeNext(params.get("next"));
+  const adminLogin = next === "/admin";
+  const mode = adminLogin ? "login" : selectedMode;
   const professional = role === "professional";
   async function submit(e) {
     e.preventDefault();
@@ -229,55 +231,63 @@ export default function Account({
             <Icon name="House" size={29} />
           </span>
           <h1>
-            {professional
-              ? mode === "register"
-                ? "ثبت‌نام متخصص"
-                : "ورود متخصص"
-              : mode === "register"
-                ? "ساخت حساب خانه‌یار"
-                : "ورود به خانه‌یار"}
+            {adminLogin
+              ? "ورود مدیر"
+              : professional
+                ? mode === "register"
+                  ? "ثبت‌نام متخصص"
+                  : "ورود متخصص"
+                : mode === "register"
+                  ? "ساخت حساب خانه‌یار"
+                  : "ورود به خانه‌یار"}
           </h1>
           <p>
-            {professional
-              ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
-              : next.startsWith("/booking/")
-                ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
-                : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
+            {adminLogin
+              ? "با حسابی وارد شوید که دسترسی مدیریت سایت دارد."
+              : professional
+                ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
+                : next.startsWith("/booking/")
+                  ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
+                  : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
           </p>
-          <nav className="role-switch" aria-label="نوع حساب">
-            <a
-              aria-current={!professional ? "page" : undefined}
-              href="/account"
-            >
-              مشتری
-            </a>
-            <a
-              aria-current={professional ? "page" : undefined}
-              href="/professional"
-            >
-              متخصص
-            </a>
-          </nav>
-          <div className="auth-tabs">
-            <button
-              className={mode === "login" ? "active" : ""}
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-            >
-              ورود
-            </button>
-            <button
-              className={mode === "register" ? "active" : ""}
-              onClick={() => {
-                setMode("register");
-                setError("");
-              }}
-            >
-              ساخت حساب
-            </button>
-          </div>
+          {!adminLogin && (
+            <>
+              <nav className="role-switch" aria-label="نوع حساب">
+                <a
+                  aria-current={!professional ? "page" : undefined}
+                  href="/account"
+                >
+                  مشتری
+                </a>
+                <a
+                  aria-current={professional ? "page" : undefined}
+                  href="/professional"
+                >
+                  متخصص
+                </a>
+              </nav>
+              <div className="auth-tabs">
+                <button
+                  className={mode === "login" ? "active" : ""}
+                  onClick={() => {
+                    setMode("login");
+                    setError("");
+                  }}
+                >
+                  ورود
+                </button>
+                <button
+                  className={mode === "register" ? "active" : ""}
+                  onClick={() => {
+                    setMode("register");
+                    setError("");
+                  }}
+                >
+                  ساخت حساب
+                </button>
+              </div>
+            </>
+          )}
           <form onSubmit={submit} key={mode}>
             {mode === "register" && (
               <div className="form-group">

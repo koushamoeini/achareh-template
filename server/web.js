@@ -42,7 +42,7 @@ export function attachWeb(
     res
       .type("text/plain")
       .send(
-        `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /orders\nDisallow: /booking/\nDisallow: /saved\nDisallow: /account\nDisallow: /payment-result\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`,
+        `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /orders\nDisallow: /booking/\nDisallow: /saved\nDisallow: /account\nDisallow: /admin\nDisallow: /payment-result\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`,
       ),
   );
   app.get("/sitemap.xml", (req, res) =>
