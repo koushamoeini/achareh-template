@@ -28,7 +28,7 @@ const testAuth = {
   refresh: async () => {},
   setUser: () => {},
 };
-const render = (ui) =>
+const render = (ui, openPicker = () => {}) =>
   rtlRender(
     <AuthContext.Provider value={testAuth}>
       <LocationContext.Provider
@@ -42,7 +42,7 @@ const render = (ui) =>
             unit: "۳",
             postalCode: "",
           },
-          openPicker: () => {},
+          openPicker,
         }}
       >
         {ui}
@@ -70,6 +70,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("marketplace navigation", () => {
+  it("shows the selected address in the header and opens the shared picker", async () => {
+    const user = userEvent.setup(),
+      openPicker = vi.fn();
+    render(<Header catalog={catalog} route="/services/plumbing" />, openPicker);
+    const address = screen.getByRole("button", {
+      name: /تغییر نشانی، تهران، خیابان نمونه/,
+    });
+    expect(address.getAttribute("aria-haspopup")).toBe("dialog");
+    await user.click(address);
+    expect(openPicker).toHaveBeenCalledOnce();
+  });
   it("opens real category content, supports keyboard selection and Escape returns focus", async () => {
     const user = userEvent.setup();
     render(

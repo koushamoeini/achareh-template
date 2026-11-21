@@ -61,9 +61,9 @@ export function ServiceRow({
     </section>
   );
 }
-export default function Home({ catalog, city, favorites, toggleFavorite }) {
+export default function Home({ catalog, favorites, toggleFavorite }) {
   const { user } = useAuth();
-  const { active, openPicker } = useLocation();
+  const { active } = useLocation();
   const shared = { favorites, toggleFavorite };
   const featuredSpecialties = [
     "carpentry",
@@ -80,36 +80,6 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
   return (
     <>
       <div className="container home-page">
-        {user?.role !== "professional" && (
-          <button
-            type="button"
-            className="home-address"
-            onClick={() => openPicker()}
-            aria-haspopup="dialog"
-            aria-label={
-              active
-                ? `تغییر نشانی، ${active.city}، ${active.street}، پلاک ${active.plaque}`
-                : `انتخاب نشانی در ${city}`
-            }
-          >
-            <span className="home-address-pin">
-              <Icon name="MapPin" size={21} />
-            </span>
-            <span className="home-address-copy">
-              <strong>{active?.city || city}</strong>
-              <small>
-                {active
-                  ? `${active.street}، پلاک ${active.plaque}`
-                  : "انتخاب نشانی"}
-              </small>
-            </span>
-            <Icon
-              name="ChevronDown"
-              size={16}
-              className="home-address-chevron"
-            />
-          </button>
-        )}
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
             <h1 id="home-title">چه کاری دارید؟</h1>

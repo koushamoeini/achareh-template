@@ -17,6 +17,7 @@ import { categoryIdForSlug, findService } from "../shared/service-routes";
 import "./style.css";
 import "./theme.css";
 import "./marketplace.css";
+import "./header.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",

@@ -1,0 +1,201 @@
+.marketplace-header {
+  border-block-start: 3px solid #087d80;
+  border-block-end: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+.marketplace-header .header-main {
+  display: grid;
+  grid-template-columns: auto minmax(220px, 520px) 1fr;
+  align-items: center;
+  gap: 22px;
+  height: auto;
+  min-height: 64px;
+  padding-block: 9px;
+}
+.marketplace-header .header-search {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.marketplace-header .header-search form {
+  min-height: 43px;
+  gap: 8px;
+  padding: 0 5px 0 13px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.marketplace-header .header-search form:focus-within {
+  border-color: var(--teal);
+}
+.header-search-submit {
+  width: 37px;
+  height: 37px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--teal-ink);
+}
+.header-search-submit:hover {
+  background: var(--teal-wash);
+}
+.marketplace-header .header-account {
+  justify-self: end;
+  margin: 0;
+  gap: 7px;
+}
+.marketplace-header
+  .header-account
+  :is(.orders-link, .icon-button, .theme-toggle) {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+.marketplace-header
+  .header-account
+  :is(.orders-link, .icon-button, .theme-toggle):hover {
+  background: var(--surface);
+  color: var(--teal-ink);
+}
+.marketplace-header .header-account .login-link {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+.marketplace-header .header-account .login-link:hover {
+  border-color: var(--teal);
+}
+.marketplace-header .nav-border {
+  border: 0;
+  box-shadow: none;
+}
+.marketplace-header .main-nav {
+  height: 44px;
+  gap: 18px;
+}
+.marketplace-header .category-trigger {
+  height: 44px;
+  padding-inline-end: 16px;
+  white-space: nowrap;
+}
+.marketplace-header .main-nav > nav {
+  gap: clamp(12px, 1.5vw, 24px);
+  min-width: 0;
+  color: var(--muted);
+}
+.marketplace-header .main-nav > nav a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.marketplace-header .mega-menu {
+  top: 44px;
+}
+.header-address-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  max-width: 245px;
+  min-height: 42px;
+  margin-inline-start: auto;
+  padding: 3px 5px;
+  border-radius: 8px;
+  text-align: start;
+  color: var(--ink);
+}
+.header-address-control:hover {
+  background: var(--surface);
+}
+.header-address-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 7px;
+  color: var(--teal-ink);
+  background: var(--teal-wash);
+}
+.header-address-copy {
+  display: grid;
+  min-width: 0;
+  line-height: 1.45;
+}
+.header-address-copy strong {
+  font-size: 12px;
+}
+.header-address-copy small,
+:root[data-theme="dark"] .header-address-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .marketplace-header .main-nav > nav a:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .marketplace-header .header-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding-block: 7px;
+    min-height: 0;
+  }
+  .marketplace-header .header-account {
+    gap: 3px;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .marketplace-header .header-main > .brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .marketplace-header .header-account .desktop-saved {
+    display: none;
+  }
+  .marketplace-header .header-account :is(.orders-link, .theme-toggle) {
+    width: 33px;
+    min-width: 33px;
+    min-height: 38px;
+  }
+  .marketplace-header .header-account .login-link {
+    padding-inline: 7px;
+  }
+  .marketplace-header .header-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .marketplace-header .main-nav {
+    gap: 6px;
+  }
+  .marketplace-header .category-trigger {
+    padding-inline-end: 4px;
+  }
+  .header-address-control {
+    max-width: min(55%, 210px);
+    min-height: 44px;
+    gap: 5px;
+  }
+  .header-address-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

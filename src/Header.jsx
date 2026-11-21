@@ -3,9 +3,12 @@ import { Brand, Icon } from "./ui";
 import { catalogLink, normalize, navigate } from "./lib";
 import { servicePath } from "../shared/service-routes";
 import { useAuth } from "./Auth";
+import { useLocation } from "./Location";
 import ThemeToggle from "./ThemeToggle";
 export default function Header({ catalog, route }) {
   const { user, loading } = useAuth();
+  const { city, active: address, openPicker } = useLocation();
+  const addressCity = address?.city || city || "تهران";
   const [open, setOpen] = useState(false),
     [active, setActive] = useState("clean"),
     [query, setQuery] = useState(""),
@@ -47,18 +50,8 @@ export default function Header({ catalog, route }) {
   const categories = catalog?.categories.filter((c) => c.id !== "all") || [];
   const current = categories.find((c) => c.id === active);
   return (
-    <div className="site-header">
-      <div className="utility-bar">
-        <div className="container">
-          <span>خانه‌یار، بازار خدمات خانه</span>
-          <div>
-            <a href="/help">راهنمای سفارش</a>
-            <a href="/about">درباره ما</a>
-            <span className="sandbox-label">نسخه نمایشی · پرداخت آزمایشی</span>
-          </div>
-        </div>
-      </div>
-      <header className="header-main container">
+    <header className="site-header marketplace-header">
+      <div className="header-main container">
         <Brand />
         <div className="header-search" ref={search}>
           <form
@@ -69,10 +62,16 @@ export default function Header({ catalog, route }) {
               setFocused(false);
             }}
           >
-            <Icon name="Search" />
+            <button
+              className="header-search-submit"
+              type="submit"
+              aria-label="اجرای جستجو"
+            >
+              <Icon name="Search" size={19} />
+            </button>
             <input
               aria-label="جستجو در خدمات"
-              placeholder="جستجوی تخصص؛ مثلاً تعمیر موبایل یا طراحی سایت"
+              placeholder="جستجو در خدمات"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -81,12 +80,11 @@ export default function Header({ catalog, route }) {
               onFocus={() => setFocused(true)}
               autoComplete="off"
             />
-            <kbd>جستجو</kbd>
           </form>
           {focused && (
             <div className="search-popover">
               <span className="popover-label">
-                {query ? "خدمات مرتبط" : "بیشتر جستجو شده"}
+                {query ? "خدمات مرتبط" : "خدمات پیشنهادی"}
               </span>
               {suggestions.length ? (
                 suggestions.map((s) => (
@@ -130,12 +128,17 @@ export default function Header({ catalog, route }) {
             <Icon name="Bookmark" />
           </a>
           {user?.role !== "professional" && (
-            <a className="orders-link" href="/orders">
-              <Icon name="ClipboardList" /> سفارش‌های من
+            <a
+              className="orders-link"
+              href="/orders"
+              aria-label="سفارش‌های من"
+              title="سفارش‌های من"
+            >
+              <Icon name="ClipboardList" />
             </a>
           )}
         </div>
-      </header>
+      </div>
       <div className="nav-border">
         <div className="main-nav container">
           <div className="mega-wrapper" ref={menu}>
@@ -220,13 +223,50 @@ export default function Header({ catalog, route }) {
             )}
           </div>
           <nav aria-label="منوی اصلی">
-            <a href={catalogLink("clean")}>نظافت منزل</a>
-            <a href={catalogLink("repair")}>تعمیرات لوازم</a>
-            <a href={catalogLink("install")}>تأسیسات</a>
-            <a href="/help">پرسش‌های متداول</a>
+            <a href={catalogLink("clean")}>
+              <Icon name="Sparkles" size={16} /> نظافت منزل
+            </a>
+            <a href={catalogLink("repair")}>
+              <Icon name="Wrench" size={16} /> تعمیر لوازم
+            </a>
+            <a href={catalogLink("install")}>
+              <Icon name="Droplets" size={16} /> لوله‌کشی
+            </a>
+            <a href={catalogLink("decor")}>
+              <Icon name="Hammer" size={16} /> نقاشی و دکوراسیون
+            </a>
+            <a href="/help">
+              <Icon name="Info" size={16} /> راهنمای سفارش
+            </a>
           </nav>
+          {user?.role !== "professional" && (
+            <button
+              type="button"
+              className="header-address-control"
+              onClick={() => openPicker()}
+              aria-haspopup="dialog"
+              aria-label={
+                address
+                  ? `تغییر نشانی، ${addressCity}، ${address.street}، پلاک ${address.plaque}`
+                  : `انتخاب نشانی در ${addressCity}`
+              }
+            >
+              <span className="header-address-icon">
+                <Icon name="MapPin" size={19} />
+              </span>
+              <span className="header-address-copy">
+                <strong>{addressCity}</strong>
+                <small>
+                  {address
+                    ? `${address.street}، پلاک ${address.plaque}`
+                    : "انتخاب نشانی"}
+                </small>
+              </span>
+              <Icon name="ChevronDown" size={14} />
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </header>
   );
 }
