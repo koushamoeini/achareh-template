@@ -180,7 +180,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--accent);
+  color: var(--ink);
   font-size: 29px;
   font-weight: 800;
   white-space: nowrap;
@@ -188,21 +188,9 @@ html {
   letter-spacing: -1px;
 }
 .brand-mark {
-  width: 42px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  background: var(--accent-pale);
-  border-radius: 11px;
-}
-.brand small {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0;
-  color: #727579;
-  font-weight: 400;
-  margin-top: 5px;
+  width: 40px;
+  height: auto;
+  flex-shrink: 0;
 }
 .site-header {
   position: sticky;
@@ -2507,15 +2495,6 @@ legend {
   }
   .brand-mark {
     width: 34px;
-    height: 37px;
-    border-radius: 9px;
-  }
-  .brand-mark svg {
-    width: 24px;
-  }
-  .brand small {
-    font-size: 8px;
-    margin-top: 4px;
   }
   .header-account {
     gap: 0;
@@ -3993,7 +3972,6 @@ legend {
   }
   .header-main .brand-mark {
     width: 32px;
-    height: 36px;
   }
   .header-account {
     order: unset;

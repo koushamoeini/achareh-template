@@ -212,10 +212,6 @@
   background: #ffa962;
   color: #28170d;
 }
-:root[data-theme="dark"] .brand-mark {
-  background: #bc4c31;
-  color: #fff;
-}
 :root[data-theme="dark"] .primary:hover:not(:disabled) {
   background: #ffc08b;
 }

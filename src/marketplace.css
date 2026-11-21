@@ -117,11 +117,6 @@
   --teal-ink: #a4e9e4;
   --teal-wash: #1c373b;
 }
-.brand-mark,
-:root[data-theme="dark"] .brand-mark {
-  background: #087d80;
-  color: white;
-}
 .utility-bar,
 :root[data-theme="dark"] .utility-bar {
   background: #004f53;

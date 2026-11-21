@@ -116,12 +116,14 @@ export function Icon({ name, size = 20, ...props }) {
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="خانه‌یار، صفحه اصلی">
-      <span className="brand-mark">
-        <Icon name="House" size={27} />
-      </span>
-      <span>
-        خانه‌یار<small>خدمات خانه و زندگی</small>
-      </span>
+      <img
+        className="brand-mark"
+        src="/assets/khaneyar-mark-v1.png"
+        alt=""
+        width="40"
+        height="40"
+      />
+      <span>خانه‌یار</span>
     </a>
   );
 }

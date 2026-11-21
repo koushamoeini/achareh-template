@@ -123,10 +123,10 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
           </div>
           <img
             src="/images/home-workshop.jpg"
-            alt="نجار در حال اندازه‌گیری چوب در کارگاه"
+            alt="آچار، چکش و متر روی سطح چوبی"
             fetchPriority="high"
             width="1200"
-            height="800"
+            height="900"
           />
         </section>
         <SponsoredAds />
