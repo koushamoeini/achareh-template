@@ -13,7 +13,7 @@ import { LocationProvider, useLocation } from "./Location";
 import { Brand, Empty, Icon, Loading } from "./ui";
 import { api, readSaved, writeSaved } from "./lib";
 import { seoFor } from "../shared/seo";
-import { findService } from "../shared/service-routes";
+import { categoryIdForSlug, findService } from "../shared/service-routes";
 import "./style.css";
 import "./theme.css";
 import "./marketplace.css";
@@ -32,7 +32,7 @@ function AppShell({
   const professional = user?.role === "professional";
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
-    [page, id] = path.split("/").filter(Boolean);
+    [page, id, extra] = path.split("/").filter(Boolean);
   const load = () => {
     setError("");
     api("/services")
@@ -145,9 +145,19 @@ function AppShell({
     );
   else if (!catalog) content = <Loading />;
   else if (!page) content = <Home {...shared} />;
-  else if (page === "services" || page === "saved")
-    content = <Catalog {...shared} params={params} saved={page === "saved"} />;
-  else if (page === "service")
+  else if (page === "services" || page === "saved") {
+    const category =
+      page === "services" && id
+        ? categoryIdForSlug(catalog.categories, id)
+        : null;
+    if (category) params.set("category", category);
+    content =
+      page === "services" && id && (!category || extra) ? (
+        <Info page="not-found" />
+      ) : (
+        <Catalog {...shared} params={params} saved={page === "saved"} />
+      );
+  } else if (page === "service")
     content = (
       <Detail {...shared} service={findService(catalog.services, id)} />
     );

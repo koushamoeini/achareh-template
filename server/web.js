@@ -94,6 +94,14 @@ export function attachWeb(
           (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""),
       );
     const meta = seoFor(req.originalUrl, { siteUrl: origin, indexable });
+    if (meta.status === 200 && req.path === "/services") {
+      const pathname = new URL(meta.canonical).pathname;
+      if (pathname !== req.path) {
+        const params = new URL(req.originalUrl, origin).searchParams;
+        params.delete("category");
+        return res.redirect(301, pathname + (params.size ? `?${params}` : ""));
+      }
+    }
     if (meta.status === 200 && req.path.startsWith("/service/")) {
       const pathname = new URL(meta.canonical).pathname;
       if (pathname !== req.path) return res.redirect(301, pathname);

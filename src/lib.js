@@ -1,3 +1,5 @@
+import { categoryPath } from "../shared/service-routes";
+
 export const fa = (value) => new Intl.NumberFormat("fa-IR").format(value);
 export const money = (value) => `${fa(value)} تومان`;
 export const normalize = (value) =>
@@ -68,6 +70,9 @@ export function navigate(path) {
   window.history.pushState({}, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
-export function catalogLink(category = "all", query = "") {
-  return `/services?category=${category}${query ? `&q=${encodeURIComponent(query)}` : ""}`;
+export function catalogLink(category = "all", query = "", nearby = false) {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (nearby) params.set("nearby", "1");
+  return categoryPath(category) + (params.size ? `?${params}` : "");
 }

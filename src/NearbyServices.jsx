@@ -126,7 +126,7 @@ export default function NearbyServices({ favorites, toggleFavorite }) {
             </div>
             <a
               className="text-link nearby-all-link"
-              href={catalogLink(selected) + (covered ? "&nearby=1" : "")}
+              href={catalogLink(selected, "", covered)}
             >
               مشاهده همه خدمات این دسته <Icon name="ArrowLeft" size={17} />
             </a>

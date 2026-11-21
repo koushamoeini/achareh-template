@@ -68,7 +68,15 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
   const sitemap = await (await request("/sitemap.xml")).text();
   assert.match(sitemap, /https:\/\/kmoeini.ir\/service\/plumbing/);
   assert.doesNotMatch(sitemap, /\/orders|\/booking\/|\/payment-result|\/saved/);
-  assert.ok(sitemap.includes("category="));
+  assert.equal(
+    [
+      ...sitemap.matchAll(
+        /<loc>https:\/\/kmoeini.ir\/services\/[a-z-]+<\/loc>/g,
+      ),
+    ].length,
+    19,
+  );
+  assert.doesNotMatch(sitemap, /category=/);
   assert.equal((await request("/does-not-exist")).status, 404);
   assert.equal((await request("/service/unknown")).status, 404);
   assert.equal((await request("/.env")).status, 404);
@@ -77,39 +85,44 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
   const robots = await (await request("/robots.txt")).text();
   assert.match(robots, /Sitemap: https:\/\/kmoeini.ir\/sitemap.xml/);
 });
-test("building painting is discoverable through the home page, with a single canonical and useful server-rendered content", async (t) => {
+test("all service categories use canonical paths and old filter links keep their search", async (t) => {
   const request = await setup(t);
-  const landing = await request("/service/building-painting");
-  assert.equal(landing.status, 200);
-  assert.equal(landing.headers.get("X-Robots-Tag"), "index,follow");
-  const html = await landing.text();
-  assert.match(html, /<title>نقاشی ساختمان، رنگ دیوار و سقف و برآورد هزینه/);
-  assert.match(html, /رنگ اکریلیک یا روغنی/);
-  assert.match(
-    html,
-    /<link rel="canonical" href="https:\/\/kmoeini.ir\/service\/building-painting"/,
-  );
-  const legacy = await request("/service/decor-61a95b9e73");
+  for (const [path, service] of [
+    ["plumbing", "plumbing"],
+    ["cleaning", "home-clean"],
+    ["appliance-repair", "washer"],
+  ]) {
+    const r = await request("/services/" + path);
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get("X-Robots-Tag"), "index,follow");
+    const html = await r.text();
+    assert.ok(
+      html.includes(
+        'rel="canonical" href="https://kmoeini.ir/services/' + path + '"',
+      ),
+    );
+    assert.ok(html.includes('href="/service/' + service + '"'));
+    assert.match(html, /"@type":"CollectionPage"/);
+  }
+  const legacy = await request("/services?category=install&q=pipe&nearby=1");
   assert.equal(legacy.status, 301);
-  assert.equal(legacy.headers.get("location"), "/service/building-painting");
   assert.equal(
-    (await request("/service/building-painting/unknown")).status,
-    404,
+    legacy.headers.get("location"),
+    "/services/plumbing?q=pipe&nearby=1",
   );
-  const home = await (await request("/")).text();
-  assert.match(home, /href="\/service\/building-painting">نقاشی ساختمان<\/a>/);
-  assert.match(home, /property="og:site_name" content="خانه‌یار"/);
-  assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
-  const sitemap = await (await request("/sitemap.xml")).text();
-  assert.match(sitemap, /\/service\/building-painting<\/loc>/);
-  assert.doesNotMatch(
-    sitemap,
-    /\/service\/decor-61a95b9e73|\/service\/decor-84c218b843/,
-  );
+  const filtered = await request(legacy.headers.get("location"));
+  assert.equal(filtered.headers.get("X-Robots-Tag"), "noindex,follow");
+  assert.equal((await request("/services/missing")).status, 404);
+  const removed = await request("/service/building-painting");
+  assert.equal(removed.headers.get("location"), "/service/decor-61a95b9e73");
   assert.equal(
-    (await request("/service/decor-84c218b843")).headers.get("X-Robots-Tag"),
+    (await request("/service/decor-61a95b9e73")).headers.get("X-Robots-Tag"),
     "noindex,follow",
   );
+  const home = await (await request("/")).text();
+  assert.match(home, /property="og:site_name"/);
+  assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
+  assert.match(home, /href="\/services\/plumbing"/);
 });
 test("staging, search and private pages cannot be indexed; query strings cannot inject scripts", async (t) => {
   const request = await setup(t);

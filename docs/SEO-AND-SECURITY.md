@@ -2,9 +2,9 @@
 
 The live subdomain was checked on 2026-11-21. Its homepage returned `X-Robots-Tag: noindex,follow` and its sitemap contained no URLs. Google indexing requires a public production release with `SITE_URL` set to the actual public origin and `SEO_INDEXABLE=true`. The root domain hosts a separate site.
 
-The painting landing page is `/service/building-painting`. The former catalog-ID URL permanently redirects to it. It has server-rendered Persian copy on wall preparation, paint choice, cost factors and practical questions, plus links from the homepage and decoration category. The sitemap lists the canonical route. Thin, unpriced spreadsheet entries stay browsable in the catalog and become candidates for indexing once they have their own useful content or a configured service offering. Internal search and nearby filters remain noindex.
+All 19 service categories have clean URLs under `/services/`, category-specific metadata, and server-rendered links to their specialties. The sitemap lists these category URLs across the entire catalog. Existing category query links redirect to the new paths and retain filters. Unpriced spreadsheet entries remain browsable from their category pages.
 
-Google can read the homepage site name from `WebSite` structured data and find the square logo via the favicon link. The prominent links to painting, plumbing and cleaning help users and crawlers find those pages. [Google chooses sitelinks automatically](https://developers.google.com/search/docs/appearance/sitelinks). Titles and descriptions are suggestions for organic results. Open Graph and Twitter metadata are provided for link sharing.
+Google can read the homepage site name from `WebSite` structured data and find the square logo via the favicon link. Navigation and the catalog link to service categories so visitors and crawlers can find related specialties. [Google chooses sitelinks automatically](https://developers.google.com/search/docs/appearance/sitelinks). Titles and descriptions are suggestions for organic results. Open Graph and Twitter metadata are provided for link sharing.
 
 ## What the code now does
 
@@ -19,7 +19,7 @@ Private orders, checkout, saved services, payment results and internal search re
 1. Confirm the public hostname, DNS and TLS. Use `https://achareh.kmoeini.ir` for the established subdomain deployment.
 2. Run `npm ci`, `npm test`, and `npm run test:production`.
 3. Use `.env.production.example` as the deployment environment. Keep actual secrets out of Git. Run `npm start` behind a reverse proxy; `deploy/nginx.conf.example` shows the required routing and redirects. Serve the application through Express, not as a static `dist/` upload, because the server renders service content and handles private orders/payments.
-4. Verify the public origin serves `/service/building-painting` and `/service/plumbing` with full content in View Source. Check canonical, robots meta, HTTP status and security headers. Verify a signed-out visitor cannot read somebody else's orders.
+4. Verify the public origin serves `/services/plumbing` and `/service/plumbing` with full content in View Source. Check canonical, robots meta, HTTP status and security headers. Verify a signed-out visitor cannot read somebody else's orders.
 5. Check `/sitemap.xml` for public canonical URLs. Verify the public site in Google Search Console and submit the sitemap. Ownership verification and submission require access to the Google/DNS account.
 6. Inspect key URLs with Search Console's URL Inspection tool after deployment. Check mobile usability, real-user performance and crawl/indexing reports. Track impressions, clicks and enquiries, not just a one-off rank search.
 
