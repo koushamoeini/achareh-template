@@ -85,31 +85,33 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             type="button"
             className="home-address"
             onClick={() => openPicker()}
+            aria-haspopup="dialog"
+            aria-label={
+              active
+                ? `تغییر نشانی، ${active.city}، ${active.street}، پلاک ${active.plaque}`
+                : `انتخاب نشانی در ${city}`
+            }
           >
             <span className="home-address-pin">
               <Icon name="MapPin" size={21} />
             </span>
             <span className="home-address-copy">
-              <strong>
-                {active ? "نشانی دریافت خدمات" : "خدمت را کجا می‌خواهید؟"}
-              </strong>
+              <strong>{active?.city || city}</strong>
               <small>
                 {active
-                  ? `${active.city}، ${active.street}، پلاک ${active.plaque}`
-                  : "شهر و نشانی را مشخص کنید"}
+                  ? `${active.street}، پلاک ${active.plaque}`
+                  : "انتخاب نشانی"}
               </small>
             </span>
-            <span className="home-address-action">
-              {active ? "تغییر نشانی" : "انتخاب نشانی"}
-              <Icon name="ChevronLeft" size={16} />
-            </span>
+            <Icon
+              name="ChevronDown"
+              size={16}
+              className="home-address-chevron"
+            />
           </button>
         )}
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
-            <p className="home-hero-location">
-              <Icon name="MapPin" size={17} /> خدمات در {city}
-            </p>
             <h1 id="home-title">چه کاری دارید؟</h1>
             <p>
               برای تعمیرات، نظافت، بازسازی یا کارهای دیجیتال، خدمت مورد نیازتان

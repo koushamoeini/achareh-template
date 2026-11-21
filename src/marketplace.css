@@ -138,52 +138,51 @@
   color: var(--teal-ink);
 }
 .home-address {
-  width: 100%;
-  margin-block-start: clamp(15px, 2vw, 30px);
+  width: max-content;
+  max-width: min(100%, 260px);
+  min-height: 44px;
+  margin-block-start: clamp(10px, 1.1vw, 18px);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 11px 15px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--teal-wash);
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: transparent;
   text-align: start;
-  color: var(--teal-ink);
+  color: var(--ink);
 }
 .home-address:hover {
-  border-color: var(--teal);
+  background: var(--surface);
 }
 .home-address-pin {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--teal-wash);
+  color: var(--teal-ink);
 }
 .home-address-copy {
   display: grid;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
+  line-height: 1.45;
 }
 .home-address-copy strong {
   font-size: 14px;
 }
 .home-address-copy small {
-  color: var(--ink);
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
 }
-.home-address-action {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
+.home-address-chevron {
+  color: var(--muted);
+  margin-inline-start: 3px;
 }
 .home-address + .home-hero {
   margin-block-start: 12px;
@@ -215,14 +214,6 @@
   max-width: 36ch;
   font-size: clamp(14px, 1.4vw, 18px);
   margin-bottom: 24px;
-}
-.home-hero-copy .home-hero-location,
-:root[data-theme="dark"] .home-hero-copy .home-hero-location {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  margin-bottom: 16px;
 }
 .home-hero-action {
   background: #ff9e52;
@@ -277,19 +268,6 @@
   background: #092e30;
   border-color: #22494a;
 }
-:root[data-theme="dark"] .home-address {
-  background: #142f30;
-  border-color: #2f5859;
-}
-:root[data-theme="dark"] .home-address:hover {
-  border-color: var(--teal);
-}
-:root[data-theme="dark"] .home-address-copy small {
-  color: #b7d0cb;
-}
-:root[data-theme="dark"] .home-address-action {
-  color: #ffa962;
-}
 :root[data-theme="dark"] .home-hero {
   background: #123b3d;
   border: 1px solid #356364;
@@ -311,21 +289,6 @@
   color: #ffb477;
 }
 @media (max-width: 760px) {
-  .home-address {
-    gap: 8px;
-    padding: 9px;
-  }
-  .home-address-copy strong {
-    font-size: 12px;
-  }
-  .home-address-copy small,
-  .home-address-action {
-    font-size: 11px;
-  }
-  .home-address-pin {
-    width: 33px;
-    height: 33px;
-  }
   .home-hero {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
