@@ -77,99 +77,80 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
   return (
     <>
       <div className="container home-page">
-        <section className="home-intro">
-          <div>
-            <h1>برای هر کار، تخصص مورد نیازت را پیدا کن.</h1>
-            <p>
-              از تعمیرات و خدمات خانه تا خدمات دیجیتال؛ تخصص مورد نیازت را
-              انتخاب کن.
+        <section className="home-hero" aria-labelledby="home-title">
+          <div className="home-hero-copy">
+            <p className="home-hero-location">
+              <Icon name="MapPin" size={17} /> خدمات در {city}
             </p>
+            <h1 id="home-title">چه کاری دارید؟</h1>
+            <p>
+              برای تعمیرات، نظافت، بازسازی یا کارهای دیجیتال، خدمت مورد نیازتان
+              را پیدا کنید.
+            </p>
+            <a className="button home-hero-action" href={catalogLink()}>
+              مشاهده همه خدمات <Icon name="ArrowLeft" size={19} />
+            </a>
           </div>
-          <span className="location-note">
-            <Icon name="MapPin" size={16} /> خدمات در {city}
-          </span>
+          <img
+            src="/images/home-workshop.jpg"
+            alt="نجار در حال اندازه‌گیری چوب در کارگاه"
+            fetchPriority="high"
+            width="1200"
+            height="800"
+          />
         </section>
-        <section className="campaign-grid" aria-label="پیشنهادهای خانه‌یار">
-          <div className="main-campaign">
-            <div className="campaign-copy">
-              <span className="campaign-overline">وقت رسیدگی به خانه‌ست</span>
-              <h2>
-                تمیزی خانه را بسپار،
-                <br />
-                آخر هفته‌ات را پس بگیر.
-              </h2>
-              <p>نظافت منزل و شست‌وشوی مبل، در زمان دلخواه شما</p>
-              <a className="button dark-button" href={catalogLink("clean")}>
-                انتخاب خدمات نظافت <Icon name="ArrowLeft" size={17} />
-              </a>
-            </div>
-            <div className="campaign-photo">
-              <img
-                src="/images/hero.jpg"
-                alt="نشیمن روشن و مرتب یک خانه"
-                fetchPriority="high"
-              />
-            </div>
-            <span className="campaign-index">خانه‌یار / خانه‌داری</span>
+        <section
+          className="home-category-section"
+          aria-labelledby="home-category-title"
+        >
+          <div className="section-heading">
+            <h2 id="home-category-title">دسته‌بندی خدمات</h2>
+            <a className="text-link" href={catalogLink()}>
+              همه دسته‌ها <Icon name="ChevronLeft" size={16} />
+            </a>
           </div>
-          <a className="side-campaign" href="/service/heating">
-            <div className="side-campaign-top">
-              <span>پیش از شروع سرما</span>
-              <Icon name="Wrench" size={24} />
-            </div>
-            <h2>
-              پکیج رو روشن کردی،
-              <br />
-              رادیاتور گرم نشد؟
-            </h2>
-            <p>سرویس و عیب‌یابی سیستم گرمایش</p>
-            <span className="campaign-link">
-              جزئیات و ثبت سفارش <Icon name="ArrowLeft" size={17} />
-            </span>
-            <span className="radiator-art" aria-hidden="true">
-              {Array.from({ length: 7 }, (_, i) => (
-                <i key={i} />
+          <div className="category-shortcuts">
+            {catalog.categories
+              .filter((c) =>
+                [
+                  "hvac",
+                  "install",
+                  "electrical",
+                  "repair",
+                  "clean",
+                  "move",
+                  "mobile",
+                  "digital",
+                ].includes(c.id),
+              )
+              .map((c) => (
+                <a key={c.id} href={catalogLink(c.id)}>
+                  <span className={`shortcut-icon category-${c.id}`}>
+                    <Icon name={c.icon} size={31} />
+                  </span>
+                  <strong>{c.name}</strong>
+                  <small>
+                    {fa(
+                      catalog.services.filter((s) => s.category === c.id)
+                        .length,
+                    )}{" "}
+                    خدمت
+                  </small>
+                </a>
               ))}
-            </span>
-          </a>
-        </section>
-        <section className="category-shortcuts" aria-label="انتخاب دسته خدمات">
-          {catalog.categories
-            .filter((c) => c.id !== "all")
-            .map((c) => (
-              <a key={c.id} href={catalogLink(c.id)}>
-                <span className={`shortcut-icon category-${c.id}`}>
-                  <Icon name={c.icon} size={31} />
-                </span>
-                <strong>{c.name}</strong>
-                <small>
-                  {fa(
-                    catalog.services.filter((s) => s.category === c.id).length,
-                  )}{" "}
-                  خدمت
-                </small>
-              </a>
-            ))}
-          <a href={catalogLink()}>
-            <span className="shortcut-icon all-shortcut">
-              <Icon name="LayoutGrid" size={29} />
-            </span>
-            <strong>همه خدمات</strong>
-            <small>مشاهده دسته‌ها</small>
-          </a>
+          </div>
         </section>
         {user?.role !== "professional" && <NearbyServices {...shared} />}
         {featuredSpecialties.length > 0 && (
           <ServiceRow
-            title="تخصص‌ها را پیدا کنید"
+            title="از تعمیر موبایل تا بازسازی"
             services={featuredSpecialties}
             link={catalogLink()}
             {...shared}
           />
         )}
         <ServiceRow
-          title="کارهایی که بیشتر می‌سپارید"
-          subtitle="از نظافت خانه تا تعمیر وسیله‌ای که به آن نیاز دارید"
+          title="خدمات خانه"
           services={catalog.services.slice(0, 6)}
           link={catalogLink()}
           {...shared}
@@ -179,8 +160,8 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             <Icon name="TicketPercent" size={34} />
           </div>
           <div>
-            <h2>اولین سفارش؟ با تخفیف امتحانش کن.</h2>
-            <p>۱۰٪ تخفیف خدمات، تا سقف ۱۰۰ هزار تومان</p>
+            <h2>۱۰٪ تخفیف سفارش آزمایشی</h2>
+            <p>تا سقف ۱۰۰ هزار تومان</p>
           </div>
           <div className="coupon-preview">
             <small>کد تخفیف در مرحله رزرو</small>
@@ -192,7 +173,6 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
         </section>
         <ServiceRow
           title="این روزها به کار می‌آید"
-          subtitle="رسیدگی‌های کوچک، قبل از دردسرهای بزرگ"
           services={["heating", "plumbing", "electric", "washer", "lights"].map(
             (id) => catalog.services.find((s) => s.id === id),
           )}
