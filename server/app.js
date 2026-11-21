@@ -27,6 +27,7 @@ export function createApp(
     baseUrl = "http://127.0.0.1:5173",
     production = false,
     trustedProxy = false,
+    smsSandbox = false,
     geocoder,
   } = {},
 ) {
@@ -72,6 +73,10 @@ export function createApp(
   }
   const auth = installAuth(app, db, {
     production,
+    smsSandbox:
+      smsSandbox &&
+      !trustedProxy &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(new URL(origin).hostname),
     claimGuestOrders: (req, userId) => {
       const hash = sessionHash(req);
       if (!hash) return;

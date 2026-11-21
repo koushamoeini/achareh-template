@@ -18,6 +18,7 @@ export default function Account({
   const {
     user,
     loading,
+    smsSandbox,
     error: authError,
     refresh,
     setUser,
@@ -29,6 +30,7 @@ export default function Account({
     [show, setShow] = useState(false),
     [message, setMessage] = useState(""),
     [changing, setChanging] = useState(false);
+  const [challenge, setChallenge] = useState(null);
   const next = safeNext(params.get("next"));
   const adminLogin = next === "/admin";
   const mode = adminLogin ? "login" : selectedMode;
@@ -42,6 +44,22 @@ export default function Account({
     data.phone = digits(data.phone);
     data.role = role;
     try {
+      if (smsSandbox && !challenge) {
+        const { phone, nationalId } = data;
+        const pending = await api("/auth/sms/sandbox", {
+          method: "POST",
+          body: JSON.stringify({
+            phone,
+            nationalId: digits(nationalId),
+            role,
+            purpose: mode,
+          }),
+        });
+        setChallenge(pending);
+        return;
+      }
+      delete data.nationalId;
+      if (smsSandbox) data.challengeId = challenge.challengeId;
       const result = await api(
         `/auth/${mode === "register" ? "register" : "login"}`,
         { method: "POST", body: JSON.stringify(data) },
@@ -214,8 +232,9 @@ export default function Account({
                 <Icon name="ArrowLeft" size={17} />
               </a>
               <p className="fine-print">
-                ورود با شماره موبایل و رمز عبور انجام می‌شود. تأیید شماره با
-                پیامک در این نسخه فعال نیست.
+                {smsSandbox
+                  ? "ورود با رمز عبور و کد پیامک آزمایشی انجام می‌شود."
+                  : "ورود با شماره موبایل و رمز عبور انجام می‌شود."}
               </p>
             </aside>
           </div>
@@ -226,152 +245,229 @@ export default function Account({
           )}
         </>
       ) : (
-        <section className="auth-card">
-          <span className="auth-icon">
-            <Icon name="House" size={29} />
-          </span>
-          <h1>
-            {adminLogin
-              ? "ورود مدیر"
-              : professional
-                ? mode === "register"
-                  ? "ثبت‌نام متخصص"
-                  : "ورود متخصص"
-                : mode === "register"
-                  ? "ساخت حساب خانه‌یار"
-                  : "ورود به خانه‌یار"}
-          </h1>
-          <p>
-            {adminLogin
-              ? "با حسابی وارد شوید که دسترسی مدیریت سایت دارد."
-              : professional
-                ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
-                : next.startsWith("/booking/")
-                  ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
-                  : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
-          </p>
-          {!adminLogin && (
-            <>
-              <nav className="role-switch" aria-label="نوع حساب">
-                <a
-                  aria-current={!professional ? "page" : undefined}
-                  href="/account"
-                >
-                  مشتری
-                </a>
-                <a
-                  aria-current={professional ? "page" : undefined}
-                  href="/professional"
-                >
-                  متخصص
-                </a>
-              </nav>
-              <div className="auth-tabs">
-                <button
-                  className={mode === "login" ? "active" : ""}
-                  onClick={() => {
-                    setMode("login");
-                    setError("");
-                  }}
-                >
-                  ورود
-                </button>
-                <button
-                  className={mode === "register" ? "active" : ""}
-                  onClick={() => {
-                    setMode("register");
-                    setError("");
-                  }}
-                >
-                  ساخت حساب
-                </button>
-              </div>
-            </>
-          )}
-          <form onSubmit={submit} key={mode}>
-            {mode === "register" && (
-              <div className="form-group">
-                <label htmlFor="account-name">نام و نام خانوادگی</label>
-                <input
-                  id="account-name"
-                  name="name"
-                  autoComplete="name"
-                  required
-                  minLength={3}
-                  maxLength={100}
-                  placeholder="نام کامل شما"
-                />
-              </div>
+        <div className="auth-stage">
+          <div className="auth-photo" aria-hidden="true">
+            <img
+              src={
+                professional ? "/images/home-workshop.jpg" : "/images/hero.jpg"
+              }
+              alt=""
+            />
+          </div>
+          <section className="auth-card auth-form-panel">
+            <span className="auth-icon">
+              <Icon name="House" size={29} />
+            </span>
+            <h1>
+              {adminLogin
+                ? "ورود مدیر"
+                : professional
+                  ? mode === "register"
+                    ? "ثبت‌نام متخصص"
+                    : "ورود متخصص"
+                  : mode === "register"
+                    ? "ساخت حساب خانه‌یار"
+                    : "ورود به خانه‌یار"}
+            </h1>
+            <p>
+              {adminLogin
+                ? "با حسابی وارد شوید که دسترسی مدیریت سایت دارد."
+                : professional
+                  ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
+                  : next.startsWith("/booking/")
+                    ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
+                    : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
+            </p>
+            {!adminLogin && (
+              <>
+                <nav className="role-switch" aria-label="نوع حساب">
+                  <a
+                    aria-current={!professional ? "page" : undefined}
+                    href="/account"
+                  >
+                    مشتری
+                  </a>
+                  <a
+                    aria-current={professional ? "page" : undefined}
+                    href="/professional"
+                  >
+                    متخصص
+                  </a>
+                </nav>
+                <div className="auth-tabs">
+                  <button
+                    className={mode === "login" ? "active" : ""}
+                    disabled={busy}
+                    onClick={() => {
+                      setMode("login");
+                      setChallenge(null);
+                      setError("");
+                    }}
+                  >
+                    ورود
+                  </button>
+                  <button
+                    className={mode === "register" ? "active" : ""}
+                    disabled={busy}
+                    onClick={() => {
+                      setMode("register");
+                      setChallenge(null);
+                      setError("");
+                    }}
+                  >
+                    ساخت حساب
+                  </button>
+                </div>
+              </>
             )}
-            <div className="form-group">
-              <label htmlFor="account-phone">شماره موبایل</label>
-              <input
-                id="account-phone"
-                name="phone"
-                type="tel"
-                dir="ltr"
-                inputMode="tel"
-                autoComplete="username"
-                required
-                pattern="[0۰٠][9۹٩][0-9۰-۹٠-٩]{9}"
-                placeholder="09123456789"
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="account-password">رمز عبور</label>
-              <div className="password-input">
+            <form onSubmit={submit} key={mode}>
+              {mode === "register" && (
+                <div className="form-group">
+                  <label htmlFor="account-name">نام و نام خانوادگی</label>
+                  <input
+                    id="account-name"
+                    name="name"
+                    autoComplete="name"
+                    required
+                    minLength={3}
+                    maxLength={100}
+                    placeholder="نام کامل شما"
+                  />
+                </div>
+              )}
+              <div className="form-group">
+                <label htmlFor="account-phone">شماره موبایل</label>
                 <input
-                  id="account-password"
-                  name="password"
-                  type={show ? "text" : "password"}
-                  dir="auto"
-                  autoComplete={
-                    mode === "register" ? "new-password" : "current-password"
-                  }
+                  id="account-phone"
+                  name="phone"
+                  type="tel"
+                  dir="ltr"
+                  inputMode="tel"
+                  autoComplete="username"
+                  readOnly={!!challenge}
                   required
-                  minLength={mode === "register" ? 10 : undefined}
-                  maxLength={128}
+                  pattern="[0۰٠][9۹٩][0-9۰-۹٠-٩]{9}"
+                  placeholder="09123456789"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShow(!show)}
-                  aria-label={show ? "پنهان‌کردن رمز عبور" : "نمایش رمز عبور"}
-                >
-                  {show ? "پنهان" : "نمایش"}
-                </button>
+              </div>
+              {smsSandbox && (
+                <div className="form-group">
+                  <label htmlFor="national-id">کد ملی آزمایشی</label>
+                  <input
+                    id="national-id"
+                    name="nationalId"
+                    inputMode="numeric"
+                    dir="ltr"
+                    autoComplete="off"
+                    readOnly={!!challenge}
+                    required
+                    maxLength={10}
+                    pattern="[0-9۰-۹٠-٩]{10}"
+                    aria-describedby="national-id-hint"
+                  />
+                  <small id="national-id-hint">
+                    برای تست، فقط این کد نمونه را وارد کنید:{" "}
+                    <bdi>0000000019</bdi>
+                  </small>
+                </div>
+              )}
+              <div className="form-group">
+                <label htmlFor="account-password">رمز عبور</label>
+                <div className="password-input">
+                  <input
+                    id="account-password"
+                    name="password"
+                    type={show ? "text" : "password"}
+                    dir="auto"
+                    autoComplete={
+                      mode === "register" ? "new-password" : "current-password"
+                    }
+                    required
+                    minLength={mode === "register" ? 10 : undefined}
+                    maxLength={128}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShow(!show)}
+                    aria-label={show ? "پنهان‌کردن رمز عبور" : "نمایش رمز عبور"}
+                  >
+                    {show ? "پنهان" : "نمایش"}
+                  </button>
+                </div>
+                {mode === "register" && (
+                  <small>
+                    حداقل ۱۰ کاراکتر؛ رمز عبور را با کسی به اشتراک نگذارید.
+                  </small>
+                )}
               </div>
               {mode === "register" && (
-                <small>
-                  حداقل ۱۰ کاراکتر؛ رمز عبور را با کسی به اشتراک نگذارید.
-                </small>
+                <label className="terms-check">
+                  <input name="terms" type="checkbox" required />
+                  <span>
+                    <a href="/terms" target="_blank" rel="noreferrer">
+                      شرایط استفاده و حریم خصوصی
+                    </a>{" "}
+                    را می‌پذیرم.
+                  </span>
+                </label>
               )}
-            </div>
-            {mode === "register" && (
-              <label className="terms-check">
-                <input name="terms" type="checkbox" required />
-                <span>
-                  <a href="/terms" target="_blank" rel="noreferrer">
-                    شرایط استفاده و حریم خصوصی
-                  </a>{" "}
-                  را می‌پذیرم.
-                </span>
-              </label>
-            )}
-            <button className="button primary full-width" disabled={busy}>
-              {busy
-                ? "لطفاً صبر کنید…"
-                : mode === "register"
-                  ? "ساخت حساب و ادامه"
-                  : "ورود و ادامه"}
-              <Icon name="ArrowLeft" size={17} />
-            </button>
-          </form>
-          <p className="auth-footnote">
-            ورود با رمز عبور است؛ پیامک تأیید در این نسخه فعال نیست.
-          </p>
-        </section>
+              {smsSandbox && challenge && (
+                <div className="auth-sms">
+                  <div className="auth-sms-inbox" role="status">
+                    <span>صندوق پیامک آزمایشی</span>
+                    <strong dir="ltr">{challenge.sandboxCode}</strong>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="sms-code">کد پیامک</label>
+                    <input
+                      id="sms-code"
+                      name="smsCode"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      maxLength={6}
+                      pattern="[0-9۰-۹٠-٩]{6}"
+                    />
+                  </div>
+                  <button
+                    className="text-link"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setChallenge(null);
+                      setError("");
+                    }}
+                  >
+                    تغییر شماره یا دریافت کد جدید
+                  </button>
+                </div>
+              )}
+              {error && (
+                <p className="error error-box" role="alert">
+                  {error}
+                </p>
+              )}
+              <button className="button primary full-width" disabled={busy}>
+                {busy
+                  ? "لطفاً صبر کنید…"
+                  : smsSandbox && !challenge
+                    ? "دریافت کد آزمایشی"
+                    : mode === "register"
+                      ? "ساخت حساب و ادامه"
+                      : "ورود و ادامه"}
+                <Icon name="ArrowLeft" size={17} />
+              </button>
+            </form>
+            <p className="auth-footnote">
+              {smsSandbox
+                ? "سندباکس پیامک: کد در همین صفحه ظاهر می‌شود. پیامک واقعی یا استعلام هویت انجام نمی‌شود."
+                : "ورود با شماره موبایل و رمز عبور انجام می‌شود."}
+            </p>
+          </section>
+        </div>
       )}
-      {(error || authError) && (
+      {((user && error) || authError) && (
         <div className="error error-box" role="alert">
           {error || authError}
           {authError && (

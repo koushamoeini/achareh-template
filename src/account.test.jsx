@@ -25,6 +25,44 @@ const guest = {
   setUser: vi.fn(),
   logout: async () => {},
 };
+it("shows the sandbox inbox then submits the OTP without storing or resending the national ID", async () => {
+  const interaction = userEvent.setup(),
+    setUser = vi.fn();
+  fetch.mockImplementation((url) =>
+    url.endsWith("/sms/sandbox")
+      ? json({ challengeId: "test-challenge", sandboxCode: "417621" })
+      : json({ user: { id: "demo", role: "customer" } }),
+  );
+  render(
+    <AuthContext.Provider value={{ ...guest, smsSandbox: true, setUser }}>
+      <Account />
+    </AuthContext.Provider>,
+  );
+  await interaction.type(screen.getByLabelText("شماره موبایل"), "09123456770");
+  await interaction.type(screen.getByLabelText("کد ملی آزمایشی"), "۰۰۰۰۰۰۰۰۱۹");
+  await interaction.type(screen.getByLabelText("رمز عبور"), "test-password");
+  await interaction.click(
+    screen.getByRole("button", { name: "دریافت کد آزمایشی" }),
+  );
+  await screen.findByText("417621");
+  expect(setUser).not.toHaveBeenCalled();
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    phone: "09123456770",
+    nationalId: "0000000019",
+    role: "customer",
+    purpose: "login",
+  });
+  await interaction.type(screen.getByLabelText("کد پیامک"), "417621");
+  await interaction.click(screen.getByRole("button", { name: "ورود و ادامه" }));
+  await waitFor(() => expect(setUser).toHaveBeenCalled());
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
+    phone: "09123456770",
+    role: "customer",
+    password: "test-password",
+    challengeId: "test-challenge",
+    smsCode: "417621",
+  });
+});
 it("lets a specialist filter the catalog and save a private work profile", async () => {
   const interaction = userEvent.setup();
   const professional = {

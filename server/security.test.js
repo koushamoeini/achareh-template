@@ -3,6 +3,97 @@ import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { startTestApp, testAddress } from "./test-support.js";
 
+test("local SMS codes are bound to the account role and action and consumed only once", async (t) => {
+  const { client, db } = await startTestApp(t, { smsSandbox: true });
+  const browser = client();
+  const credentials = {
+    name: "SMS test",
+    phone: "09123456770",
+    password: "sms-test-password",
+    role: "customer",
+  };
+  const issue = async (purpose) => {
+    const response = await browser.request("/api/auth/sms/sandbox", {
+      ...credentials,
+      nationalId: "۰۰۰۰۰۰۰۰۱۹",
+      purpose,
+    });
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.match(result.sandboxCode, /^\d{6}$/);
+    return { challengeId: result.challengeId, smsCode: result.sandboxCode };
+  };
+  assert.equal(
+    (await browser.request("/api/auth/register", credentials)).status,
+    400,
+  );
+  const registration = await issue("register");
+  assert.equal(
+    (
+      await browser.request("/api/auth/register", {
+        ...credentials,
+        ...registration,
+        role: "professional",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await browser.request("/api/auth/register", {
+        ...credentials,
+        ...registration,
+      })
+    ).status,
+    201,
+  );
+  await browser.request("/api/auth/logout", {});
+  const login = await issue("login");
+  assert.equal(
+    (
+      await browser.request("/api/auth/login", {
+        ...credentials,
+        ...login,
+        smsCode: "000000",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await browser.request("/api/auth/login", { ...credentials, ...login }))
+      .status,
+    200,
+  );
+  await browser.request("/api/auth/logout", {});
+  assert.equal(
+    (await browser.request("/api/auth/login", { ...credentials, ...login }))
+      .status,
+    400,
+  );
+  assert.equal(
+    db
+      .prepare("PRAGMA table_info(users)")
+      .all()
+      .some((column) => column.name.includes("national")),
+    false,
+  );
+});
+
+test("production never exposes sandbox codes even with the sandbox option passed", async (t) => {
+  const { client } = await startTestApp(t, {
+    production: true,
+    baseUrl: "https://localhost",
+    smsSandbox: true,
+  });
+  const browser = client();
+  const response = await browser.request("/api/auth/sms/sandbox", {});
+  assert.equal(response.status, 404);
+  assert.equal(
+    (await (await browser.request("/api/auth/me")).json()).smsSandbox,
+    undefined,
+  );
+});
+
 test("only granted admins can publish campaigns and the public feed respects schedule and placement", async (t) => {
   const { db, client } = await startTestApp(t);
   const guest = client(),

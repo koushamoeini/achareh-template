@@ -10,6 +10,7 @@ const { app, db } = createApp("data/bookings.sqlite", {
   }),
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
   production: process.env.NODE_ENV === "production",
+  smsSandbox: process.argv.includes("--dev"),
   trustedProxy: process.env.TRUST_PROXY,
   baseUrl:
     process.env.APP_BASE_URL ||

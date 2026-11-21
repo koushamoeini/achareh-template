@@ -11,6 +11,7 @@ const AuthContext = createContext({
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true),
+    [smsSandbox, setSmsSandbox] = useState(false),
     [error, setError] = useState("");
   async function refresh() {
     setLoading(true);
@@ -18,6 +19,7 @@ export function AuthProvider({ children }) {
     try {
       const r = await api("/auth/me");
       setUser(r.user);
+      setSmsSandbox(r.smsSandbox === true);
     } catch {
       setError("بررسی حساب ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.");
     } finally {
@@ -33,7 +35,7 @@ export function AuthProvider({ children }) {
   }, []);
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, refresh, setUser, logout }}
+      value={{ user, loading, error, refresh, setUser, logout, smsSandbox }}
     >
       {children}
     </AuthContext.Provider>

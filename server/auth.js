@@ -8,6 +8,7 @@ import {
 import { promisify } from "node:util";
 import { rateLimit } from "express-rate-limit";
 import { latinDigits } from "../shared/location.js";
+import { installSmsSandbox } from "./sms-sandbox.js";
 const scrypt = promisify(scryptCallback),
   digest = (value) => createHash("sha256").update(value).digest("hex");
 const ttl = 30 * 86400000;
@@ -38,8 +39,10 @@ const dummy = await hashPassword("not-a-real-account-password");
 export function installAuth(
   app,
   db,
-  { production = false, claimGuestOrders = () => {} } = {},
+  { production = false, smsSandbox = false, claimGuestOrders = () => {} } = {},
 ) {
+  const sandbox = !production && smsSandbox;
+  const verifySms = installSmsSandbox(app, sandbox);
   db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS account_sessions (hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS user_orders (booking_id TEXT PRIMARY KEY REFERENCES bookings(id),user_id TEXT NOT NULL REFERENCES users(id));
@@ -147,7 +150,10 @@ export function installAuth(
     message: { error: "تعداد ثبت‌نام‌ها زیاد است. یک ساعت دیگر امتحان کنید." },
   });
   app.get("/api/auth/me", (req, res) =>
-    res.json({ user: publicUser(session(req)) }),
+    res.json({
+      user: publicUser(session(req)),
+      ...(sandbox ? { smsSandbox: true } : {}),
+    }),
   );
   app.post("/api/auth/register", signupLimit, async (req, res) => {
     const { name, password, role = "customer" } = req.body ?? {},
@@ -168,6 +174,7 @@ export function installAuth(
       return res.status(409).json({
         error: "با این اطلاعات ثبت‌نام ممکن نشد. اگر حساب دارید، وارد شوید.",
       });
+    if (!verifySms(req, res, { phone, role, purpose: "register" })) return;
     const passwordHash = await hashPassword(password),
       id = randomUUID();
     try {
@@ -215,6 +222,8 @@ export function installAuth(
       return res
         .status(401)
         .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
+    if (!verifySms(req, res, { phone, role: user.role, purpose: "login" }))
+      return;
     createSession(req, res, user);
     res.json({ user: publicUser(user) });
   });
