@@ -5,6 +5,14 @@ export const categories = [
   ...customerCatalog.groups.map(({ id, name, icon }) => ({ id, name, icon })),
 ];
 const previous = new Map(demoServices.map((service) => [service.id, service]));
+const categoryPhotos = new Set([
+  "carpentry",
+  "decor",
+  "masonry",
+  "mobile",
+  "computer",
+  "digital",
+]);
 export const services = customerCatalog.groups.flatMap((group) =>
   group.specialties.map((specialty) => {
     const demo = previous.get(specialty.id);
@@ -26,7 +34,10 @@ export const services = customerCatalog.groups.flatMap((group) =>
       category: group.id,
       name: specialty.name,
       summary: demo?.summary || group.name,
-      image: demo?.image || group.image,
+      image:
+        demo?.image ||
+        group.image ||
+        (categoryPhotos.has(group.id) ? group.id : null),
       icon: demo?.icon || group.icon,
       pricingPending: !demo,
       sourceCell: specialty.sourceCell,

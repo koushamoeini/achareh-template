@@ -3,6 +3,7 @@ import { Icon } from "./ui";
 import { catalogLink, fa } from "./lib";
 import ServiceCard from "./ServiceCard";
 import NearbyServices from "./NearbyServices";
+import { useAuth } from "./Auth";
 export function ServiceRow({
   title,
   subtitle,
@@ -59,7 +60,20 @@ export function ServiceRow({
   );
 }
 export default function Home({ catalog, city, favorites, toggleFavorite }) {
+  const { user } = useAuth();
   const shared = { favorites, toggleFavorite };
+  const featuredSpecialties = [
+    "carpentry",
+    "decor",
+    "masonry",
+    "mobile",
+    "computer",
+    "digital",
+  ]
+    .map((category) =>
+      catalog.services.find((service) => service.category === category),
+    )
+    .filter(Boolean);
   return (
     <>
       <div className="container home-page">
@@ -144,7 +158,15 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
             <small>مشاهده دسته‌ها</small>
           </a>
         </section>
-        <NearbyServices {...shared} />
+        {user?.role !== "professional" && <NearbyServices {...shared} />}
+        {featuredSpecialties.length > 0 && (
+          <ServiceRow
+            title="تخصص‌ها را پیدا کنید"
+            services={featuredSpecialties}
+            link={catalogLink()}
+            {...shared}
+          />
+        )}
         <ServiceRow
           title="کارهایی که بیشتر می‌سپارید"
           subtitle="از نظافت خانه تا تعمیر وسیله‌ای که به آن نیاز دارید"
