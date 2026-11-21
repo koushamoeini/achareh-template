@@ -18,20 +18,20 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #dce4ed;
-  background: #111821;
-  --ink: #e4ebf3;
-  --muted: #a4b1c2;
-  --line: #303c4c;
-  --surface: #1b2532;
-  --accent: #f18d70;
-  --accent-dark: #ffa58a;
-  --accent-pale: #382a29;
-  --panel: #17212d;
-  --panel-raised: #202d3b;
+  color: #deeeeb;
+  background: #0b191a;
+  --ink: #e7f4f1;
+  --muted: #a9c1bd;
+  --line: #2d4949;
+  --surface: #172e2f;
+  --accent: #ffa962;
+  --accent-dark: #ffc593;
+  --accent-pale: #3d2c22;
+  --panel: #112526;
+  --panel-raised: #1d3738;
 }
 :root[data-theme="dark"] body {
-  background: #111821;
+  background: #0b191a;
 }
 :root[data-theme="dark"]
   :is(
@@ -209,15 +209,15 @@
   color: #8e9cac;
 }
 :root[data-theme="dark"] .primary {
-  background: #bc4c31;
-  color: #fff;
+  background: #ffa962;
+  color: #28170d;
 }
 :root[data-theme="dark"] .brand-mark {
   background: #bc4c31;
   color: #fff;
 }
 :root[data-theme="dark"] .primary:hover:not(:disabled) {
-  background: #ce5a3e;
+  background: #ffc08b;
 }
 :root[data-theme="dark"]
   :is(.text-link, .auth-tabs .active, .detail-tabs a:first-child) {
@@ -277,7 +277,7 @@
   background: var(--surface);
 }
 :root[data-theme="dark"] :is(.save-button, .service-tag, .detail-cover > span) {
-  background: #17212ded;
+  background: #112526ed;
   color: #e5edf6;
   border-color: #435062;
 }
@@ -363,7 +363,7 @@
   color: #f0b79f;
 }
 :root[data-theme="dark"] .mobile-bottom-nav {
-  background: #17212df5;
+  background: #112526f5;
   border-color: var(--line);
 }
 :root[data-theme="dark"] .mobile-bottom-nav a {
@@ -373,7 +373,7 @@
   color: var(--accent);
 }
 :root[data-theme="dark"] .address-details-footer {
-  box-shadow: 0 -6px 15px #11182180;
+  box-shadow: 0 -6px 15px #0b191a80;
 }
 :root[data-theme="dark"] .location-dialog::backdrop {
   background: #04080ec9;

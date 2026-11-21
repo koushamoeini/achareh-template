@@ -2,11 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Brand, Icon } from "./ui";
 import { catalogLink, normalize, navigate } from "./lib";
 import { useAuth } from "./Auth";
-import { useLocation } from "./Location";
 import ThemeToggle from "./ThemeToggle";
-export default function Header({ catalog, city, setCity, route }) {
+export default function Header({ catalog, route }) {
   const { user, loading } = useAuth();
-  const { active: deliveryAddress, openPicker } = useLocation();
   const [open, setOpen] = useState(false),
     [active, setActive] = useState("clean"),
     [query, setQuery] = useState(""),
@@ -226,32 +224,6 @@ export default function Header({ catalog, city, setCity, route }) {
             <a href={catalogLink("install")}>تأسیسات</a>
             <a href="/help">پرسش‌های متداول</a>
           </nav>
-          {user?.role !== "professional" && (
-            <button
-              className={`header-location ${deliveryAddress ? "has-address" : ""}`}
-              onClick={() => openPicker()}
-              aria-label={
-                deliveryAddress
-                  ? `تغییر نشانی: ${deliveryAddress.city}، ${deliveryAddress.street}`
-                  : "انتخاب موقعیت و نشانی دریافت خدمات"
-              }
-            >
-              <Icon name="MapPin" size={20} />
-              <span>
-                <small>
-                  {deliveryAddress
-                    ? "خدمات برای این نشانی"
-                    : "شهر و نشانی دریافت خدمات"}
-                </small>
-                <strong>
-                  {deliveryAddress
-                    ? `${deliveryAddress.title || "نشانی من"} · ${deliveryAddress.city}`
-                    : `${city}؛ انتخاب نشانی`}
-                </strong>
-              </span>
-              <Icon name="ChevronDown" size={15} />
-            </button>
-          )}
         </div>
       </div>
     </div>

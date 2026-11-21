@@ -20,7 +20,7 @@ export default function ThemeToggle() {
         saved === "system" ? (media?.matches ? "dark" : "light") : saved;
       document.documentElement.dataset.theme = next;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = next === "dark" ? "#111821" : "#ffffff";
+      if (meta) meta.content = next === "dark" ? "#0b191a" : "#ffffff";
       setTheme(next);
     };
     const storage = (event) => {
@@ -46,7 +46,7 @@ export default function ThemeToggle() {
     // Apply even if browser storage is unavailable.
     document.documentElement.dataset.theme = next;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = next === "dark" ? "#111821" : "#ffffff";
+    if (meta) meta.content = next === "dark" ? "#0b191a" : "#ffffff";
     setTheme(next);
   }
   return (

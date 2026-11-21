@@ -4,6 +4,7 @@ import { catalogLink, fa } from "./lib";
 import ServiceCard from "./ServiceCard";
 import NearbyServices from "./NearbyServices";
 import { useAuth } from "./Auth";
+import { useLocation } from "./Location";
 export function ServiceRow({
   title,
   subtitle,
@@ -61,6 +62,7 @@ export function ServiceRow({
 }
 export default function Home({ catalog, city, favorites, toggleFavorite }) {
   const { user } = useAuth();
+  const { active, openPicker } = useLocation();
   const shared = { favorites, toggleFavorite };
   const featuredSpecialties = [
     "carpentry",
@@ -77,6 +79,31 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
   return (
     <>
       <div className="container home-page">
+        {user?.role !== "professional" && (
+          <button
+            type="button"
+            className="home-address"
+            onClick={() => openPicker()}
+          >
+            <span className="home-address-pin">
+              <Icon name="MapPin" size={21} />
+            </span>
+            <span className="home-address-copy">
+              <strong>
+                {active ? "نشانی دریافت خدمات" : "خدمت را کجا می‌خواهید؟"}
+              </strong>
+              <small>
+                {active
+                  ? `${active.city}، ${active.street}، پلاک ${active.plaque}`
+                  : "شهر و نشانی را مشخص کنید"}
+              </small>
+            </span>
+            <span className="home-address-action">
+              {active ? "تغییر نشانی" : "انتخاب نشانی"}
+              <Icon name="ChevronLeft" size={16} />
+            </span>
+          </button>
+        )}
         <section className="home-hero" aria-labelledby="home-title">
           <div className="home-hero-copy">
             <p className="home-hero-location">
@@ -140,7 +167,9 @@ export default function Home({ catalog, city, favorites, toggleFavorite }) {
               ))}
           </div>
         </section>
-        {user?.role !== "professional" && <NearbyServices {...shared} />}
+        {user?.role !== "professional" && active && (
+          <NearbyServices {...shared} />
+        )}
         {featuredSpecialties.length > 0 && (
           <ServiceRow
             title="از تعمیر موبایل تا بازسازی"

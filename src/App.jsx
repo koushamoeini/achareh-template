@@ -186,7 +186,7 @@ function AppShell({
       >
         رفتن به محتوای اصلی
       </a>
-      <Header catalog={catalog} city={city} setCity={setCity} route={route} />
+      <Header catalog={catalog} route={route} />
       <main id="main-content" tabIndex={-1}>
         {content}
       </main>
