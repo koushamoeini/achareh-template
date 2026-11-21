@@ -127,16 +127,18 @@ export default function Header({ catalog, route }) {
           >
             <Icon name="Bookmark" />
           </a>
-          {user?.role !== "professional" && (
-            <a
-              className="orders-link"
-              href="/orders"
-              aria-label="سفارش‌های من"
-              title="سفارش‌های من"
-            >
-              <Icon name="ClipboardList" />
-            </a>
-          )}
+          <a
+            className="orders-link"
+            href="/orders"
+            aria-label={
+              user?.role === "professional" ? "سوابق کارهای من" : "سفارش‌های من"
+            }
+            title={
+              user?.role === "professional" ? "سوابق کارهای من" : "سفارش‌های من"
+            }
+          >
+            <Icon name="ClipboardList" />
+          </a>
         </div>
       </div>
       <div className="nav-border">

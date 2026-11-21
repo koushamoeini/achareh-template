@@ -15,6 +15,7 @@ import { parseLocation } from "../shared/location.js";
 import { installLocation } from "./location.js";
 import { installProfessional } from "./professional.js";
 import { installAdvertising } from "./advertising.js";
+import { installAssignments } from "./assignments.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -92,6 +93,7 @@ export function createApp(
   installLocation(app, db, auth, { geocoder });
   installProfessional(app, db, auth);
   installAdvertising(app, db, auth);
+  installAssignments(app, db, auth);
   function authorize(req, res, next) {
     const user = auth.session(req);
     if (user?.role === "professional")
@@ -169,7 +171,7 @@ export function createApp(
     if (account) {
       const owned = db
         .prepare(
-          "SELECT booking_id FROM user_orders WHERE user_id=? ORDER BY rowid DESC LIMIT 100",
+          "SELECT booking_id FROM user_orders WHERE user_id=? ORDER BY rowid DESC",
         )
         .all(account.id);
       return res.json(
@@ -180,7 +182,7 @@ export function createApp(
     if (!session) return res.json([]);
     const ids = db
       .prepare(
-        "SELECT booking_id FROM browser_orders WHERE session_hash=? AND booking_id NOT IN (SELECT booking_id FROM user_orders) ORDER BY rowid DESC LIMIT 100",
+        "SELECT booking_id FROM browser_orders WHERE session_hash=? AND booking_id NOT IN (SELECT booking_id FROM user_orders) ORDER BY rowid DESC",
       )
       .all(session);
     res.json(

@@ -8,6 +8,7 @@ import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
 import AdminAds from "./AdminAds";
+import { AdminAssignments, ProfessionalOrders } from "./OrderHistory";
 import { AuthProvider, useAuth } from "./Auth";
 import { LocationProvider, useLocation } from "./Location";
 import { Brand, Empty, Icon, Loading } from "./ui";
@@ -29,7 +30,7 @@ function AppShell({
     [route, setRoute] = useState(initialRoute),
     [favorites, setFavorites] = useState([]);
   const { city, setCity } = useLocation();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const professional = user?.role === "professional";
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
@@ -171,18 +172,20 @@ function AppShell({
         service={catalog.services.find((s) => s.id === id)}
       />
     );
+  else if (page === "orders" && authLoading) content = <Loading />;
   else if (page === "orders" && professional)
-    content = (
-      <Empty title="سفارش‌ها در حساب مشتری نمایش داده می‌شوند">
-        <a href="/professional">پنل متخصص</a>
-      </Empty>
-    );
+    content = <ProfessionalOrders key={user.id} userId={user.id} />;
   else if (page === "orders" || page === "payment-result")
     content = (
-      <Orders key={route} params={params} result={page === "payment-result"} />
+      <Orders
+        key={`${route}:${user?.id || "guest"}`}
+        params={params}
+        result={page === "payment-result"}
+      />
     );
   else if (page === "account") content = <Account params={params} />;
-  else if (page === "admin") content = <AdminAds />;
+  else if (page === "admin")
+    content = id === "orders" ? <AdminAssignments /> : <AdminAds />;
   else if (page === "professional")
     content = (
       <Account
@@ -244,6 +247,7 @@ function AppShell({
             <a href="/saved">خدمات ذخیره‌شده</a>
             <a href="/professional">ورود و ثبت‌نام متخصص</a>
             {user?.admin && <a href="/admin">مدیریت تبلیغات</a>}
+            {user?.admin && <a href="/admin/orders">ارجاع سفارش‌ها</a>}
           </div>
           <div className="footer-payment">
             <h3>پرداخت آزمایشی</h3>

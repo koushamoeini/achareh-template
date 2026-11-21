@@ -6,7 +6,7 @@ import { Breadcrumb, Icon, Loading } from "./ui";
 import ProfessionalPanel from "./ProfessionalPanel";
 export function safeNext(value) {
   return typeof value === "string" &&
-    /^\/(?:booking\/[a-z-]+|orders|admin)(?:\?[^#]*)?$/.test(value)
+    /^\/(?:booking\/[a-z-]+|orders|admin(?:\/orders)?)(?:\?[^#]*)?$/.test(value)
     ? value
     : "/account";
 }
@@ -32,7 +32,7 @@ export default function Account({
     [changing, setChanging] = useState(false);
   const [challenge, setChallenge] = useState(null);
   const next = safeNext(params.get("next"));
-  const adminLogin = next === "/admin";
+  const adminLogin = next === "/admin" || next === "/admin/orders";
   const mode = adminLogin ? "login" : selectedMode;
   const professional = role === "professional";
   async function submit(e) {
@@ -153,7 +153,7 @@ export default function Account({
             <section className="account-panel">
               <h2>حساب و سفارش‌ها</h2>
               <a className="account-action" href="/orders">
-                <Icon name="ClipboardList" /> سفارش‌های من{" "}
+                <Icon name="ClipboardList" /> تاریخچه سفارش‌های من{" "}
                 <Icon name="ChevronLeft" size={16} />
               </a>
               <AddressBook />

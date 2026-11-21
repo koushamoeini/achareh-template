@@ -210,9 +210,13 @@ export default function ProfessionalPanel({ catalog, user, logout }) {
         <aside className="account-panel account-note">
           <h2>درخواست‌های کاری</h2>
           <p>
-            ارجاع سفارش به متخصص‌ها هنوز فعال نشده است. تخصص‌ها و آمادگی شما در
-            پروفایل ذخیره می‌شود.
+            سفارش‌های ارجاع‌شده و ارجاع‌های پایان‌یافته در سوابق کارها ثبت
+            می‌شوند.
           </p>
+          <a className="account-action" href="/orders">
+            <Icon name="ClipboardList" /> سوابق کارهای من{" "}
+            <Icon name="ChevronLeft" size={16} />
+          </a>
           <button
             className="button secondary"
             disabled={busy}

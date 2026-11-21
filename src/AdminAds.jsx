@@ -271,6 +271,11 @@ export default function AdminAds() {
   return (
     <div className="container page-content ad-admin">
       <h1>مدیریت تبلیغات</h1>
+      {user?.admin && (
+        <a className="text-link" href="/admin/orders">
+          ارجاع سفارش‌ها
+        </a>
+      )}
       {loading ? (
         <Loading />
       ) : authError ? (

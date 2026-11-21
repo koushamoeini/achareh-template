@@ -3,6 +3,94 @@ import assert from "node:assert/strict";
 import { createApp } from "./app.js";
 import { startTestApp, testAddress } from "./test-support.js";
 
+test("assigned jobs stay private and reassignment preserves the original specialist's history", async (t) => {
+  const { db, client } = await startTestApp(t);
+  const owner = client(),
+    admin = client(),
+    first = client(),
+    second = client();
+  async function register(browser, phone, role) {
+    const response = await browser.request("/api/auth/register", {
+      name: "History test",
+      phone,
+      role,
+      password: "history-test-password",
+    });
+    assert.equal(response.status, 201);
+    return (await response.json()).user;
+  }
+  const customer = await register(owner, "09123456760", "customer");
+  const manager = await register(admin, "09123456761", "customer");
+  const a = await register(first, "09123456762", "professional");
+  const b = await register(second, "09123456763", "professional");
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(manager.id);
+  for (const browser of [first, second]) {
+    const profile = await browser.request(
+      "/api/professional/profile",
+      { city: "تهران", specialties: ["plumbing"], accepting: true },
+      {},
+      "PUT",
+    );
+    assert.equal(profile.status, 200);
+  }
+  const response = await owner.request("/api/bookings", {
+    ...testAddress,
+    service: "plumbing",
+    name: customer.name,
+    phone: customer.phone,
+    city: "تهران",
+    address: "نشانی آزمایشی سفارش شماره یک",
+    date: "2099-01-01",
+  });
+  assert.equal(response.status, 201);
+  const { id } = await response.json();
+  const path = `/api/admin/orders/${id}/assignment`;
+  const assign = (browser, professionalId) =>
+    browser.request(path, { professionalId }, {}, "PUT");
+  const history = async (browser) =>
+    await (await browser.request("/api/professional/orders")).json();
+  assert.equal((await assign(owner, a.id)).status, 403);
+  assert.equal((await assign(admin, a.id)).status, 404);
+  db.prepare("UPDATE order_details SET status='paid' WHERE booking_id=?").run(
+    id,
+  );
+  assert.equal((await assign(admin, customer.id)).status, 400);
+  assert.equal((await assign(admin, a.id)).status, 200);
+  assert.equal((await assign(admin, a.id)).status, 200);
+  assert.deepEqual(await history(second), []);
+  const [current] = await history(first);
+  assert.equal(current.id, id);
+  assert.equal(current.endedAt, null);
+  assert.equal(current.phone, undefined);
+  assert.equal(current.address, undefined);
+  assert.equal((await assign(admin, b.id)).status, 200);
+  let previous = await history(first);
+  assert.equal(previous.length, 1);
+  assert.ok(previous[0].endedAt);
+  assert.equal((await history(second))[0].id, id);
+  assert.equal((await owner.request("/api/professional/orders")).status, 403);
+  assert.equal((await second.request(`/api/bookings/${id}`)).status, 403);
+  assert.equal((await (await owner.request("/api/orders")).json())[0].id, id);
+  const cloneBooking = db.prepare(
+    `INSERT INTO bookings SELECT ?,service,city,name,phone,address,date,created_at FROM bookings WHERE id=?`,
+  );
+  const cloneDetails = db.prepare(
+    `INSERT INTO order_details (booking_id,token_hash,slot,quantity,status) SELECT ?,token_hash,slot,quantity,'cancelled' FROM order_details WHERE booking_id=?`,
+  );
+  const link = db.prepare("INSERT INTO user_orders VALUES (?,?)");
+  db.exec("BEGIN");
+  for (let i = 0; i < 101; i++) {
+    const historicalId = `older-${i}`;
+    cloneBooking.run(historicalId, id);
+    cloneDetails.run(historicalId, id);
+    link.run(historicalId, customer.id);
+  }
+  db.exec("COMMIT");
+  const customerHistory = await (await owner.request("/api/orders")).json();
+  assert.equal(customerHistory.length, 102);
+  assert.equal(customerHistory.at(-1).id, id);
+});
+
 test("local SMS codes are bound to the account role and action and consumed only once", async (t) => {
   const { client, db } = await startTestApp(t, { smsSandbox: true });
   const browser = client();
