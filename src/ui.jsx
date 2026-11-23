@@ -62,6 +62,12 @@ import {
   Smartphone,
   Camera,
   Utensils,
+  IdCard,
+  FileText,
+  MessageCircle,
+  BriefcaseBusiness,
+  Settings2,
+  Upload,
 } from "lucide-react";
 const icons = {
   Moon,
@@ -126,6 +132,12 @@ const icons = {
   Smartphone,
   Camera,
   Utensils,
+  IdCard,
+  FileText,
+  MessageCircle,
+  BriefcaseBusiness,
+  Settings2,
+  Upload,
 };
 export function Icon({ name, size = 20, ...props }) {
   const Component = icons[name] || Wrench;

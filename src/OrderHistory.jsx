@@ -39,13 +39,20 @@ function OrderSummary({ order }) {
   );
 }
 
-export function ProfessionalOrders({ userId }) {
+export function ProfessionalOrders({ userId, embedded = false }) {
   const { result, refresh } = useOrderList("/professional/orders", !!userId);
+  const Wrapper = embedded ? "div" : "main";
   return (
-    <main className="container page-content assigned-orders">
+    <Wrapper
+      className={
+        embedded
+          ? "assigned-orders dashboard-history"
+          : "container page-content assigned-orders"
+      }
+    >
       <div className="page-title">
         <div>
-          <h1>سوابق کارهای من</h1>
+          {!embedded && <h1>سوابق کارهای من</h1>}
           <p>
             {result?.rows
               ? `${fa(result.rows.length)} ارجاع`
@@ -76,7 +83,7 @@ export function ProfessionalOrders({ userId }) {
           ))}
         </ul>
       )}
-    </main>
+    </Wrapper>
   );
 }
 

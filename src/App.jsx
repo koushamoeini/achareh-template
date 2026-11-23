@@ -21,6 +21,7 @@ import "./theme.css";
 import "./marketplace.css";
 import "./header.css";
 import "./workspace.css";
+import "./dashboard.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",
@@ -187,7 +188,8 @@ function AppShell({
         result={page === "payment-result"}
       />
     );
-  else if (page === "account") content = <Account params={params} />;
+  else if (page === "account")
+    content = <Account params={params} catalog={catalog} />;
   else if (page === "admin")
     content =
       id === "orders" ? (

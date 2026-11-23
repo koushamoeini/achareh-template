@@ -11,7 +11,7 @@ import {
   savedToken,
   writeSaved,
 } from "./lib";
-export default function Orders({ result = false, params }) {
+export default function Orders({ result = false, params, embedded = false }) {
   const { user, logout } = useAuth();
   const [orders, setOrders] = useState([]),
     [loading, setLoading] = useState(true),
@@ -99,8 +99,16 @@ export default function Orders({ result = false, params }) {
   );
   const state = params.get("state");
   return (
-    <div className="container page-content orders-page">
-      <Breadcrumb items={[[result ? "نتیجه پرداخت" : "سفارش‌های من"]]} />
+    <div
+      className={
+        embedded
+          ? "orders-page dashboard-history"
+          : "container page-content orders-page"
+      }
+    >
+      {!embedded && (
+        <Breadcrumb items={[[result ? "نتیجه پرداخت" : "سفارش‌های من"]]} />
+      )}
       {result && (
         <div
           className={`payment-result ${paid ? "payment-success" : "payment-warning"}`}
@@ -134,7 +142,7 @@ export default function Orders({ result = false, params }) {
       )}
       <div className="page-title">
         <div>
-          <h1>سفارش‌های من</h1>
+          {!embedded && <h1>سفارش‌های من</h1>}
           <p>سفارش‌های نشست خصوصی شما · {fa(orders.length)} سفارش</p>
         </div>
         <button className="button secondary" onClick={load} disabled={loading}>
@@ -338,31 +346,36 @@ export default function Orders({ result = false, params }) {
           </a>
         </Empty>
       )}
-      <div className="notice orders-privacy">
-        <Icon name="ShieldCheck" size={20} />
-        <div>
-          <p>
-            سفارش‌ها و نشانی‌های شما به حسابتان متصل‌اند. برای استفاده در دستگاه
-            دیگر، با شماره موبایل و رمز عبور وارد شوید.
-          </p>
-          <button
-            className="text-link"
-            onClick={async () => {
-              try {
-                if (user) await logout();
-                else
-                  await api("/session/logout", { method: "POST", body: "{}" });
-                writeSaved("khaneyar-orders", []);
-                setOrders([]);
-              } catch (e) {
-                setError(e.message);
-              }
-            }}
-          >
-            پایان نشست و خروج از سفارش‌ها
-          </button>
+      {!embedded && (
+        <div className="notice orders-privacy">
+          <Icon name="ShieldCheck" size={20} />
+          <div>
+            <p>
+              سفارش‌ها و نشانی‌های شما به حسابتان متصل‌اند. برای استفاده در
+              دستگاه دیگر، با شماره موبایل و رمز عبور وارد شوید.
+            </p>
+            <button
+              className="text-link"
+              onClick={async () => {
+                try {
+                  if (user) await logout();
+                  else
+                    await api("/session/logout", {
+                      method: "POST",
+                      body: "{}",
+                    });
+                  writeSaved("khaneyar-orders", []);
+                  setOrders([]);
+                } catch (e) {
+                  setError(e.message);
+                }
+              }}
+            >
+              پایان نشست و خروج از سفارش‌ها
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

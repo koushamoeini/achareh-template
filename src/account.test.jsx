@@ -104,6 +104,91 @@ it("lets a specialist filter the catalog and save a private work profile", async
     accepting: true,
   });
 });
+it("keeps specialist document uploads and work history in separate dashboard views", async () => {
+  const specialist = {
+    id: "expert",
+    name: "متخصص نمونه",
+    role: "professional",
+  };
+  const catalog = { categories, services, cities };
+  fetch.mockImplementation((url) => {
+    if (url === "/api/professional/profile") return json({ profile: null });
+    if (url === "/api/professional/details")
+      return json({
+        hasNationalId: true,
+        uploadsAvailable: true,
+        documents: ["national-card"],
+        verification: "incomplete",
+        rates: [],
+      });
+    if (url === "/api/professional/orders") return json([]);
+    throw Error(`Unexpected request: ${url}`);
+  });
+  const page = (tab) => (
+    <AuthContext.Provider value={{ ...guest, user: specialist }}>
+      <Account
+        role="professional"
+        catalog={catalog}
+        params={new URLSearchParams({ tab })}
+      />
+    </AuthContext.Provider>
+  );
+  const { rerender } = render(page("documents"));
+  expect(
+    screen
+      .getByRole("link", { name: "مدارک هویتی" })
+      .getAttribute("aria-current"),
+  ).toBe("page");
+  expect(await screen.findByLabelText("عکس کارت ملی")).toBeTruthy();
+  expect(screen.getByLabelText("عکس شناسنامه").disabled).toBe(false);
+  expect(screen.queryByLabelText("نام خانوادگی")).toBeNull();
+  rerender(page("history"));
+  expect(
+    await screen.findByText("هنوز سفارشی به شما ارجاع نشده است."),
+  ).toBeTruthy();
+  expect(screen.queryByLabelText("عکس شناسنامه")).toBeNull();
+});
+it("saves customer details and keeps the request section connected to the catalog", async () => {
+  const interaction = userEvent.setup();
+  const user = {
+    id: "customer",
+    name: "مشتری نمونه",
+    phone: "09123456789",
+    role: "customer",
+  };
+  const setUser = vi.fn();
+  const catalog = { categories, services, cities };
+  fetch.mockImplementation((url, options) => {
+    if (url === "/api/auth/profile")
+      return json({ user: { ...user, ...JSON.parse(options.body) } });
+    if (url === "/api/workspace") return json({ requests: [], threads: [] });
+    throw Error(`Unexpected request: ${url}`);
+  });
+  const page = (tab) => (
+    <AuthContext.Provider value={{ ...guest, user, setUser }}>
+      <Account catalog={catalog} params={new URLSearchParams({ tab })} />
+    </AuthContext.Provider>
+  );
+  const { rerender } = render(page("details"));
+  await interaction.clear(screen.getByLabelText("نام و نام خانوادگی"));
+  await interaction.type(
+    screen.getByLabelText("نام و نام خانوادگی"),
+    "مشتری جدید",
+  );
+  await interaction.click(screen.getByRole("button", { name: "ذخیره مشخصات" }));
+  await waitFor(() =>
+    expect(setUser).toHaveBeenCalledWith({ ...user, name: "مشتری جدید" }),
+  );
+  rerender(page("requests"));
+  expect(
+    screen
+      .getByRole("link", { name: "درخواست‌ها و گفتگو" })
+      .getAttribute("aria-current"),
+  ).toBe("page");
+  expect(
+    await screen.findByRole("heading", { name: "انتشار درخواست جدید" }),
+  ).toBeTruthy();
+});
 it("direct checkout requires an account and preserves the chosen service in the login link", () => {
   render(
     <AuthContext.Provider value={guest}>

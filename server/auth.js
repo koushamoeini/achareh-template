@@ -239,6 +239,19 @@ export function installAuth(
     res.clearCookie(cookieName, cookieOptions);
     res.json({ ok: true });
   });
+  app.put("/api/auth/profile", only("customer"), (req, res) => {
+    const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    if (
+      name.length < 3 ||
+      name.length > 100 ||
+      /[\u0000-\u001f\u007f]/u.test(name)
+    )
+      return res
+        .status(400)
+        .json({ error: "نام حساب باید بین ۳ تا ۱۰۰ نویسه باشد." });
+    db.prepare("UPDATE users SET name=? WHERE id=?").run(name, req.user.id);
+    res.json({ user: publicUser({ ...req.user, name }) });
+  });
   app.post("/api/auth/password", required, loginLimit, async (req, res) => {
     const { currentPassword, newPassword } = req.body ?? {};
     if (

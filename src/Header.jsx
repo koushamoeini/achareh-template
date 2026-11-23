@@ -130,7 +130,11 @@ export default function Header({ catalog, route }) {
           </a>
           <a
             className="orders-link"
-            href="/orders"
+            href={
+              user
+                ? `${user.role === "professional" ? "/professional" : "/account"}?tab=history`
+                : "/orders"
+            }
             aria-label={
               user?.role === "professional" ? "سوابق کارهای من" : "سفارش‌های من"
             }

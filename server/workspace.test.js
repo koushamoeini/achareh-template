@@ -14,6 +14,36 @@ async function register(browser, suffix, role) {
   return (await response.json()).user;
 }
 const put = (browser, path, body) => browser.request(path, body, {}, "PUT");
+test("customers can rename only their own profile", async (t) => {
+  const { client, db } = await startTestApp(t);
+  const owner = client(),
+    other = client(),
+    specialist = client();
+  const user = await register(owner, "46", "customer");
+  const unrelated = await register(other, "47", "customer");
+  await register(specialist, "48", "professional");
+  const path = "/api/auth/profile";
+  assert.equal((await put(client(), path, { name: "مشتری جدید" })).status, 401);
+  assert.equal(
+    (await put(specialist, path, { name: "متخصص جدید" })).status,
+    403,
+  );
+  assert.equal((await put(owner, path, { name: "  " })).status, 400);
+  const response = await put(owner, path, {
+    name: " مشتری جدید ",
+    id: unrelated.id,
+    phone: "09123456700",
+  });
+  assert.equal(response.status, 200);
+  const { user: updated } = await response.json();
+  assert.equal(updated.name, "مشتری جدید");
+  assert.equal(updated.id, user.id);
+  assert.equal(updated.phone, user.phone);
+  assert.equal(
+    db.prepare("SELECT name FROM users WHERE id=?").get(unrelated.id).name,
+    unrelated.name,
+  );
+});
 const saveSpecialties = (browser) =>
   put(browser, "/api/professional/profile", {
     city: "تهران",
