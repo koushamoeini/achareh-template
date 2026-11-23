@@ -51,6 +51,7 @@ const tabs = [
     description: "نمای پروفایل، امتیاز و نظر مشتریان را ببینید.",
   },
 ];
+const resultBatch = 6;
 
 export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [profile, setProfile] = useState({
@@ -60,6 +61,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   });
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
+  const [resultLimit, setResultLimit] = useState(resultBatch);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -161,106 +163,160 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
             ) : ready ? (
               <form className="workspace-form" onSubmit={submit}>
                 <fieldset disabled={busy}>
-                  <div className="form-group">
-                    <label htmlFor="work-city">شهر فعالیت</label>
-                    <select
-                      id="work-city"
-                      value={profile.city}
-                      onChange={(e) => update({ city: e.target.value })}
-                    >
-                      {catalog.cities.map((city) => (
-                        <option key={city}>{city}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="work-search">جست‌وجوی تخصص</label>
-                    <input
-                      id="work-search"
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="work-category">دسته تخصص</label>
-                    <select
-                      id="work-category"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                    >
-                      <option value="all">همه خدمات</option>
-                      {catalog.categories
-                        .filter((group) => group.id !== "all")
-                        .map((group) => (
-                          <optgroup key={group.id} label={group.name}>
-                            <option value={group.id}>
-                              همه خدمات {group.name}
-                            </option>
-                            {group.subcategories
-                              ?.filter((sub) => sub.count > 0)
-                              .map((sub) => (
-                                <option key={sub.id} value={sub.id}>
-                                  {sub.name}
-                                </option>
-                              ))}
-                          </optgroup>
+                  <div className="work-preferences">
+                    <div className="work-field">
+                      <label htmlFor="work-city">شهر فعالیت</label>
+                      <select
+                        id="work-city"
+                        value={profile.city}
+                        onChange={(e) => update({ city: e.target.value })}
+                      >
+                        {catalog.cities.map((city) => (
+                          <option key={city}>{city}</option>
                         ))}
-                    </select>
+                      </select>
+                    </div>
+                    <label className="work-availability">
+                      <span>
+                        <strong>وضعیت پذیرش کار</strong>
+                        <small>برای پذیرش کار آماده‌ام</small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        aria-label="برای پذیرش کار آماده‌ام"
+                        checked={profile.accepting}
+                        onChange={(e) =>
+                          update({ accepting: e.target.checked })
+                        }
+                      />
+                    </label>
                   </div>
-                  <p id="work-count" className="muted">
-                    {fa(profile.specialties.length)} از ۲۰ تخصص انتخاب شده
-                  </p>
-                  <div
-                    className="professional-specialties"
-                    role="group"
-                    aria-label="تخصص‌های کاری"
-                    aria-describedby="work-count"
-                    tabIndex={0}
-                  >
-                    {visible.length ? (
-                      visible.map((s) => (
-                        <label key={s.id}>
-                          <input
-                            type="checkbox"
-                            checked={profile.specialties.includes(s.id)}
-                            disabled={
-                              profile.specialties.length >= 20 &&
-                              !profile.specialties.includes(s.id)
-                            }
-                            onChange={() => toggle(s.id)}
-                          />
-                          {s.name}
-                        </label>
-                      ))
-                    ) : (
-                      <p>تخصصی پیدا نشد.</p>
-                    )}
-                  </div>
-                  {selected.length > 0 && (
-                    <ul className="professional-selection">
-                      {selected.map((s) => (
-                        <li key={s.id}>
-                          <button
-                            type="button"
-                            onClick={() => toggle(s.id)}
-                            aria-label={`حذف ${s.name}`}
+                  <div className="work-picker">
+                    <section
+                      className="work-browser"
+                      aria-label="جست‌وجو و انتخاب تخصص"
+                    >
+                      <div className="work-filters">
+                        <div className="work-field">
+                          <label htmlFor="work-search">جست‌وجوی تخصص</label>
+                          <div className="work-search">
+                            <input
+                              id="work-search"
+                              type="search"
+                              value={query}
+                              placeholder="مثلاً طراحی سایت"
+                              onChange={(e) => {
+                                setQuery(e.target.value);
+                                setResultLimit(resultBatch);
+                              }}
+                            />
+                            <Icon name="Search" size={17} />
+                          </div>
+                        </div>
+                        <div className="work-field">
+                          <label htmlFor="work-category">دسته تخصص</label>
+                          <select
+                            id="work-category"
+                            value={category}
+                            onChange={(e) => {
+                              setCategory(e.target.value);
+                              setResultLimit(resultBatch);
+                            }}
                           >
-                            {s.name}
-                            <Icon name="X" size={14} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <label className="professional-availability">
-                    <input
-                      type="checkbox"
-                      checked={profile.accepting}
-                      onChange={(e) => update({ accepting: e.target.checked })}
-                    />{" "}
-                    برای پذیرش کار آماده‌ام
-                  </label>
+                            <option value="all">همه خدمات</option>
+                            {catalog.categories
+                              .filter((group) => group.id !== "all")
+                              .map((group) => (
+                                <optgroup key={group.id} label={group.name}>
+                                  <option value={group.id}>
+                                    همه خدمات {group.name}
+                                  </option>
+                                  {group.subcategories
+                                    ?.filter((sub) => sub.count > 0)
+                                    .map((sub) => (
+                                      <option key={sub.id} value={sub.id}>
+                                        {sub.name}
+                                      </option>
+                                    ))}
+                                </optgroup>
+                              ))}
+                          </select>
+                        </div>
+                      </div>
+                      <div
+                        className="work-results"
+                        role="group"
+                        aria-label="تخصص‌های کاری"
+                        aria-describedby="work-count"
+                      >
+                        {visible.length ? (
+                          visible.slice(0, resultLimit).map((s) => (
+                            <label key={s.id} className="work-result">
+                              <input
+                                type="checkbox"
+                                checked={profile.specialties.includes(s.id)}
+                                disabled={
+                                  profile.specialties.length >= 20 &&
+                                  !profile.specialties.includes(s.id)
+                                }
+                                onChange={() => toggle(s.id)}
+                              />
+                              <span>{s.name}</span>
+                              <Icon
+                                name={
+                                  profile.specialties.includes(s.id)
+                                    ? "Check"
+                                    : "Plus"
+                                }
+                                size={17}
+                              />
+                            </label>
+                          ))
+                        ) : (
+                          <p>تخصصی پیدا نشد.</p>
+                        )}
+                      </div>
+                      {visible.length > resultLimit && (
+                        <button
+                          type="button"
+                          className="text-link work-more"
+                          onClick={() =>
+                            setResultLimit(resultLimit + resultBatch)
+                          }
+                        >
+                          نمایش تخصص‌های بیشتر{" "}
+                          <Icon name="ChevronDown" size={16} />
+                        </button>
+                      )}
+                    </section>
+                    <aside className="work-selection">
+                      <h3>تخصص‌های انتخاب‌شده</h3>
+                      <p id="work-count" className="muted" aria-live="polite">
+                        {fa(profile.specialties.length)} از ۲۰ تخصص
+                      </p>
+                      {selected.length === 0 && (
+                        <p className="muted">
+                          از فهرست، تخصص‌های خود را اضافه کنید.
+                        </p>
+                      )}
+                      {selected.length > 0 && (
+                        <ul>
+                          {selected.map((s) => (
+                            <li key={s.id}>
+                              <button
+                                type="button"
+                                onClick={() => toggle(s.id)}
+                                aria-label={`حذف ${s.name}`}
+                              >
+                                {s.name}
+                                <Icon name="X" size={14} />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </aside>
+                  </div>
                 </fieldset>
                 <button
                   className="button primary"

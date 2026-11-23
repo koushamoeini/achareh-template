@@ -1,6 +1,12 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { render, screen, cleanup, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthContext } from "./Auth";
 import Account, { safeNext } from "./Account";
@@ -85,8 +91,14 @@ it("lets a specialist filter the catalog and save a private work profile", async
   expect(
     await screen.findByRole("heading", { name: "پنل متخصص" }),
   ).toBeTruthy();
+  const results = await screen.findByRole("group", { name: "تخصص‌های کاری" });
+  expect(within(results).getAllByRole("checkbox")).toHaveLength(6);
+  await interaction.click(
+    screen.getByRole("button", { name: "نمایش تخصص‌های بیشتر" }),
+  );
+  expect(within(results).getAllByRole("checkbox")).toHaveLength(12);
   await interaction.selectOptions(
-    await screen.findByLabelText("دسته تخصص"),
+    screen.getByLabelText("دسته تخصص"),
     "web-development",
   );
   await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");

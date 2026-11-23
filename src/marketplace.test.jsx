@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
+  fireEvent,
   render as rtlRender,
   screen,
   waitFor,
@@ -51,6 +52,7 @@ const render = (ui, openPicker = () => {}) =>
   );
 import userEvent from "@testing-library/user-event";
 import Header from "./Header";
+import Home from "./Home";
 import Catalog from "./Catalog";
 import Checkout from "./Checkout";
 import Orders from "./Orders";
@@ -70,6 +72,40 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("marketplace navigation", () => {
+  it("lets the homepage category rail scroll to the left and back to the right", async () => {
+    fetch.mockImplementation(() => json({}));
+    const { container } = render(
+      <Home catalog={catalog} favorites={[]} toggleFavorite={() => {}} />,
+    );
+    const rail = container.querySelector("#home-category-rail");
+    expect(rail.children).toHaveLength(categories.length - 1);
+    Object.defineProperties(rail, {
+      clientWidth: { value: 400 },
+      scrollWidth: { value: 900 },
+      scrollLeft: { value: 0, writable: true },
+      scrollBy: { value: vi.fn() },
+    });
+    fireEvent.scroll(rail);
+    const left = screen.getByRole("button", {
+      name: "حرکت دسته‌بندی‌ها به چپ",
+    });
+    const right = screen.getByRole("button", {
+      name: "حرکت دسته‌بندی‌ها به راست",
+    });
+    expect(right.disabled).toBe(true);
+    const user = userEvent.setup();
+    await user.click(left);
+    expect(rail.scrollBy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ left: -260 }),
+    );
+    rail.scrollLeft = -500;
+    fireEvent.scroll(rail);
+    expect(left.disabled).toBe(true);
+    await user.click(right);
+    expect(rail.scrollBy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ left: 260 }),
+    );
+  });
   it("shows the selected address in the header and opens the shared picker", async () => {
     const user = userEvent.setup(),
       openPicker = vi.fn();

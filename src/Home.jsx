@@ -61,6 +61,102 @@ export function ServiceRow({
     </section>
   );
 }
+function CategoryRail({ categories, services }) {
+  const rail = React.useRef(null);
+  const [edges, setEdges] = React.useState({ start: true, end: false });
+  function updateEdges() {
+    const el = rail.current;
+    if (!el) return;
+    const offset = Math.abs(el.scrollLeft);
+    const start = offset < 2;
+    const end = el.scrollWidth - el.clientWidth - offset < 2;
+    setEdges((previous) =>
+      previous.start === start && previous.end === end
+        ? previous
+        : { start, end },
+    );
+  }
+  React.useEffect(() => {
+    updateEdges();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateEdges);
+      return () => window.removeEventListener("resize", updateEdges);
+    }
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail.current);
+    return () => observer.disconnect();
+  }, []);
+  function scroll(direction) {
+    const el = rail.current;
+    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+      .matches
+      ? "instant"
+      : "smooth";
+    el.scrollBy({
+      left: direction * Math.max(112, el.clientWidth * 0.65),
+      behavior,
+    });
+  }
+  return (
+    <section
+      className="home-category-section"
+      aria-labelledby="home-category-title"
+    >
+      <div className="section-heading">
+        <h2 id="home-category-title">دسته‌بندی خدمات</h2>
+        <div className="row-actions category-rail-actions">
+          <a className="text-link" href={catalogLink()}>
+            همه دسته‌ها <Icon name="ChevronLeft" size={16} />
+          </a>
+          {!(edges.start && edges.end) && (
+            <>
+              <button
+                type="button"
+                className="round-button"
+                aria-label="حرکت دسته‌بندی‌ها به راست"
+                aria-controls="home-category-rail"
+                disabled={edges.start}
+                onClick={() => scroll(1)}
+              >
+                <Icon name="ChevronRight" size={17} />
+              </button>
+              <button
+                type="button"
+                className="round-button"
+                aria-label="حرکت دسته‌بندی‌ها به چپ"
+                aria-controls="home-category-rail"
+                disabled={edges.end}
+                onClick={() => scroll(-1)}
+              >
+                <Icon name="ChevronLeft" size={17} />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <div
+        ref={rail}
+        id="home-category-rail"
+        className="category-shortcuts"
+        onScroll={updateEdges}
+      >
+        {categories
+          .filter((c) => c.id !== "all")
+          .map((c) => (
+            <a key={c.id} href={catalogLink(c.id)}>
+              <span className={`shortcut-icon category-${c.id}`}>
+                <Icon name={c.icon} size={31} />
+              </span>
+              <strong>{c.name}</strong>
+              <small>
+                {fa(services.filter((s) => s.category === c.id).length)} خدمت
+              </small>
+            </a>
+          ))}
+      </div>
+    </section>
+  );
+}
 export default function Home({ catalog, favorites, toggleFavorite }) {
   const { user } = useAuth();
   const { active } = useLocation();
@@ -102,36 +198,10 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           />
         </section>
         <SponsoredAds />
-        <section
-          className="home-category-section"
-          aria-labelledby="home-category-title"
-        >
-          <div className="section-heading">
-            <h2 id="home-category-title">دسته‌بندی خدمات</h2>
-            <a className="text-link" href={catalogLink()}>
-              همه دسته‌ها <Icon name="ChevronLeft" size={16} />
-            </a>
-          </div>
-          <div className="category-shortcuts">
-            {catalog.categories
-              .filter((c) => c.id !== "all")
-              .map((c) => (
-                <a key={c.id} href={catalogLink(c.id)}>
-                  <span className={`shortcut-icon category-${c.id}`}>
-                    <Icon name={c.icon} size={31} />
-                  </span>
-                  <strong>{c.name}</strong>
-                  <small>
-                    {fa(
-                      catalog.services.filter((s) => s.category === c.id)
-                        .length,
-                    )}{" "}
-                    خدمت
-                  </small>
-                </a>
-              ))}
-          </div>
-        </section>
+        <CategoryRail
+          categories={catalog.categories}
+          services={catalog.services}
+        />
         {user?.role !== "professional" && active && (
           <NearbyServices {...shared} />
         )}
