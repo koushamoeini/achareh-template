@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { api, fa, normalize } from "./lib";
 import { Icon } from "./ui";
 import { matchesCategory } from "../shared/service-routes";
+import { SpecialistDetails } from "./SpecialistProfile";
+import WorkWorkspace, { SpecialistCard } from "./WorkWorkspace";
 
 export default function ProfessionalPanel({ catalog, user, logout }) {
   const [profile, setProfile] = useState({
@@ -17,6 +19,7 @@ export default function ProfessionalPanel({ catalog, user, logout }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [view, setView] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -244,6 +247,28 @@ export default function ProfessionalPanel({ catalog, user, logout }) {
             خروج از حساب
           </button>
         </aside>
+      </div>
+      <div className="account-panel workspace-section">
+        <div className="workspace-actions" aria-label="بخش‌های پنل متخصص">
+          {[
+            ["details", "مشخصات، مدارک و تعرفه‌ها"],
+            ["work", "درخواست‌های مشتریان و گفتگو"],
+            ["reviews", "نمایش پروفایل و نظرات"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-expanded={view === id}
+              className={`button ${view === id ? "primary" : "secondary"}`}
+              onClick={() => setView(view === id ? "" : id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {view === "details" && <SpecialistDetails specialties={selected} />}
+        {view === "work" && <WorkWorkspace catalog={catalog} user={user} />}
+        {view === "reviews" && <SpecialistCard id={user.id} />}
       </div>
     </section>
   );

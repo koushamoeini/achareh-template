@@ -1,0 +1,162 @@
+.workspace-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin-block-start: 18px;
+}
+.workspace-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  max-width: 660px;
+}
+.workspace-form label,
+.workspace-pair > label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.workspace-form
+  :is(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel, var(--surface));
+  color: var(--ink);
+  font: inherit;
+}
+.workspace-form textarea {
+  resize: vertical;
+}
+.workspace-form > .button {
+  justify-self: start;
+}
+.workspace-pair,
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.workspace-tile,
+.workspace-chat {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.workspace-tile :is(p, h2, h3, h4),
+.workspace-chat :is(p, h3) {
+  margin: 0;
+}
+.workspace-tile small,
+.workspace-chat small {
+  color: var(--muted);
+}
+.workspace-text,
+.workspace-messages p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workspace-threads {
+  display: grid;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.workspace-threads button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.workspace-threads button[aria-pressed="true"],
+.workspace-messages .mine {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.workspace-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 370px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+.workspace-messages li {
+  align-self: flex-start;
+  max-width: 90%;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.workspace-messages .mine {
+  align-self: flex-end;
+}
+.workspace-stars {
+  display: flex;
+  flex-wrap: wrap;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.workspace-stars label {
+  position: relative;
+  cursor: pointer;
+}
+.workspace-stars label > span:first-of-type {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+}
+.workspace-stars .filled svg {
+  fill: var(--gold);
+  color: var(--gold);
+}
+.workspace-stars input:focus-visible + span {
+  outline: 2px solid currentColor;
+}
+.workspace-stars input,
+.workspace-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.workspace-form .workspace-check {
+  display: flex;
+  align-items: center;
+}
+.workspace-review {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 6px;
+}
+@media (max-width: 780px) {
+  .workspace-grid,
+  .workspace-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-tile,
+  .workspace-chat {
+    padding: 10px;
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Breadcrumb, Empty, Icon, Loading } from "./ui";
 import { useAuth } from "./Auth";
+import { BookingReview } from "./WorkWorkspace";
 import {
   api,
   dayLabel,
@@ -262,6 +263,9 @@ export default function Orders({ result = false, params }) {
                     چاپ رسید
                   </button>
                 </div>
+              )}
+              {user?.role === "customer" && order.status === "paid" && (
+                <BookingReview id={order.id} />
               )}
               {order.status === "awaiting_payment" && (
                 <div className="order-actions">

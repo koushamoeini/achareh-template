@@ -1,9 +1,29 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { createApp } from "./app.js";
 import { createReverseGeocoder } from "./location.js";
 import { createZarinpal } from "./zarinpal.js";
 import { attachWeb } from "./web.js";
 mkdirSync("data", { recursive: true, mode: 0o700 });
+const configuredIdentityKey = process.env.IDENTITY_ENCRYPTION_KEY;
+if (configuredIdentityKey && !/^[a-f0-9]{64}$/i.test(configuredIdentityKey))
+  throw new Error("IDENTITY_ENCRYPTION_KEY must be a 32-byte hexadecimal key.");
+let identityKey = configuredIdentityKey
+  ? Buffer.from(configuredIdentityKey, "hex")
+  : undefined;
+if (
+  !identityKey &&
+  process.env.NODE_ENV !== "production" &&
+  process.argv.includes("--dev")
+) {
+  const path = "data/identity-dev.key";
+  try {
+    writeFileSync(path, randomBytes(32), { flag: "wx", mode: 0o600 });
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+  identityKey = readFileSync(path);
+}
 const { app, db } = createApp("data/bookings.sqlite", {
   geocoder: createReverseGeocoder({
     baseUrl: process.env.GEOCODER_BASE_URL || "https://photon.komoot.io",
@@ -12,6 +32,7 @@ const { app, db } = createApp("data/bookings.sqlite", {
   production: process.env.NODE_ENV === "production",
   smsSandbox: process.argv.includes("--dev"),
   trustedProxy: process.env.TRUST_PROXY,
+  identityKey,
   baseUrl:
     process.env.APP_BASE_URL ||
     (process.argv.includes("--dev")

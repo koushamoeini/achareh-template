@@ -1,0 +1,265 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { startTestApp, testAddress } from "./test-support.js";
+
+async function register(browser, suffix, role) {
+  const response = await browser.request("/api/auth/register", {
+    name: "Workspace test",
+    phone: `091234567${suffix}`,
+    role,
+    password: "workspace-test-password",
+  });
+  assert.equal(response.status, 201);
+  return (await response.json()).user;
+}
+const put = (browser, path, body) => browser.request(path, body, {}, "PUT");
+const saveSpecialties = (browser) =>
+  put(browser, "/api/professional/profile", {
+    city: "تهران",
+    specialties: ["plumbing"],
+    accepting: true,
+  });
+
+test("identity documents require a dedicated reviewer and revisions cannot approve changed documents", async (t) => {
+  const { db, client } = await startTestApp(t, {
+    identityKey: randomBytes(32),
+  });
+  const specialist = client(),
+    reviewer = client(),
+    visitor = client();
+  const pro = await register(specialist, "20", "professional");
+  const admin = await register(reviewer, "21", "customer");
+  await register(visitor, "22", "customer");
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(admin.id);
+  assert.equal((await reviewer.request("/api/admin/identity")).status, 403);
+  db.prepare("INSERT INTO identity_reviewers VALUES (?)").run(admin.id);
+  assert.equal((await saveSpecialties(specialist)).status, 200);
+  const details = {
+    firstName: "نام",
+    lastName: "نمونه",
+    bio: "تعمیرکار",
+    experience: 8,
+    nationalId: "۰۱۲۳۴۵۶۷۹۷",
+  };
+  const save = (value) => put(specialist, "/api/professional/details", value);
+  assert.equal(
+    (await save({ ...details, nationalId: "1111111111" })).status,
+    400,
+  );
+  let response = await save(details);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).nationalId, undefined);
+  assert.ok(
+    !Buffer.from(
+      db.prepare("SELECT national_id FROM specialist_details").get()
+        .national_id,
+    ).includes(Buffer.from("0123456797")),
+  );
+  const png =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aBYkAAAAASUVORK5CYII=";
+  const upload = (kind, data = png) =>
+    put(specialist, `/api/professional/documents/${kind}`, { data });
+  assert.equal(
+    (await upload("national-card", Buffer.from("<svg/>").toString("base64")))
+      .status,
+    400,
+  );
+  assert.equal((await upload("national-card")).status, 200);
+  assert.equal((await upload("birth-certificate")).status, 200);
+  const before = db
+    .prepare(
+      "SELECT contents FROM specialist_documents WHERE kind='national-card'",
+    )
+    .get();
+  assert.notDeepEqual(Buffer.from(before.contents), Buffer.from(png, "base64"));
+  const privatePath = `/api/admin/identity/${pro.id}`;
+  assert.equal(
+    (await visitor.request(`${privatePath}/national-card`)).status,
+    403,
+  );
+  const document = await reviewer.request(`${privatePath}/national-card`);
+  assert.equal(document.status, 200);
+  assert.match(document.headers.get("content-disposition"), /^attachment/);
+  assert.equal(document.headers.get("cache-control"), "no-store");
+  assert.equal(
+    Buffer.from(await document.arrayBuffer()).toString("base64"),
+    png,
+  );
+  const identity = await (await reviewer.request(privatePath)).json();
+  assert.equal(identity.nationalId, "0123456797");
+  const approve = (revision) =>
+    put(reviewer, privatePath, { verification: "approved", revision });
+  assert.equal((await approve(identity.revision)).status, 200);
+  assert.equal((await upload("national-card")).status, 200);
+  assert.equal((await approve(identity.revision)).status, 409);
+  assert.equal(
+    (
+      await put(specialist, "/api/professional/rates", {
+        service: "washer",
+        price: 100,
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await put(specialist, "/api/professional/rates", {
+        service: "plumbing",
+        price: 125000,
+      })
+    ).status,
+    200,
+  );
+  const publicProfile = await (
+    await visitor.request(`/api/workspace/specialists/${pro.id}`)
+  ).json();
+  assert.equal(publicProfile.verified, false);
+  assert.equal(publicProfile.rates[0].price, 125000);
+  for (const key of ["nationalId", "phone", "documents", "revision"])
+    assert.equal(publicProfile[key], undefined);
+});
+
+test("requests, private chat and completed-work reviews are scoped to participants", async (t) => {
+  const { client } = await startTestApp(t);
+  const owner = client(),
+    stranger = client(),
+    specialist = client(),
+    other = client();
+  await register(owner, "30", "customer");
+  await register(stranger, "31", "customer");
+  const pro = await register(specialist, "32", "professional");
+  await register(other, "33", "professional");
+  assert.equal((await saveSpecialties(specialist)).status, 200);
+  assert.equal((await saveSpecialties(other)).status, 200);
+  const entry = {
+    service: "plumbing",
+    city: "تهران",
+    title: "لوله‌کشی آشپزخانه",
+    description: "اتصال زیر سینک نیاز به بررسی دارد.",
+  };
+  assert.equal(
+    (await specialist.request("/api/workspace/requests", entry)).status,
+    403,
+  );
+  const post = await owner.request("/api/workspace/requests", entry);
+  assert.equal(post.status, 201);
+  const { id } = await post.json();
+  const path = `/api/workspace/requests/${id}`;
+  const board = await (await specialist.request("/api/workspace")).json();
+  assert.equal(board.requests[0].id, id);
+  assert.equal(board.requests[0].customer, undefined);
+  const open = () => specialist.request(`${path}/conversation`, {});
+  const { id: conversation } = await (await open()).json();
+  assert.equal((await (await open()).json()).id, conversation);
+  const chat = `/api/workspace/conversations/${conversation}`;
+  assert.equal((await stranger.request(chat)).status, 404);
+  assert.equal((await other.request(chat, { body: "private" })).status, 404);
+  const hire = () =>
+    put(owner, `${path}/status`, { action: "hire", conversation });
+  assert.equal((await hire()).status, 400);
+  assert.equal(
+    (await specialist.request(chat, { body: "فردا می‌توانم بررسی کنم." }))
+      .status,
+    201,
+  );
+  assert.equal(
+    (await owner.request(chat, { body: "ممنون، هماهنگ می‌کنیم." })).status,
+    201,
+  );
+  assert.equal((await (await owner.request(chat)).json()).messages.length, 2);
+  assert.equal((await hire()).status, 200);
+  assert.equal(
+    (await owner.request(`${path}/review`, { rating: 5 })).status,
+    400,
+  );
+  assert.equal(
+    (await put(stranger, `${path}/status`, { action: "complete" })).status,
+    404,
+  );
+  assert.equal(
+    (await put(owner, `${path}/status`, { action: "complete" })).status,
+    409,
+  );
+  assert.equal((await put(other, `${chat}/completion`, {})).status, 404);
+  assert.equal((await put(specialist, `${chat}/completion`, {})).status, 200);
+  assert.equal(
+    (await put(owner, `${path}/status`, { action: "complete" })).status,
+    200,
+  );
+  assert.equal(
+    (await specialist.request(chat, { body: "closed" })).status,
+    409,
+  );
+  assert.equal(
+    (await stranger.request(`${path}/review`, { rating: 1 })).status,
+    404,
+  );
+  assert.equal(
+    (
+      await owner.request(`${path}/review`, {
+        rating: 5,
+        comment: "کار انجام شد.",
+      })
+    ).status,
+    201,
+  );
+  assert.equal(
+    (await owner.request(`${path}/review`, { rating: 2 })).status,
+    409,
+  );
+  const publicProfile = await (
+    await owner.request(`/api/workspace/specialists/${pro.id}`)
+  ).json();
+  assert.equal(publicProfile.average, 5);
+  assert.equal(publicProfile.count, 1);
+  assert.deepEqual(Object.keys(publicProfile.reviews[0]).sort(), [
+    "comment",
+    "created",
+    "rating",
+  ]);
+});
+
+test("reviewing a prior booking requires the actual customer, assignment and completion confirmation", async (t) => {
+  const { client, db } = await startTestApp(t);
+  const owner = client(),
+    specialist = client(),
+    stranger = client();
+  const customer = await register(owner, "40", "customer");
+  const pro = await register(specialist, "41", "professional");
+  await register(stranger, "42", "customer");
+  await saveSpecialties(specialist);
+  const booking = await owner.request("/api/bookings", {
+    ...testAddress,
+    service: "plumbing",
+    name: customer.name,
+    phone: customer.phone,
+    city: "تهران",
+    date: "2099-01-01",
+    address: "نشانی نمونه برای سفارش قبلی",
+  });
+  assert.equal(booking.status, 201);
+  const { id } = await booking.json();
+  const path = `/api/workspace/booking-review/${id}`;
+  db.prepare("UPDATE order_details SET status='paid' WHERE booking_id=?").run(
+    id,
+  );
+  db.prepare(
+    "INSERT INTO order_assignments VALUES (?,?,?,CURRENT_TIMESTAMP,NULL)",
+  ).run("test-assignment", id, pro.id);
+  assert.equal((await (await owner.request(path)).json()).eligible, false);
+  db.prepare("UPDATE bookings SET date='2020-01-01' WHERE id=?").run(id);
+  assert.equal(
+    (await stranger.request(path, { rating: 4, completed: true })).status,
+    404,
+  );
+  assert.equal((await owner.request(path, { rating: 4 })).status, 400);
+  assert.equal(
+    (await owner.request(path, { rating: 4, completed: true })).status,
+    201,
+  );
+  assert.equal(
+    (await owner.request(path, { rating: 4, completed: true })).status,
+    409,
+  );
+});

@@ -12,7 +12,7 @@
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist/server",
     "start": "node --env-file-if-exists=.env server/index.js",
     "test": "npm run test:api && npm run test:ui",
-    "test:api": "node --test server/app.test.js server/payments.test.js server/security.test.js server/location.test.js",
+    "test:api": "node --test server/app.test.js server/payments.test.js server/security.test.js server/location.test.js server/workspace.test.js",
     "test:production": "npm run build && node --test server/web.test.js",
     "test:ui": "vitest run",
     "test:sandbox": "node --env-file-if-exists=.env server/sandbox-smoke.js",

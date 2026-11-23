@@ -4,6 +4,24 @@ import { AddressBook } from "./Location";
 import { api, digits, navigate } from "./lib";
 import { Breadcrumb, Icon, Loading } from "./ui";
 import ProfessionalPanel from "./ProfessionalPanel";
+import WorkWorkspace from "./WorkWorkspace";
+function CustomerWorkspace({ catalog, user }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <button
+        className="account-action"
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="ClipboardList" /> درخواست کار و گفتگو{" "}
+        <Icon name="ChevronDown" size={16} />
+      </button>
+      {open && <WorkWorkspace catalog={catalog} user={user} />}
+    </section>
+  );
+}
 export function safeNext(value) {
   return typeof value === "string" &&
     /^\/(?:booking\/[a-z-]+|orders|admin(?:\/orders)?)(?:\?[^#]*)?$/.test(value)
@@ -238,6 +256,11 @@ export default function Account({
               </p>
             </aside>
           </div>
+          {catalog && (
+            <div className="account-panel workspace-section">
+              <CustomerWorkspace key={user.id} catalog={catalog} user={user} />
+            </div>
+          )}
           {message && (
             <p className="account-success" role="status">
               {message}

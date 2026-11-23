@@ -16,6 +16,8 @@ import { installLocation } from "./location.js";
 import { installProfessional } from "./professional.js";
 import { installAdvertising } from "./advertising.js";
 import { installAssignments } from "./assignments.js";
+import { installIdentity } from "./identity.js";
+import { installWorkspace } from "./workspace.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -30,6 +32,7 @@ export function createApp(
     trustedProxy = false,
     smsSandbox = false,
     geocoder,
+    identityKey,
   } = {},
 ) {
   const origin = new URL(baseUrl).origin;
@@ -51,7 +54,13 @@ export function createApp(
     res.set("Cache-Control", "no-store");
     next();
   });
-  app.use(express.json({ limit: "12kb" }));
+  const parseJson = express.json({ limit: "12kb" });
+  app.use((req, res, next) =>
+    req.method === "PUT" &&
+    /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)
+      ? next()
+      : parseJson(req, res, next),
+  );
   const cookieName = production
     ? "__Host-khaneyar_session"
     : "khaneyar_session";
@@ -94,6 +103,8 @@ export function createApp(
   installProfessional(app, db, auth);
   installAdvertising(app, db, auth);
   installAssignments(app, db, auth);
+  installIdentity(app, db, auth, identityKey);
+  installWorkspace(app, db, auth);
   function authorize(req, res, next) {
     const user = auth.session(req);
     if (user?.role === "professional")

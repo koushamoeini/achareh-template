@@ -1,0 +1,342 @@
+import { randomUUID } from "node:crypto";
+import { services, serviceName } from "./catalog.js";
+import { cities } from "./pricing.js";
+
+const known = new Set(services.map(({ id }) => id));
+const fail = (res, status, error) => res.status(status).json({ error });
+const missing = (res) => fail(res, 404, "درخواست یا گفتگو پیدا نشد.");
+const text = (value, min, max) =>
+  typeof value === "string" &&
+  value.trim().length >= min &&
+  value.trim().length <= max;
+const now = () => new Date().toISOString();
+const activeStates = ["open", "hired", "awaiting_confirmation"];
+
+export function installWorkspace(app, db, auth) {
+  db.exec(`CREATE TABLE IF NOT EXISTS work_requests (
+    id TEXT PRIMARY KEY, customer TEXT NOT NULL REFERENCES users(id), service TEXT NOT NULL,
+    title TEXT NOT NULL, description TEXT NOT NULL, city TEXT NOT NULL, created TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open', selected TEXT
+  );
+  CREATE TABLE IF NOT EXISTS work_conversations (
+    id TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work_requests(id),
+    professional TEXT NOT NULL REFERENCES professional_profiles(user_id), created TEXT NOT NULL,
+    UNIQUE(work,professional)
+  );
+  CREATE TABLE IF NOT EXISTS work_messages (
+    id INTEGER PRIMARY KEY, thread TEXT NOT NULL REFERENCES work_conversations(id),
+    sender TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, created TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS workspace_messages ON work_messages(thread,id);
+  CREATE INDEX IF NOT EXISTS workspace_customers ON work_requests(customer,created);
+  CREATE INDEX IF NOT EXISTS workspace_specialists ON work_conversations(professional,created);
+  CREATE TABLE IF NOT EXISTS work_reviews (
+    work TEXT PRIMARY KEY REFERENCES work_requests(id), professional TEXT NOT NULL REFERENCES users(id),
+    rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS workspace_reviews ON work_reviews(professional,created);
+  CREATE TABLE IF NOT EXISTS booking_reviews (
+    booking TEXT PRIMARY KEY REFERENCES bookings(id), professional TEXT NOT NULL REFERENCES users(id),
+    rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS booking_reviews_specialist ON booking_reviews(professional,created);`);
+  const request = db.prepare("SELECT * FROM work_requests WHERE id=?");
+  const thread =
+    db.prepare(`SELECT t.id,t.work,t.professional,w.customer,w.title,w.status,w.selected
+    FROM work_conversations t JOIN work_requests w ON w.id=t.work
+    WHERE t.id=? AND (? IN (t.professional,w.customer))`);
+  const conversationList =
+    db.prepare(`SELECT t.id,t.work,t.professional,w.title,w.status,w.selected,
+    CASE WHEN t.professional=? THEN c.name ELSE COALESCE(s.first_name || ' ' || s.last_name,p.name) END AS partner
+    FROM work_conversations t JOIN work_requests w ON w.id=t.work
+    JOIN users c ON c.id=w.customer JOIN users p ON p.id=t.professional
+    LEFT JOIN specialist_details s ON s.user_id=p.id
+    WHERE ? IN (t.professional,w.customer)
+    ORDER BY COALESCE((SELECT m.created FROM work_messages m WHERE m.thread=t.id ORDER BY m.id DESC LIMIT 1),t.created) DESC LIMIT 100`);
+  const feed =
+    db.prepare(`SELECT w.id,w.service,w.title,w.description,w.city,w.created,w.status,w.selected,
+    (SELECT rating FROM work_reviews v WHERE v.work=w.id) AS rating
+    FROM work_requests w WHERE w.customer=? ORDER BY w.created DESC LIMIT 100`);
+  const board =
+    db.prepare(`SELECT id,service,title,description,city,created,status FROM work_requests
+    WHERE status='open' AND (? IS NULL OR city=?) ORDER BY created DESC LIMIT 100`);
+  const withService = (w) => ({
+    ...w,
+    serviceName: serviceName(w.service) || w.service,
+  });
+  const reviewData = (body) =>
+    Number.isInteger(body?.rating) &&
+    body.rating >= 1 &&
+    body.rating <= 5 &&
+    text(body.comment ?? "", 0, 1200);
+  const customerRole = auth.customer;
+  const signedIn = (req, res, next) => {
+    req.user = auth.session(req);
+    if (!req.user) return fail(res, 401, "وارد حساب کاربری شوید.");
+    next();
+  };
+  app.get("/api/workspace", signedIn, (req, res) => {
+    const { id, role } = req.user;
+    const city = cities.includes(req.query.city) ? req.query.city : null;
+    res.json({
+      requests: (role === "customer"
+        ? feed.all(id)
+        : board.all(city, city)
+      ).map(withService),
+      threads: conversationList.all(id, id),
+    });
+  });
+  app.post("/api/workspace/requests", customerRole, (req, res) => {
+    const { service, title, description, city } = req.body ?? {};
+    if (
+      !known.has(service) ||
+      !cities.includes(city) ||
+      !text(title, 4, 100) ||
+      !text(description, 10, 1500)
+    )
+      return fail(res, 400, "عنوان، شرح، خدمت و شهر را بررسی کنید.");
+    const count = db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM work_requests WHERE customer=? AND status IN ('open','hired','awaiting_confirmation')",
+      )
+      .get(req.user.id).n;
+    if (count >= 10)
+      return fail(res, 409, "ابتدا یکی از درخواست‌های فعال را ببندید.");
+    const id = randomUUID();
+    db.prepare(
+      "INSERT INTO work_requests (id,customer,service,title,description,city,created) VALUES (?,?,?,?,?,?,?)",
+    ).run(
+      id,
+      req.user.id,
+      service,
+      title.trim(),
+      description.trim(),
+      city,
+      now(),
+    );
+    res.status(201).json({ id });
+  });
+  app.post(
+    "/api/workspace/requests/:id/conversation",
+    auth.professional,
+    (req, res) => {
+      const w = request.get(req.params.id);
+      if (!w) return missing(res);
+      const find = db.prepare(
+        "SELECT id FROM work_conversations WHERE work=? AND professional=?",
+      );
+      const existing = find.get(w.id, req.user.id);
+      if (existing) return res.json(existing);
+      if (w.status !== "open") return missing(res);
+      if (
+        !db
+          .prepare("SELECT 1 FROM professional_profiles WHERE user_id=?")
+          .get(req.user.id)
+      )
+        return fail(
+          res,
+          409,
+          "ابتدا تخصص‌های خود را در پروفایل کاری ذخیره کنید.",
+        );
+      const opened = db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM work_conversations WHERE professional=? AND created>=?",
+        )
+        .get(req.user.id, new Date(Date.now() - 86400000).toISOString()).n;
+      if (opened >= 30)
+        return fail(res, 429, "سقف گفتگوی جدید امروز پر شده است.");
+      const id = randomUUID();
+      db.prepare("INSERT INTO work_conversations VALUES (?,?,?,?)").run(
+        id,
+        w.id,
+        req.user.id,
+        now(),
+      );
+      res.status(201).json({ id });
+    },
+  );
+  const canMessage = (t) =>
+    t.status === "open" ||
+    (activeStates.includes(t.status) && t.selected === t.id);
+  app.get("/api/workspace/conversations/:id", signedIn, (req, res) => {
+    const t = thread.get(req.params.id, req.user.id);
+    if (!t) return missing(res);
+    const before = Number(req.query.before);
+    const messages = db
+      .prepare(
+        `SELECT id,sender,body,created FROM work_messages
+      WHERE thread=? AND id<? ORDER BY id DESC LIMIT 51`,
+      )
+      .all(
+        t.id,
+        Number.isSafeInteger(before) && before > 0
+          ? before
+          : Number.MAX_SAFE_INTEGER,
+      );
+    res.json({
+      messages: messages.slice(0, 50).reverse(),
+      hasOlder: messages.length > 50,
+      writable: canMessage(t),
+    });
+  });
+  app.post("/api/workspace/conversations/:id", signedIn, (req, res) => {
+    const t = thread.get(req.params.id, req.user.id);
+    if (!t) return missing(res);
+    if (!canMessage(t)) return fail(res, 409, "این گفتگو بسته شده است.");
+    const body = req.body?.body;
+    if (!text(body, 1, 2000))
+      return fail(res, 400, "پیام باید بین ۱ تا ۲۰۰۰ نویسه باشد.");
+    const result = db
+      .prepare(
+        "INSERT INTO work_messages (thread,sender,body,created) VALUES (?,?,?,?)",
+      )
+      .run(t.id, req.user.id, body.trim(), now());
+    res.status(201).json({ id: result.lastInsertRowid });
+  });
+  app.put(
+    "/api/workspace/conversations/:id/completion",
+    auth.professional,
+    (req, res) => {
+      const t = thread.get(req.params.id, req.user.id);
+      if (!t || t.selected !== t.id || t.professional !== req.user.id)
+        return missing(res);
+      if (t.status !== "hired")
+        return fail(res, 409, "این کار در وضعیت انجام نیست.");
+      db.prepare(
+        "UPDATE work_requests SET status='awaiting_confirmation' WHERE id=?",
+      ).run(t.work);
+      res.json({ status: "awaiting_confirmation" });
+    },
+  );
+  app.put("/api/workspace/requests/:id/status", customerRole, (req, res) => {
+    const w = request.get(req.params.id);
+    if (!w || w.customer !== req.user.id) return missing(res);
+    const { action, conversation } = req.body ?? {};
+    let state;
+    let selected = w.selected;
+    if (
+      action === "hire" &&
+      w.status === "open" &&
+      typeof conversation === "string"
+    ) {
+      const t = thread.get(conversation, req.user.id);
+      if (
+        !t ||
+        t.work !== w.id ||
+        !db
+          .prepare("SELECT 1 FROM work_messages WHERE thread=? AND sender=?")
+          .get(t.id, t.professional)
+      )
+        return fail(res, 400, "ابتدا پاسخ متخصص را در گفتگو دریافت کنید.");
+      state = "hired";
+      selected = t.id;
+    } else if (action === "complete" && w.status === "awaiting_confirmation")
+      state = "completed";
+    else if (action === "cancel" && activeStates.includes(w.status))
+      state = "closed";
+    else return fail(res, 409, "تغییر وضعیت این درخواست ممکن نیست.");
+    db.prepare("UPDATE work_requests SET status=?,selected=? WHERE id=?").run(
+      state,
+      selected,
+      w.id,
+    );
+    res.json({ status: state });
+  });
+  app.post("/api/workspace/requests/:id/review", customerRole, (req, res) => {
+    const w = request.get(req.params.id);
+    if (!w || w.customer !== req.user.id) return missing(res);
+    if (w.status !== "completed" || !reviewData(req.body))
+      return fail(res, 400, "پس از تأیید انجام کار، امتیاز معتبر ثبت کنید.");
+    const t = thread.get(w.selected, req.user.id);
+    const result = db
+      .prepare("INSERT OR IGNORE INTO work_reviews VALUES (?,?,?,?,?)")
+      .run(
+        w.id,
+        t.professional,
+        req.body.rating,
+        (req.body.comment || "").trim(),
+        now(),
+      );
+    if (!result.changes)
+      return fail(res, 409, "برای این کار قبلاً نظر ثبت کرده‌اید.");
+    res.status(201).json({ ok: true });
+  });
+  const bookingEligible =
+    db.prepare(`SELECT a.professional_id AS professional FROM user_orders o
+    JOIN bookings b ON b.id=o.booking_id JOIN order_details d ON d.booking_id=b.id
+    JOIN order_assignments a ON a.booking_id=b.id AND a.ended_at IS NULL
+    WHERE b.id=? AND o.user_id=? AND d.status='paid' AND b.date<=?`);
+  const day = () =>
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tehran" });
+  app.get("/api/workspace/booking-review/:id", customerRole, (req, res) => {
+    const booking = bookingEligible.get(req.params.id, req.user.id, day());
+    const review =
+      booking &&
+      db
+        .prepare("SELECT rating FROM booking_reviews WHERE booking=?")
+        .get(req.params.id);
+    res.json({
+      eligible: Boolean(booking && !review),
+      reviewed: Boolean(review),
+    });
+  });
+  app.post("/api/workspace/booking-review/:id", customerRole, (req, res) => {
+    const booking = bookingEligible.get(req.params.id, req.user.id, day());
+    if (!booking) return missing(res);
+    if (req.body?.completed !== true || !reviewData(req.body))
+      return fail(res, 400, "انجام کار و امتیاز را تأیید کنید.");
+    const result = db
+      .prepare("INSERT OR IGNORE INTO booking_reviews VALUES (?,?,?,?,?)")
+      .run(
+        req.params.id,
+        booking.professional,
+        req.body.rating,
+        (req.body.comment || "").trim(),
+        now(),
+      );
+    if (!result.changes)
+      return fail(res, 409, "برای این سفارش قبلاً نظر ثبت کرده‌اید.");
+    res.status(201).json({ ok: true });
+  });
+  app.get("/api/workspace/specialists/:id", signedIn, (req, res) => {
+    const person = db
+      .prepare(
+        `SELECT p.user_id AS id,p.city,p.specialties,p.accepting,
+      COALESCE(s.first_name || ' ' || s.last_name,u.name) AS name,s.bio,s.experience,s.review_state
+      FROM professional_profiles p JOIN users u ON u.id=p.user_id
+      LEFT JOIN specialist_details s ON s.user_id=p.user_id WHERE p.user_id=?`,
+      )
+      .get(req.params.id);
+    if (!person) return missing(res);
+    const specialties = JSON.parse(person.specialties).filter((id) =>
+      known.has(id),
+    );
+    const ratings =
+      "SELECT rating,comment,created FROM work_reviews WHERE professional=? UNION ALL SELECT rating,comment,created FROM booking_reviews WHERE professional=?";
+    const reviews = db
+      .prepare(`SELECT * FROM (${ratings}) ORDER BY created DESC LIMIT 20`)
+      .all(person.id, person.id);
+    const aggregate = db
+      .prepare(
+        `SELECT COUNT(*) AS count,AVG(rating) AS average FROM (${ratings})`,
+      )
+      .get(person.id, person.id);
+    const rates = db
+      .prepare("SELECT service,price FROM specialist_rates WHERE user_id=?")
+      .all(person.id)
+      .filter((r) => specialties.includes(r.service))
+      .map(withService);
+    res.json({
+      id: person.id,
+      name: person.name,
+      city: person.city,
+      bio: person.bio,
+      experience: person.experience,
+      verified: person.review_state === "approved",
+      specialties: specialties.map(serviceName),
+      rates,
+      reviews,
+      ...aggregate,
+    });
+  });
+}

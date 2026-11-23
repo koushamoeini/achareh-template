@@ -4,8 +4,13 @@ import { latinDigits } from "../shared/location.js";
 
 const [action, phoneInput] = process.argv.slice(2);
 const phone = latinDigits(phoneInput || "").trim();
-if (!["grant", "revoke"].includes(action) || !/^09\d{9}$/.test(phone)) {
-  console.error("Usage: npm run admin -- grant|revoke <customer-mobile>");
+if (
+  !["grant", "revoke", "grant-identity", "revoke-identity"].includes(action) ||
+  !/^09\d{9}$/.test(phone)
+) {
+  console.error(
+    "Usage: npm run admin -- grant|revoke|grant-identity|revoke-identity <customer-mobile>",
+  );
   process.exit(1);
 }
 if (!existsSync("data/bookings.sqlite")) {
@@ -20,14 +25,27 @@ try {
     .get(phone);
   if (!customer)
     throw Error("Register the customer account before granting access.");
-  if (action === "grant")
+  if (action === "grant-identity") {
+    if (
+      !db.prepare("SELECT 1 FROM site_admins WHERE user_id=?").get(customer.id)
+    )
+      throw Error("Grant general admin access first.");
+    db.prepare("INSERT OR IGNORE INTO identity_reviewers VALUES (?)").run(
+      customer.id,
+    );
+    console.log("Identity review access granted. Sign in at /admin/identity.");
+  } else if (action === "revoke-identity") {
+    db.prepare("DELETE FROM identity_reviewers WHERE user_id=?").run(
+      customer.id,
+    );
+    console.log("Identity review access revoked.");
+  } else if (action === "grant") {
     db.prepare("INSERT OR IGNORE INTO site_admins VALUES (?)").run(customer.id);
-  else db.prepare("DELETE FROM site_admins WHERE user_id=?").run(customer.id);
-  console.log(
-    action === "grant"
-      ? "Admin access granted. Sign in at /admin."
-      : "Admin access revoked.",
-  );
+    console.log("Admin access granted. Sign in at /admin.");
+  } else {
+    db.prepare("DELETE FROM site_admins WHERE user_id=?").run(customer.id);
+    console.log("Admin access revoked.");
+  }
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;

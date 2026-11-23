@@ -8,6 +8,7 @@ import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
 import AdminAds from "./AdminAds";
+import AdminIdentity from "./AdminIdentity";
 import { AdminAssignments, ProfessionalOrders } from "./OrderHistory";
 import { AuthProvider, useAuth } from "./Auth";
 import { LocationProvider, useLocation } from "./Location";
@@ -19,6 +20,7 @@ import "./style.css";
 import "./theme.css";
 import "./marketplace.css";
 import "./header.css";
+import "./workspace.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",
@@ -187,7 +189,14 @@ function AppShell({
     );
   else if (page === "account") content = <Account params={params} />;
   else if (page === "admin")
-    content = id === "orders" ? <AdminAssignments /> : <AdminAds />;
+    content =
+      id === "orders" ? (
+        <AdminAssignments />
+      ) : id === "identity" ? (
+        <AdminIdentity />
+      ) : (
+        <AdminAds />
+      );
   else if (page === "professional")
     content = (
       <Account
@@ -250,6 +259,9 @@ function AppShell({
             <a href="/professional">ورود و ثبت‌نام متخصص</a>
             {user?.admin && <a href="/admin">مدیریت تبلیغات</a>}
             {user?.admin && <a href="/admin/orders">ارجاع سفارش‌ها</a>}
+            {user?.identityReviewer && (
+              <a href="/admin/identity">بررسی مدارک متخصص‌ها</a>
+            )}
           </div>
           <div className="footer-payment">
             <h3>پرداخت آزمایشی</h3>

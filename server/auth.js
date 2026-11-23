@@ -61,9 +61,13 @@ export function installAuth(
     ? "__Host-khaneyar_account"
     : "khaneyar_account";
   db.exec(
-    "CREATE TABLE IF NOT EXISTS site_admins (user_id TEXT PRIMARY KEY REFERENCES users(id))",
+    `CREATE TABLE IF NOT EXISTS site_admins (user_id TEXT PRIMARY KEY REFERENCES users(id));
+     CREATE TABLE IF NOT EXISTS identity_reviewers (user_id TEXT PRIMARY KEY REFERENCES site_admins(user_id) ON DELETE CASCADE);`,
   );
   const hasAdmin = db.prepare("SELECT 1 FROM site_admins WHERE user_id=?");
+  const canReviewIdentity = db.prepare(
+    "SELECT 1 FROM identity_reviewers WHERE user_id=?",
+  );
   const cookieOptions = {
     path: "/",
     httpOnly: true,
@@ -94,6 +98,7 @@ export function installAuth(
           phone: row.phone,
           role: row.role,
           admin: !!hasAdmin.get(row.id),
+          ...(canReviewIdentity.get(row.id) && { identityReviewer: true }),
         }
       : null;
   }
@@ -262,6 +267,14 @@ export function installAuth(
       required(req, res, () => {
         if (!hasAdmin.get(req.user.id))
           return res.status(403).json({ error: "دسترسی مدیریت لازم است." });
+        next();
+      }),
+    identityReviewer: (req, res, next) =>
+      required(req, res, () => {
+        if (!canReviewIdentity.get(req.user.id))
+          return res
+            .status(403)
+            .json({ error: "مجوز بررسی مدارک هویتی لازم است." });
         next();
       }),
     customer: only("customer"),
