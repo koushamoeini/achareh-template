@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { services } from "./catalog.js";
+import { serviceName } from "./catalog.js";
 
-const names = new Map(services.map((service) => [service.id, service.name]));
 const withName = (row) => ({
   ...row,
-  serviceName: names.get(row.service) || row.service,
+  serviceName: serviceName(row.service) || row.service,
 });
 
 export function installAssignments(app, db, auth) {

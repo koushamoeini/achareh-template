@@ -102,6 +102,31 @@
 }
 .marketplace-header .mega-menu {
   top: 44px;
+  width: min(880px, calc(100vw - 40px));
+  min-height: 0;
+  max-height: min(520px, 65dvh);
+  grid-template-columns: minmax(155px, 1fr) minmax(0, 3fr);
+  overflow: hidden;
+}
+.marketplace-header .mega-categories,
+.marketplace-header .mega-panel {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.marketplace-header .mega-service-links {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 7px;
+}
+.marketplace-header .mega-service-links > a {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.marketplace-header .mega-service-links > a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .header-address-control {
   display: grid;
@@ -152,6 +177,25 @@
   }
 }
 @media (max-width: 760px) {
+  .marketplace-header .mega-menu {
+    width: 100%;
+    grid-template-columns: minmax(94px, 35%) minmax(0, 1fr);
+  }
+  .marketplace-header .mega-panel {
+    padding: 12px 8px;
+  }
+  .marketplace-header .mega-title {
+    margin-bottom: 8px;
+  }
+  .marketplace-header .mega-categories > button {
+    min-height: 44px;
+    padding: 7px 5px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .marketplace-header .mega-service-links > a {
+    font-size: 12px;
+  }
   .marketplace-header .header-main {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px;

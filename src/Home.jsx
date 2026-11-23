@@ -66,15 +66,17 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
   const { active } = useLocation();
   const shared = { favorites, toggleFavorite };
   const featuredSpecialties = [
-    "carpentry",
-    "decor",
+    "woodwork",
+    "painting",
     "masonry",
-    "mobile",
-    "computer",
-    "digital",
+    "mobile-repair",
+    "computer-repair",
+    "web-development",
   ]
     .map((category) =>
-      catalog.services.find((service) => service.category === category),
+      catalog.services.find(
+        (service) => service.subcategory === category && service.image,
+      ),
     )
     .filter(Boolean);
   return (
@@ -112,18 +114,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           </div>
           <div className="category-shortcuts">
             {catalog.categories
-              .filter((c) =>
-                [
-                  "hvac",
-                  "install",
-                  "electrical",
-                  "repair",
-                  "clean",
-                  "move",
-                  "mobile",
-                  "digital",
-                ].includes(c.id),
-              )
+              .filter((c) => c.id !== "all")
               .map((c) => (
                 <a key={c.id} href={catalogLink(c.id)}>
                   <span className={`shortcut-icon category-${c.id}`}>
@@ -154,7 +145,11 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
         )}
         <ServiceRow
           title="خدمات خانه"
-          services={catalog.services.slice(0, 6)}
+          services={catalog.services
+            .filter(
+              (s) => s.image && ["building", "cleaning"].includes(s.category),
+            )
+            .slice(0, 6)}
           link={catalogLink()}
           {...shared}
         />
@@ -176,10 +171,10 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
         </section>
         <ServiceRow
           title="این روزها به کار می‌آید"
-          services={["heating", "plumbing", "electric", "washer", "lights"].map(
-            (id) => catalog.services.find((s) => s.id === id),
-          )}
-          link={catalogLink("repair")}
+          services={["heating", "plumbing", "electric", "washer", "lights"]
+            .map((id) => catalog.services.find((s) => s.id === id))
+            .filter(Boolean)}
+          link={catalogLink("appliance-repair")}
           {...shared}
         />
         <section className="practical-guides">

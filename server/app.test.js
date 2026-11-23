@@ -9,26 +9,31 @@ import {
   services as customerServices,
   categories as customerCategories,
   specialtySource,
+  serviceName,
 } from "./catalog.js";
 import { quote } from "./pricing.js";
 
 test("customer specialties retain all source groups and never price an unconfigured specialty", () => {
-  assert.equal(specialtySource.categoryCount, 19);
-  assert.equal(specialtySource.specialtyCount, 191);
-  assert.equal(new Set(customerServices.map((s) => s.id)).size, 191);
-  assert.equal(customerCategories.length, 20);
+  assert.equal(specialtySource.categoryCount, 10);
+  assert.equal(specialtySource.subcategoryCount, 76);
+  assert.equal(specialtySource.specialtyCount, 646);
+  assert.equal(new Set(customerServices.map((s) => s.id)).size, 646);
+  assert.equal(customerCategories.length, 11);
   for (const category of customerCategories.filter((c) => c.id !== "all"))
     assert.ok(customerServices.some((s) => s.category === category.id));
   for (const service of customerServices) {
-    assert.ok(customerCategories.some((c) => c.id === service.category));
-    assert.match(service.sourceCell, /^[A-H][0-9]+$/);
+    const group = customerCategories.find((c) => c.id === service.category);
+    assert.ok(
+      group?.subcategories.some((sub) => sub.id === service.subcategory),
+    );
     if (service.pricingPending) {
       assert.equal(service.price, null);
       assert.throws(() => quote({ service: service.id }), /تعرفه/);
     }
   }
   assert.ok(customerServices.some((s) => s.name === "طراحی سایت"));
-  assert.ok(customerServices.some((s) => s.name === "تعمیرات تخصصی آیفون"));
+  assert.ok(customerServices.some((s) => s.name === "تعمیرات موبایل و تبلت"));
+  assert.equal(serviceName("pruning"), "هرس درختان");
   assert.equal(quote({ service: "home-clean" }).total, 390000);
 });
 
@@ -41,8 +46,8 @@ test("catalog and booking validation, persistence, and private data boundary", a
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const catalog = await (await fetch(base + "/api/services")).json();
-    assert.equal(catalog.services.length, 191);
-    assert.equal(catalog.categories.length, 20);
+    assert.equal(catalog.services.length, 646);
+    assert.equal(catalog.categories.length, 11);
     const booking = {
       ...testAddress,
       service: "home-clean",

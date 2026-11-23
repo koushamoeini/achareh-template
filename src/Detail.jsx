@@ -19,10 +19,19 @@ export default function Detail({
       </Empty>
     );
   const category = catalog.categories.find((c) => c.id === s.category);
+  const subcategory = category.subcategories?.find(
+    (sub) => sub.id === s.subcategory,
+  );
   return (
     <div className="container page-content">
       <Breadcrumb
-        items={[[category.name, catalogLink(category.id)], [s.name]]}
+        items={[
+          [category.name, catalogLink(category.id)],
+          ...(subcategory
+            ? [[subcategory.name, catalogLink(subcategory.id)]]
+            : []),
+          [s.name],
+        ]}
       />
       <div className="detail-layout">
         <div className="detail-main">
@@ -291,11 +300,14 @@ export default function Detail({
       <ServiceRow
         title="شاید این‌ها هم به کارتان بیاید"
         services={catalog.services.filter(
-          (x) => x.category === s.category && x.id !== s.id,
+          (x) =>
+            (s.subcategory
+              ? x.subcategory === s.subcategory
+              : x.category === s.category) && x.id !== s.id,
         )}
         favorites={favorites}
         toggleFavorite={toggleFavorite}
-        link={catalogLink(s.category)}
+        link={catalogLink(s.subcategory || s.category)}
       />
     </div>
   );

@@ -52,6 +52,16 @@ import {
   Minus,
   PackageCheck,
   CheckCheck,
+  PawPrint,
+  PartyPopper,
+  CarFront,
+  GraduationCap,
+  PaintRoller,
+  KeyRound,
+  Laptop,
+  Smartphone,
+  Camera,
+  Utensils,
 } from "lucide-react";
 const icons = {
   Moon,
@@ -106,6 +116,16 @@ const icons = {
   Minus,
   PackageCheck,
   CheckCheck,
+  PawPrint,
+  PartyPopper,
+  CarFront,
+  GraduationCap,
+  PaintRoller,
+  KeyRound,
+  Laptop,
+  Smartphone,
+  Camera,
+  Utensils,
 };
 export function Icon({ name, size = 20, ...props }) {
   const Component = icons[name] || Wrench;

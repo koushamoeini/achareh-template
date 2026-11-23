@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api, fa, normalize } from "./lib";
 import { Icon } from "./ui";
+import { matchesCategory } from "../shared/service-routes";
 
 export default function ProfessionalPanel({ catalog, user, logout }) {
   const [profile, setProfile] = useState({
@@ -37,7 +38,7 @@ export default function ProfessionalPanel({ catalog, user, logout }) {
   }, [attempt]);
   const visible = catalog.services.filter(
     (s) =>
-      (category === "all" || s.category === category) &&
+      matchesCategory(s, category) &&
       normalize(s.name).includes(normalize(query)),
   );
   const selected = catalog.services.filter((s) =>
@@ -120,11 +121,23 @@ export default function ProfessionalPanel({ catalog, user, logout }) {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                   >
-                    {catalog.categories.map((group) => (
-                      <option key={group.id} value={group.id}>
-                        {group.name}
-                      </option>
-                    ))}
+                    <option value="all">همه خدمات</option>
+                    {catalog.categories
+                      .filter((group) => group.id !== "all")
+                      .map((group) => (
+                        <optgroup key={group.id} label={group.name}>
+                          <option value={group.id}>
+                            همه خدمات {group.name}
+                          </option>
+                          {group.subcategories
+                            ?.filter((sub) => sub.count > 0)
+                            .map((sub) => (
+                              <option key={sub.id} value={sub.id}>
+                                {sub.name}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ))}
                   </select>
                 </div>
                 <p id="work-count" className="muted">

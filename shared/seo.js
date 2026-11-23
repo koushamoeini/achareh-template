@@ -1,7 +1,8 @@
-import { services, categories } from "../server/catalog.js";
 import {
   categoryIdForSlug,
   categoryPath,
+  catalogCategories,
+  matchesCategory,
   findService,
   servicePath,
 } from "./service-routes.js";
@@ -10,10 +11,12 @@ export const plumbingCopy = [
   "تعمیر لوله‌کشی، رفع نشتی آب و تعمیر شیرآلات از کارهایی است که بهتر است بعد از مشخص‌شدن محل خرابی و نوع اتصال قیمت‌گذاری شود. در این خدمت، بررسی لوله‌های در دسترس، اتصالات زیر سینک، شیرآلات و نشتی‌های قابل مشاهده انجام می‌شود.",
   "برای ثبت درخواست لوله‌کش، محل نشتی، نوع ساختمان و دسترسی به لوله را در توضیحات سفارش بنویسید. اگر کار به تعویض قطعه، تخریب دیوار یا بازسازی نیاز داشته باشد، این موارد خارج از اجرت پایه هستند و باید پیش از شروع هماهنگ شوند.",
 ];
-export const publicPaths = [
+export const publicPaths = ({ categories, services }) => [
   "/",
   "/services",
-  ...categories.filter((c) => c.id !== "all").map((c) => categoryPath(c.id)),
+  ...catalogCategories(categories)
+    .filter((c) => c.id !== "all" && c.count !== 0)
+    .map((c) => categoryPath(c.id)),
   ...services.filter((s) => !s.pricingPending).map((s) => servicePath(s.id)),
   "/help",
   "/about",
@@ -24,8 +27,10 @@ export const publicPaths = [
 ];
 export function seoFor(
   route,
-  { siteUrl = "http://127.0.0.1:3001", indexable = false } = {},
+  { siteUrl = "http://127.0.0.1:3001", indexable = false, catalog } = {},
 ) {
+  const { categories, services } = catalog;
+  const taxonomy = catalogCategories(categories);
   const origin = new URL(siteUrl).origin,
     url = new URL(route, origin),
     path = url.pathname;
@@ -93,27 +98,35 @@ export function seoFor(
   ) {
     const categoryKey = id
       ? categoryIdForSlug(categories, id)
-      : url.searchParams.get("category");
-    const category = categories.find(
+      : categoryIdForSlug(categories, url.searchParams.get("category"));
+    const category = taxonomy.find(
       (c) => c.id === categoryKey && c.id !== "all",
     );
     const entries = category
-      ? services.filter((s) => s.category === category.id)
+      ? services.filter((s) => matchesCategory(s, category.id))
       : [];
     title = category
       ? `${category.name}، فهرست تخصص‌ها`
       : "فهرست خدمات منزل و قیمت پایه";
-    description = category
-      ? `${category.name} در خانه‌یار، شامل ${entries
-          .slice(0, 3)
-          .map((s) => s.name)
-          .join("، ")}. شرح تخصص‌ها و شرایط ارائه هر خدمت را ببینید.`
-      : "دسته‌بندی خدمات خانه‌یار، از نظافت و تعمیرات خانه تا بازسازی و خدمات دیجیتال. تخصص مورد نیازتان را در فهرست پیدا کنید.";
+    description =
+      category && entries.length
+        ? `${category.name} در خانه‌یار، شامل ${entries
+            .slice(0, 3)
+            .map((s) => s.name)
+            .join("، ")}. شرح تخصص‌ها و شرایط ارائه هر خدمت را ببینید.`
+        : "دسته‌بندی خدمات خانه‌یار، از نظافت و تعمیرات خانه تا بازسازی و خدمات دیجیتال. تخصص مورد نیازتان را در فهرست پیدا کنید.";
     canonicalPath = categoryPath(category?.id);
     if (
       url.searchParams.has("q") ||
       url.searchParams.has("nearby") ||
-      (!id && Boolean(categoryKey && categoryKey !== "all" && !category))
+      url.searchParams.has("page") ||
+      category?.count === 0 ||
+      (!id &&
+        Boolean(
+          url.searchParams.get("category") &&
+          url.searchParams.get("category") !== "all" &&
+          !category,
+        ))
     )
       privatePage = true;
     if (category && !privatePage)

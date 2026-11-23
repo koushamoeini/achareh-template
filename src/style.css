@@ -681,7 +681,7 @@ html {
 }
 .category-shortcuts {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
   border-bottom: 1px solid var(--line);
   padding: 30px 10px 28px;
@@ -1204,6 +1204,44 @@ html {
   padding: 0 18px;
   margin-bottom: 15px;
 }
+.catalog-subcategories {
+  margin-block: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.catalog-subcategories h3 {
+  margin: 0 8px 6px;
+  font-size: 13px;
+}
+.catalog-subcategories > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.catalog-subcategories > a:hover,
+.catalog-subcategories > a[aria-current="page"] {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.catalog-subcategories small {
+  color: var(--muted);
+}
+.catalog-pagination {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-block: 24px;
+}
+.catalog-pagination > a {
+  min-height: 44px;
+}
 .catalog-sidebar > a {
   display: flex;
   align-items: center;
@@ -1278,8 +1316,13 @@ html {
 }
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+}
+@media (min-width: 1500px) {
+  .catalog-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .catalog-grid .service-photo {
   height: 150px;
@@ -2729,14 +2772,12 @@ legend {
     width: 10px;
   }
   .category-shortcuts {
-    display: flex;
-    overflow-x: auto;
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
     padding: 23px 0 20px;
     scrollbar-width: none;
   }
   .category-shortcuts > a {
-    flex: 0 0 76px;
     gap: 7px;
   }
   .shortcut-icon {

@@ -31,13 +31,17 @@ export function installProfessional(app, db, auth) {
   });
   app.put("/api/professional/profile", auth.professional, (req, res) => {
     const { city, specialties, accepting } = req.body ?? {};
+    const existing = read.get(req.user.id);
+    const previous = existing ? JSON.parse(existing.specialties) : [];
     if (
       !cities.includes(city) ||
       !Array.isArray(specialties) ||
       specialties.length < 1 ||
       specialties.length > 20 ||
       new Set(specialties).size !== specialties.length ||
-      !specialties.every((id) => knownServices.has(id)) ||
+      !specialties.every(
+        (id) => knownServices.has(id) || previous.includes(id),
+      ) ||
       typeof accepting !== "boolean"
     ) {
       return res

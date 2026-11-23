@@ -66,11 +66,12 @@ test("theme bootstrap is served under the existing strict CSP before styles", as
     /unsafe-inline|unsafe-eval/,
   );
 });
-test("each catalog service serves its own credited JPEG", async (t) => {
+test("each retained catalog photo serves its own credited JPEG", async (t) => {
   const request = await setup(t);
   const sources = new Set();
   const files = new Set();
   for (const { id, image } of services) {
+    if (!image) continue;
     const photo = servicePhotos[id];
     assert.ok(photo?.source, `Missing photo source for ${id}`);
     assert.ok(!sources.has(photo.source), `Repeated photo source for ${id}`);
@@ -85,7 +86,7 @@ test("each catalog service serves its own credited JPEG", async (t) => {
     assert.ok(!files.has(digest), `Repeated photo content for ${id}`);
     files.add(digest);
   }
-  assert.equal(files.size, Object.keys(servicePhotos).length);
+  assert.equal(files.size, 107);
   const html = await (await request("/service/plumbing")).text();
   assert.match(html, /src="\/images\/services\/plumbing\.jpg"/);
   assert.match(
@@ -104,7 +105,7 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
         /<loc>https:\/\/kmoeini.ir\/services\/[a-z-]+<\/loc>/g,
       ),
     ].length,
-    19,
+    85,
   );
   assert.doesNotMatch(sitemap, /category=/);
   assert.equal((await request("/does-not-exist")).status, 404);
@@ -118,7 +119,7 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
 test("all service categories use canonical paths and old filter links keep their search", async (t) => {
   const request = await setup(t);
   for (const [path, service] of [
-    ["plumbing", "plumbing"],
+    ["building-systems", "plumbing"],
     ["cleaning", "home-clean"],
     ["appliance-repair", "washer"],
   ]) {
@@ -153,6 +154,19 @@ test("all service categories use canonical paths and old filter links keep their
   assert.match(home, /property="og:site_name"/);
   assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
   assert.match(home, /href="\/services\/plumbing"/);
+});
+test("the Word catalog paginates service cards and keeps empty subcategories navigable", async (t) => {
+  const request = await setup(t);
+  const first = await (await request("/services/building")).text();
+  const second = await (await request("/services/building?page=2")).text();
+  assert.equal((first.match(/class="service-card"/g) || []).length, 24);
+  assert.equal((second.match(/class="service-card"/g) || []).length, 24);
+  assert.match(first, /href="\/services\/building\?page=2"/);
+  assert.match(first, /href="\/services\/painting"/);
+  const empty = await request("/services/tutoring");
+  assert.equal(empty.status, 200);
+  assert.equal(empty.headers.get("X-Robots-Tag"), "noindex,follow");
+  assert.match(await empty.text(), /فهرست خدمات این زیرگروه در حال تکمیل است/);
 });
 test("staging, search and private pages cannot be indexed; query strings cannot inject scripts", async (t) => {
   const request = await setup(t);

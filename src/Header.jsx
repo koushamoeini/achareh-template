@@ -10,7 +10,7 @@ export default function Header({ catalog, route }) {
   const { city, active: address, openPicker } = useLocation();
   const addressCity = address?.city || city || "تهران";
   const [open, setOpen] = useState(false),
-    [active, setActive] = useState("clean"),
+    [active, setActive] = useState("building"),
     [query, setQuery] = useState(""),
     [focused, setFocused] = useState(false);
   const menu = useRef(null),
@@ -48,7 +48,8 @@ export default function Header({ catalog, route }) {
       )
       .slice(0, 6) || [];
   const categories = catalog?.categories.filter((c) => c.id !== "all") || [];
-  const current = categories.find((c) => c.id === active);
+  const current = categories.find((c) => c.id === active) || categories[0];
+  const activeId = current?.id;
   return (
     <header className="site-header marketplace-header">
       <div className="header-main container">
@@ -148,6 +149,7 @@ export default function Header({ catalog, route }) {
               ref={trigger}
               className={`category-trigger ${open ? "selected" : ""}`}
               onClick={() => setOpen(!open)}
+              disabled={!current}
               aria-expanded={open}
               aria-controls="mega-menu"
             >
@@ -167,7 +169,7 @@ export default function Header({ catalog, route }) {
                       role="tab"
                       id={`tab-${c.id}`}
                       aria-controls="mega-panel"
-                      aria-selected={active === c.id}
+                      aria-selected={activeId === c.id}
                       key={c.id}
                       onMouseEnter={() => setActive(c.id)}
                       onFocus={() => setActive(c.id)}
@@ -196,45 +198,36 @@ export default function Header({ catalog, route }) {
                   className="mega-panel"
                   id="mega-panel"
                   role="tabpanel"
-                  aria-labelledby={`tab-${active}`}
+                  aria-labelledby={`tab-${activeId}`}
                 >
-                  <a className="mega-title" href={catalogLink(active)}>
+                  <a className="mega-title" href={catalogLink(activeId)}>
                     همه خدمات {current?.name}
                     <Icon name="ArrowLeft" size={17} />
                   </a>
                   <div className="mega-service-links">
-                    {catalog?.services
-                      .filter((s) => s.category === active)
-                      .map((s) => (
-                        <a key={s.id} href={servicePath(s.id)}>
-                          <Icon name={s.icon} />
-                          <span>
-                            {s.name}
-                            <small>{s.summary || s.description}</small>
-                          </span>
-                          <Icon name="ChevronLeft" size={14} />
-                        </a>
-                      ))}
-                  </div>
-                  <div className="mega-foot">
-                    <Icon name="Info" size={17} /> جزئیات و هزینه هر خدمت را پیش
-                    از ثبت سفارش ببینید.
+                    {current?.subcategories?.map((s) => (
+                      <a key={s.id} href={catalogLink(s.id)}>
+                        <Icon name={s.icon} />
+                        <span>{s.name}</span>
+                        <Icon name="ChevronLeft" size={14} />
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>
             )}
           </div>
           <nav aria-label="منوی اصلی">
-            <a href={catalogLink("clean")}>
+            <a href={catalogLink("housekeeping")}>
               <Icon name="Sparkles" size={16} /> نظافت منزل
             </a>
-            <a href={catalogLink("repair")}>
+            <a href={catalogLink("appliance-repair")}>
               <Icon name="Wrench" size={16} /> تعمیر لوازم
             </a>
-            <a href={catalogLink("install")}>
+            <a href={catalogLink("plumbing")}>
               <Icon name="Droplets" size={16} /> لوله‌کشی
             </a>
-            <a href={catalogLink("decor")}>
+            <a href={catalogLink("painting")}>
               <Icon name="Hammer" size={16} /> نقاشی و دکوراسیون
             </a>
             <a href="/help">

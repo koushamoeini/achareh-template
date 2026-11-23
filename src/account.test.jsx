@@ -87,7 +87,7 @@ it("lets a specialist filter the catalog and save a private work profile", async
   ).toBeTruthy();
   await interaction.selectOptions(
     await screen.findByLabelText("دسته تخصص"),
-    "digital",
+    "web-development",
   );
   await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");
   await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
@@ -108,7 +108,7 @@ it("direct checkout requires an account and preserves the chosen service in the 
   render(
     <AuthContext.Provider value={guest}>
       <Checkout
-        service={services[0]}
+        service={services.find((service) => service.id === "home-clean")}
         catalog={{ categories, services, cities, timeSlots }}
         city="تهران"
         setCity={() => {}}

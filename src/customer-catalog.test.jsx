@@ -10,15 +10,15 @@ it("shows the customer's digital specialties when filtering without fictional pr
   const { container } = render(
     <Catalog
       catalog={catalog}
-      params={new URLSearchParams("category=digital")}
+      params={new URLSearchParams("category=web-development")}
       city="تهران"
       favorites={[]}
       toggleFavorite={() => {}}
     />,
   );
-  expect(container.querySelectorAll(".service-card")).toHaveLength(9);
+  expect(container.querySelectorAll(".service-card")).toHaveLength(4);
   expect(screen.getByRole("link", { name: "طراحی سایت" })).toBeTruthy();
-  expect(screen.getAllByText("تعرفه در حال تکمیل")).toHaveLength(9);
+  expect(screen.getAllByText("تعرفه در حال تکمیل")).toHaveLength(4);
   expect(container.textContent).not.toContain("۰ تومان");
 });
 it("new specialty detail does not offer payment or unavailable booking", () => {

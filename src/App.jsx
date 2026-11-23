@@ -88,9 +88,11 @@ function AppShell({
     };
   }, []);
   useEffect(() => {
+    if (!catalog) return;
     const meta = seoFor(route, {
       siteUrl: initialSiteUrl,
       indexable: initialIndexable,
+      catalog,
     });
     document.title = meta.title;
     const setMeta = (name, content, property = false) => {
@@ -124,7 +126,7 @@ function AppShell({
     canonical.href = meta.canonical;
     const structured = document.getElementById("structured-data");
     if (structured) structured.textContent = JSON.stringify(meta.schema);
-  }, [route, initialSiteUrl, initialIndexable]);
+  }, [route, initialSiteUrl, initialIndexable, catalog]);
   const toggleFavorite = (id) =>
     setFavorites((old) => {
       const next = old.includes(id)

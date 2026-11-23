@@ -37,6 +37,8 @@ export function attachWeb(
   )
     throw Error("Indexing requires a real HTTPS SITE_URL.");
   const template = readFileSync(resolve(dist, "index.html"), "utf8");
+  const catalog = { categories, services, cities, timeSlots };
+  const sitemap = indexable ? publicPaths(catalog) : [];
   app.use(compression());
   app.get("/robots.txt", (req, res) =>
     res
@@ -49,7 +51,7 @@ export function attachWeb(
     res
       .type("application/xml")
       .send(
-        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${(indexable ? publicPaths : []).map((path) => `<url><loc>${escape(origin + path)}</loc></url>`).join("")}</urlset>`,
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemap.map((path) => `<url><loc>${escape(origin + path)}</loc></url>`).join("")}</urlset>`,
       ),
   );
   app.use(
@@ -93,8 +95,15 @@ export function attachWeb(
         req.path.replace(/\/+$/, "") +
           (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""),
       );
-    const meta = seoFor(req.originalUrl, { siteUrl: origin, indexable });
-    if (meta.status === 200 && req.path === "/services") {
+    const meta = seoFor(req.originalUrl, {
+      siteUrl: origin,
+      indexable,
+      catalog,
+    });
+    if (
+      meta.status === 200 &&
+      (req.path === "/services" || req.path.startsWith("/services/"))
+    ) {
       const pathname = new URL(meta.canonical).pathname;
       if (pathname !== req.path) {
         const params = new URL(req.originalUrl, origin).searchParams;
@@ -109,7 +118,6 @@ export function attachWeb(
     try {
       const nonce = res.locals.cspNonce;
       const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="${meta.robots}"><link rel="canonical" href="${escape(meta.canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(meta.siteName)}"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${escape(meta.canonical)}"><meta property="og:image" content="${escape(meta.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${escape(meta.image)}"><script id="structured-data" type="application/ld+json" nonce="${nonce}">${safeJSON(meta.schema)}</script>`;
-      const catalog = { categories, services, cities, timeSlots };
       const body = render(req.originalUrl, catalog, {
         siteUrl: origin,
         indexable,

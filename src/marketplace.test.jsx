@@ -89,14 +89,14 @@ describe("marketplace navigation", () => {
     const trigger = screen.getByRole("button", { name: /دسته‌بندی خدمات/ });
     await user.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    const repair = screen.getByRole("tab", { name: "تعمیر لوازم خانگی" });
+    const repair = screen.getByRole("tab", { name: "تعمیرات" });
     repair.focus();
     await waitFor(() =>
       expect(
         screen
-          .getByRole("link", { name: /تعمیر ماشین لباسشویی/ })
+          .getByRole("link", { name: /تعمیر لوازم خانگی/ })
           .getAttribute("href"),
-      ).toBe("/service/washer"),
+      ).toBe("/services/appliance-repair"),
     );
     await user.keyboard("{Escape}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -113,10 +113,10 @@ describe("marketplace navigation", () => {
     );
     expect(
       screen
-        .getByRole("link", { name: "لوله کشی آب سرد و گرم" })
+        .getByRole("link", { name: "لوله کشی ساختمان" })
         .getAttribute("href"),
     ).toBe(
-      `/service/${services.find((s) => s.name === "لوله کشی آب سرد و گرم").id}`,
+      `/service/${services.find((s) => s.name === "لوله کشی ساختمان").id}`,
     );
   });
   it("filters the selected category and sorts actual service prices", async () => {
@@ -125,7 +125,7 @@ describe("marketplace navigation", () => {
       <Catalog
         catalog={catalog}
         city="تهران"
-        params={new URLSearchParams("category=clean")}
+        params={new URLSearchParams("category=cleaning")}
         favorites={[]}
         toggleFavorite={() => {}}
       />,
@@ -135,9 +135,9 @@ describe("marketplace navigation", () => {
       "cheap",
     );
     expect(container.querySelector(".service-name").textContent).toBe(
-      "نظافت راه پله",
+      "نظافت راه پله و فضای مشاع",
     );
-    expect(container.querySelectorAll(".service-card")).toHaveLength(11);
+    expect(container.querySelectorAll(".service-card")).toHaveLength(20);
   });
 });
 describe("booking and payment", () => {
@@ -203,7 +203,7 @@ describe("booking and payment", () => {
     });
     render(
       <Checkout
-        service={services[0]}
+        service={services.find((service) => service.id === "home-clean")}
         catalog={catalog}
         city="تهران"
         setCity={() => {}}

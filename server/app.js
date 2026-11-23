@@ -6,7 +6,7 @@ import {
   createHash,
   timingSafeEqual,
 } from "node:crypto";
-import { categories, services } from "./catalog.js";
+import { categories, services, serviceName } from "./catalog.js";
 import { quote, cities, timeSlots } from "./pricing.js";
 import { createZarinpal } from "./zarinpal.js";
 import { protect } from "./security.js";
@@ -148,7 +148,7 @@ export function createApp(
       .get(row.id);
     return {
       ...order,
-      serviceName: services.find((s) => s.id === row.service)?.name,
+      serviceName: serviceName(row.service),
       remaining: row.total - row.deposit,
       payment: payment || null,
       location:
