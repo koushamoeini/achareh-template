@@ -103,9 +103,9 @@ it("lets a specialist filter the catalog and save a private work profile", async
   );
   await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");
   await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
-  await interaction.click(
-    screen.getByRole("checkbox", { name: "برای پذیرش کار آماده‌ام" }),
-  );
+  expect(
+    screen.queryByRole("checkbox", { name: "برای پذیرش کار آماده‌ام" }),
+  ).toBeNull();
   await interaction.click(
     screen.getByRole("button", { name: "ذخیره پروفایل" }),
   );

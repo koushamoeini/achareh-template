@@ -200,26 +200,82 @@
 .home-category-section .section-heading h2 {
   margin: 0;
 }
+.category-carousel {
+  display: grid;
+  grid-template-columns: clamp(130px, 14vw, 180px) minmax(0, 1fr);
+  align-items: stretch;
+  padding: 12px;
+  border-radius: 15px;
+  background: var(--brand);
+  color: #fff;
+}
+.category-carousel-intro {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.category-carousel-intro h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(15px, 1.45vw, 21px);
+}
+.category-carousel-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffffff17;
+  color: var(--gold);
+}
+.category-carousel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding-inline: 8px;
+  border-radius: 7px;
+  color: var(--brand);
+  background: var(--gold);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.category-carousel-link:hover {
+  background: var(--gold-hover);
+}
+.category-carousel-window {
+  position: relative;
+  min-width: 0;
+}
 .home-category-section .category-shortcuts {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   overscroll-behavior-inline: contain;
   scroll-snap-type: inline proximity;
-  scroll-padding-inline: 8px;
-  padding: 8px 8px 11px;
-  gap: 7px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  padding: 0;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+}
+.home-category-section .category-shortcuts::-webkit-scrollbar {
+  display: none;
 }
 .home-category-section .category-shortcuts > a {
-  flex: 0 0 clamp(105px, 13vw, 163px);
+  flex: 0 0 clamp(105px, 12vw, 152px);
   min-width: 0;
+  min-height: 141px;
   justify-content: center;
   scroll-snap-align: start;
-  padding: 10px 6px 7px;
-  border-radius: 9px;
+  padding: 10px 8px;
+  border-radius: 7px;
+  background: var(--panel, #fff);
+  color: var(--ink);
 }
 .home-category-section .category-shortcuts > a:hover {
   background: var(--surface);
@@ -245,16 +301,27 @@
   min-height: 0;
   white-space: normal;
 }
-.home-category-section .category-rail-actions .round-button {
+.home-category-section .category-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--panel-raised, #fff);
+  color: var(--ink);
+  box-shadow: 0 2px 8px #15203725;
 }
-.category-rail-actions .round-button:disabled {
-  opacity: 0.45;
-  cursor: default;
+.category-carousel-right {
+  inset-inline-start: 8px;
+}
+.category-carousel-left {
+  inset-inline-end: 8px;
+}
+.category-carousel-arrow:disabled {
+  visibility: hidden;
 }
 .home-page .offer-banner {
   border-inline-start: 5px solid var(--gold);
@@ -268,9 +335,6 @@
 }
 :root[data-theme="dark"] .home-hero > img {
   filter: brightness(0.81);
-}
-:root[data-theme="dark"] .home-category-section .category-shortcuts {
-  background: var(--panel);
 }
 :root[data-theme="dark"] :is(.service-card, .guide-grid > a):hover {
   border-color: var(--gold-line);
@@ -294,11 +358,10 @@
     margin-top: 25px;
   }
   .home-category-section .category-shortcuts {
-    gap: 5px;
-    padding-inline: 7px;
+    gap: 4px;
   }
   .home-category-section .category-shortcuts strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .home-category-section .shortcut-icon {
     width: 45px;
@@ -306,6 +369,33 @@
   }
   .home-category-section .shortcut-icon svg {
     width: 23px;
+  }
+}
+@media (max-width: 580px) {
+  .category-carousel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+    gap: 8px;
+  }
+  .category-carousel-intro {
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+    text-align: start;
+  }
+  .category-carousel-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+  .category-carousel-mark svg {
+    width: 21px;
+  }
+  .category-carousel-link {
+    margin-inline-start: auto;
+  }
+  .home-category-section .category-shortcuts > a {
+    min-height: 120px;
   }
 }
 .auth-icon,

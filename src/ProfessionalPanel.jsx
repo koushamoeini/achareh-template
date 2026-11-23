@@ -12,7 +12,7 @@ const tabs = [
     id: "specialties",
     label: "پروفایل کاری",
     icon: "BriefcaseBusiness",
-    description: "تخصص‌ها، شهر فعالیت و وضعیت پذیرش کار را مدیریت کنید.",
+    description: "تخصص‌ها و شهر فعالیت خود را مدیریت کنید.",
   },
   {
     id: "details",
@@ -57,7 +57,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [profile, setProfile] = useState({
     city: catalog.cities[0],
     specialties: [],
-    accepting: false,
+    accepting: true,
   });
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
@@ -176,20 +176,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                         ))}
                       </select>
                     </div>
-                    <label className="work-availability">
-                      <span>
-                        <strong>وضعیت پذیرش کار</strong>
-                        <small>برای پذیرش کار آماده‌ام</small>
-                      </span>
-                      <input
-                        type="checkbox"
-                        aria-label="برای پذیرش کار آماده‌ام"
-                        checked={profile.accepting}
-                        onChange={(e) =>
-                          update({ accepting: e.target.checked })
-                        }
-                      />
-                    </label>
                   </div>
                   <div className="work-picker">
                     <section

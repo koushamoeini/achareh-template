@@ -145,17 +145,17 @@
 .dashboard-specialties > .workspace-form {
   max-width: none;
 }
-.work-preferences,
 .work-filters,
 .work-picker {
   display: grid;
   gap: 14px;
 }
 .work-preferences {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: end;
   padding-block-end: 18px;
   border-block-end: 1px solid var(--line);
+}
+.work-preferences .work-field {
+  max-width: 300px;
 }
 .work-field {
   min-width: 0;
@@ -165,49 +165,6 @@
 .work-field > label {
   color: var(--muted);
   font-size: 13px;
-}
-.dashboard-specialties .work-availability {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 48px;
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 8px 11px;
-  cursor: pointer;
-}
-.work-availability small {
-  display: block;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.work-availability input {
-  appearance: none;
-  position: relative;
-  flex: 0 0 38px;
-  height: 22px;
-  border: 1px solid var(--muted);
-  border-radius: 100px;
-  cursor: pointer;
-}
-.work-availability input:checked {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--brand);
-}
-.work-availability input::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.work-availability input:checked::before {
-  inset-inline-start: 19px;
 }
 .work-picker {
   grid-template-columns: minmax(0, 1.65fr) minmax(190px, 1fr);
@@ -323,7 +280,6 @@
   }
 }
 @media (max-width: 500px) {
-  .work-preferences,
   .work-filters {
     grid-template-columns: minmax(0, 1fr);
   }
