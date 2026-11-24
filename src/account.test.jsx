@@ -92,11 +92,12 @@ it("lets a specialist filter the catalog and save a private work profile", async
     await screen.findByRole("heading", { name: "پنل متخصص" }),
   ).toBeTruthy();
   const results = await screen.findByRole("group", { name: "تخصص‌های کاری" });
-  expect(within(results).getAllByRole("checkbox")).toHaveLength(6);
-  await interaction.click(
-    screen.getByRole("button", { name: "نمایش تخصص‌های بیشتر" }),
+  expect(within(results).getAllByRole("checkbox")).toHaveLength(
+    services.length,
   );
-  expect(within(results).getAllByRole("checkbox")).toHaveLength(12);
+  expect(
+    screen.queryByRole("button", { name: "نمایش تخصص‌های بیشتر" }),
+  ).toBeNull();
   await interaction.selectOptions(
     screen.getByLabelText("دسته تخصص"),
     "web-development",

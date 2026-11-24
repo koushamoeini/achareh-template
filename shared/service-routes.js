@@ -16,6 +16,10 @@ const formerCategories = new Map(
     digital: "business",
     mobile: "mobile-repair",
     computer: "computer-repair",
+    "auto-repair": "automotive",
+    "car-wash": "auto-detailing",
+    "auto-accessories": "automotive",
+    "motorcycle-repair": "auto-mechanics",
   }),
 );
 

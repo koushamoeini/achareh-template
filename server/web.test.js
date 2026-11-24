@@ -105,7 +105,7 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
         /<loc>https:\/\/kmoeini.ir\/services\/[a-z-]+<\/loc>/g,
       ),
     ].length,
-    85,
+    87,
   );
   assert.doesNotMatch(sitemap, /category=/);
   assert.equal((await request("/does-not-exist")).status, 404);

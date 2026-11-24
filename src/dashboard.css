@@ -189,6 +189,11 @@
   pointer-events: none;
 }
 .work-results {
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -233,8 +238,7 @@
   color: var(--muted);
   cursor: default;
 }
-.work-results > p,
-.work-more {
+.work-results > p {
   margin: 8px;
 }
 .work-selection {

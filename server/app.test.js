@@ -15,7 +15,7 @@ import { quote } from "./pricing.js";
 
 test("customer specialties retain all source groups and never price an unconfigured specialty", () => {
   assert.equal(specialtySource.categoryCount, 10);
-  assert.equal(specialtySource.subcategoryCount, 76);
+  assert.equal(specialtySource.subcategoryCount, 78);
   assert.equal(specialtySource.specialtyCount, 646);
   assert.equal(new Set(customerServices.map((s) => s.id)).size, 646);
   assert.equal(customerCategories.length, 11);

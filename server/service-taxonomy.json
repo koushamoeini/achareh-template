@@ -2587,33 +2587,13 @@
       "icon": "CarFront",
       "subcategories": [
         {
-          "id": "auto-repair",
-          "name": "سرویس و تعمیر خودرو",
+          "id": "auto-suspension",
+          "name": "جلوبندی",
           "icon": "CarFront",
           "specialties": [
             {
               "id": "auto-repair-bc275fe106",
               "name": "تعمیر دیفرانسیل ماشین"
-            },
-            {
-              "id": "auto-repair-142880785b",
-              "name": "تعمیر و نصب چراغ خودرو"
-            },
-            {
-              "id": "auto-repair-bac6e9837c",
-              "name": "تعویض و تعمیر آینه خودرو"
-            },
-            {
-              "id": "auto-repair-e978276916",
-              "name": "تعویض شمع و وایر"
-            },
-            {
-              "id": "auto-repair-efd4dc8c82",
-              "name": "تعویض کامپیوتر خودرو"
-            },
-            {
-              "id": "auto-repair-9983a679fa",
-              "name": "سپرسازی و تعمیر سپر خودرو"
             },
             {
               "id": "auto-repair-2852ebb984",
@@ -2624,36 +2604,70 @@
               "name": "تعمیر لنت ترمز"
             },
             {
-              "id": "auto-repair-b34ceb1fff",
-              "name": "صافکاری و نقاشی خودرو"
+              "id": "auto-repair-ea86f79b74",
+              "name": "پنچرگیری و تعویض لاستیک"
+            }
+          ]
+        },
+        {
+          "id": "auto-electrical",
+          "name": "برق خودرو",
+          "icon": "CarFront",
+          "specialties": [
+            {
+              "id": "auto-repair-142880785b",
+              "name": "تعمیر و نصب چراغ خودرو"
+            },
+            {
+              "id": "auto-repair-efd4dc8c82",
+              "name": "تعویض کامپیوتر خودرو"
             },
             {
               "id": "auto-repair-d5393d8dc2",
               "name": "شارژ گاز کولر خودرو"
             },
             {
-              "id": "auto-repair-ba258d567b",
-              "name": "مکانیکی سیار"
-            },
-            {
               "id": "auto-repair-c6a39d2ab0",
               "name": "تعویض و تعمیر باتری ماشین"
+            },
+            {
+              "id": "auto-accessories-641d649588",
+              "name": "نئون خودرو"
+            },
+            {
+              "id": "auto-accessories-39c7b4c62b",
+              "name": "نصب gps"
+            },
+            {
+              "id": "auto-accessories-84cd2e6725",
+              "name": "نصب دزدگیر خودرو"
+            },
+            {
+              "id": "auto-accessories-30941c3b2a",
+              "name": "ساخت سوئیچ و ریموت"
+            },
+            {
+              "id": "auto-accessories-7e983888e7",
+              "name": "نصب سیستم صوتی خودرو"
+            }
+          ]
+        },
+        {
+          "id": "auto-mechanics",
+          "name": "مکانیک",
+          "icon": "CarFront",
+          "specialties": [
+            {
+              "id": "auto-repair-ba258d567b",
+              "name": "مکانیکی سیار"
             },
             {
               "id": "auto-repair-be6dc29eb0",
               "name": "حمل خودرو و یدک کش"
             },
             {
-              "id": "auto-repair-36ebabfbab",
-              "name": "کارشناس خودرو"
-            },
-            {
               "id": "auto-repair-362e404e69",
               "name": "تعویض روغن و فیلتر"
-            },
-            {
-              "id": "auto-repair-ea86f79b74",
-              "name": "پنچرگیری و تعویض لاستیک"
             },
             {
               "id": "auto-repair-95a690f2c3",
@@ -2662,12 +2676,51 @@
             {
               "id": "auto-repair-08264847c8",
               "name": "تعمیر موتور ماشین"
+            },
+            {
+              "id": "motorcycle-repair-f5370af273",
+              "name": "سرویس و تعمیر دوچرخه"
+            },
+            {
+              "id": "motorcycle-repair-012f69c72a",
+              "name": "تعمیر اسکوتر برقی"
+            },
+            {
+              "id": "motorcycle-repair-f30b35f359",
+              "name": "تعمیر موتور سیکلت"
             }
           ]
         },
         {
-          "id": "car-wash",
-          "name": "کارواش",
+          "id": "auto-body-paint",
+          "name": "صافکاری و نقاشی",
+          "icon": "CarFront",
+          "specialties": [
+            {
+              "id": "auto-repair-bac6e9837c",
+              "name": "تعویض و تعمیر آینه خودرو"
+            },
+            {
+              "id": "auto-repair-9983a679fa",
+              "name": "سپرسازی و تعمیر سپر خودرو"
+            },
+            {
+              "id": "auto-repair-b34ceb1fff",
+              "name": "صافکاری و نقاشی خودرو"
+            },
+            {
+              "id": "auto-repair-36ebabfbab",
+              "name": "کارشناس خودرو"
+            },
+            {
+              "id": "auto-accessories-aea442b806",
+              "name": "ترمیم شیشه ماشین"
+            }
+          ]
+        },
+        {
+          "id": "auto-detailing",
+          "name": "دیتیلینگ",
           "icon": "CarFront",
           "specialties": [
             {
@@ -2689,33 +2742,10 @@
             {
               "id": "car-wash-2149c23ade",
               "name": "کارواش"
-            }
-          ]
-        },
-        {
-          "id": "auto-accessories",
-          "name": "نصب لوازم خودرو",
-          "icon": "CarFront",
-          "specialties": [
-            {
-              "id": "auto-accessories-641d649588",
-              "name": "نئون خودرو"
-            },
-            {
-              "id": "auto-accessories-39c7b4c62b",
-              "name": "نصب gps"
             },
             {
               "id": "auto-accessories-fcd35e387e",
               "name": "تعمیر صندلی خودرو"
-            },
-            {
-              "id": "auto-accessories-aea442b806",
-              "name": "ترمیم شیشه ماشین"
-            },
-            {
-              "id": "auto-accessories-c1e4e314db",
-              "name": "تیونینگ خودرو"
             },
             {
               "id": "auto-accessories-897b9a27ba",
@@ -2726,39 +2756,23 @@
               "name": "تزئینات داخلی خودرو"
             },
             {
-              "id": "auto-accessories-84cd2e6725",
-              "name": "نصب دزدگیر خودرو"
-            },
-            {
               "id": "auto-accessories-eb3c6d8c97",
               "name": "نصب شیشه دودی خودرو"
-            },
-            {
-              "id": "auto-accessories-30941c3b2a",
-              "name": "ساخت سوئیچ و ریموت"
-            },
-            {
-              "id": "auto-accessories-7e983888e7",
-              "name": "نصب سیستم صوتی خودرو"
             }
           ]
         },
         {
-          "id": "motorcycle-repair",
-          "name": "سرویس و تعمیر موتور سیکلت",
+          "id": "auto-engine-tuning",
+          "name": "تنظیم موتور",
           "icon": "CarFront",
           "specialties": [
             {
-              "id": "motorcycle-repair-f5370af273",
-              "name": "سرویس و تعمیر دوچرخه"
+              "id": "auto-repair-e978276916",
+              "name": "تعویض شمع و وایر"
             },
             {
-              "id": "motorcycle-repair-012f69c72a",
-              "name": "تعمیر اسکوتر برقی"
-            },
-            {
-              "id": "motorcycle-repair-f30b35f359",
-              "name": "تعمیر موتور سیکلت"
+              "id": "auto-accessories-c1e4e314db",
+              "name": "تیونینگ خودرو"
             }
           ]
         }

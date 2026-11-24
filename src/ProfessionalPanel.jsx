@@ -52,7 +52,6 @@ const tabs = [
     description: "نمای پروفایل، امتیاز و نظر مشتریان را ببینید.",
   },
 ];
-const resultBatch = 6;
 
 export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [profile, setProfile] = useState({
@@ -62,7 +61,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   });
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
-  const [resultLimit, setResultLimit] = useState(resultBatch);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -221,7 +219,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                               placeholder="مثلاً طراحی سایت"
                               onChange={(e) => {
                                 setQuery(e.target.value);
-                                setResultLimit(resultBatch);
                               }}
                             />
                             <Icon name="Search" size={17} />
@@ -234,7 +231,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                             value={category}
                             onChange={(e) => {
                               setCategory(e.target.value);
-                              setResultLimit(resultBatch);
                             }}
                           >
                             <option value="all">همه خدمات</option>
@@ -262,9 +258,10 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                         role="group"
                         aria-label="تخصص‌های کاری"
                         aria-describedby="work-count"
+                        tabIndex={0}
                       >
                         {visible.length ? (
-                          visible.slice(0, resultLimit).map((s) => (
+                          visible.map((s) => (
                             <label key={s.id} className="work-result">
                               <input
                                 type="checkbox"
@@ -297,18 +294,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                           <p>تخصصی پیدا نشد.</p>
                         )}
                       </div>
-                      {visible.length > resultLimit && (
-                        <button
-                          type="button"
-                          className="text-link work-more"
-                          onClick={() =>
-                            setResultLimit(resultLimit + resultBatch)
-                          }
-                        >
-                          نمایش تخصص‌های بیشتر{" "}
-                          <Icon name="ChevronDown" size={16} />
-                        </button>
-                      )}
                     </section>
                     <aside className="work-selection">
                       <h3>تخصص‌های انتخاب‌شده</h3>
