@@ -102,7 +102,14 @@ export default function Info({ page, id }) {
   return (
     <div className="container page-content info-page">
       <Breadcrumb items={[[title]]} />
-      <h1>{title}</h1>
+      <header className="page-title">
+        <div>
+          <h1>{title}</h1>
+          {page === "help" && (
+            <p>از انتخاب خدمت تا پیگیری پرداخت؛ جواب سؤال‌های رایج اینجاست.</p>
+          )}
+        </div>
+      </header>
       {guide ? (
         <article className="guide-article">
           <img src={`/images/${guide.image}.jpg`} alt="" />
@@ -118,22 +125,17 @@ export default function Info({ page, id }) {
           </a>
         </article>
       ) : page === "help" ? (
-        <>
-          <p className="page-lead">
-            از انتخاب خدمت تا پیگیری پرداخت؛ جواب سؤال‌های رایج اینجاست.
-          </p>
-          <div className="faq-list">
-            {questions.map(([q, a]) => (
-              <details key={q}>
-                <summary>
-                  {q}
-                  <Icon name="Plus" size={18} />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </>
+        <div className="faq-list">
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <Icon name="Plus" size={18} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       ) : page === "terms" ? (
         <div className="prose">
           <h2>ماهیت پروژه</h2>

@@ -133,8 +133,12 @@ function IdentityQueue() {
 export default function AdminIdentity() {
   const { user, loading } = useAuth();
   return (
-    <main className="container page-content">
-      <h1>بررسی مدارک متخصص‌ها</h1>
+    <div className="container page-content">
+      <header className="page-title">
+        <div>
+          <h1>بررسی مدارک متخصص‌ها</h1>
+        </div>
+      </header>
       {loading ? (
         <p>در حال بررسی دسترسی…</p>
       ) : user?.identityReviewer ? (
@@ -142,6 +146,6 @@ export default function AdminIdentity() {
       ) : (
         <p>این بخش برای مدیران مجاز است.</p>
       )}
-    </main>
+    </div>
   );
 }

@@ -154,6 +154,18 @@ test("all service categories use canonical paths and old filter links keep their
   assert.match(home, /property="og:site_name"/);
   assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
   assert.match(home, /href="\/services\/plumbing"/);
+  assert.match(
+    home,
+    /href="\/services\/automotive"[^>]*>[\s\S]*?<strong>تعمیرات خودرو<\/strong>/,
+  );
+  const automotive = await request("/services/automotive");
+  assert.equal(automotive.status, 200);
+  const automotivePage = await automotive.text();
+  assert.match(automotivePage, /<h1>تعمیرات خودرو<\/h1>/);
+  assert.match(
+    automotivePage,
+    /<link rel="canonical" href="https:\/\/kmoeini\.ir\/services\/automotive"/,
+  );
 });
 test("the Word catalog paginates service cards and keeps empty subcategories navigable", async (t) => {
   const request = await setup(t);

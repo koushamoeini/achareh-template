@@ -22,6 +22,7 @@ import "./marketplace.css";
 import "./header.css";
 import "./workspace.css";
 import "./dashboard.css";
+import "./pages.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",

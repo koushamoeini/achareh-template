@@ -1,0 +1,95 @@
+:root {
+  --page-heading-size: clamp(22px, 2.35vw, 32px);
+  --page-heading-gap: clamp(14px, 2vw, 24px);
+  --page-panel-radius: 14px;
+  --page-panel: var(--panel, #fff);
+}
+
+.container.page-content {
+  padding-block: clamp(18px, 2.4vw, 32px) clamp(40px, 5vw, 72px);
+}
+.page-content .breadcrumb {
+  margin-block-end: var(--page-heading-gap);
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.page-content .breadcrumb > span {
+  color: var(--ink);
+}
+.page-content .page-title {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px var(--page-heading-gap);
+  margin-block-end: var(--page-heading-gap);
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--line);
+}
+.page-content
+  :is(.page-title, .detail-heading, .dashboard-heading, .auth-form-panel)
+  h1 {
+  margin-block: 0 4px;
+  font-size: var(--page-heading-size);
+  font-weight: 750;
+  letter-spacing: normal;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.page-content :is(.page-title, .detail-heading, .dashboard-heading) p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.page-content :is(.page-title, .detail-heading) {
+  color: var(--ink);
+}
+.page-content :is(.page-title, .detail-heading) p {
+  color: var(--muted);
+}
+.page-content .page-title > div,
+.page-content .detail-heading > div {
+  min-width: 0;
+}
+.page-content
+  :is(
+    .catalog-sidebar,
+    .booking-summary,
+    .checkout-panel,
+    .order-card,
+    .account-panel,
+    .dashboard-panel,
+    .dashboard-sidebar
+  ) {
+  border-radius: var(--page-panel-radius);
+  background: var(--page-panel);
+}
+.page-content
+  :is(.dashboard-heading, .detail-cover, .auth-stage, .guide-article > img),
+.home-page :is(.category-carousel, .home-hero) {
+  border-radius: var(--page-panel-radius);
+}
+.page-content .catalog-layout {
+  gap: var(--page-heading-gap);
+}
+.page-content .catalog-results {
+  min-width: 0;
+}
+.page-content .faq-list details {
+  border-radius: var(--page-panel-radius);
+  background: var(--page-panel);
+}
+.info-page :is(.prose, .guide-article) {
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--page-panel-radius);
+  background: var(--page-panel);
+}
+@media (max-width: 580px) {
+  .page-content .page-title .text-link {
+    font-size: 12px;
+  }
+  .page-content .detail-heading {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+}
