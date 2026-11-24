@@ -160,6 +160,58 @@ it("keeps specialist document uploads and work history in separate dashboard vie
   ).toBeTruthy();
   expect(screen.queryByLabelText("عکس شناسنامه")).toBeNull();
 });
+it("requires the specialty quiz before adding an examined specialty", async () => {
+  const interaction = userEvent.setup();
+  const specialist = {
+    id: "quiz-user",
+    name: "متخصص آزمون",
+    role: "professional",
+  };
+  const service = services.find((s) => s.id === "decor-61a95b9e73");
+  fetch.mockImplementation((url, options) => {
+    if (url === "/api/professional/profile")
+      return json({ profile: null, exams: [service.id] });
+    if (url === `/api/professional/exams/${service.id}`) {
+      if (options?.method === "POST")
+        return json({ correct: 10, total: 10, passed: true });
+      return json({
+        title: service.name,
+        version: "test",
+        questions: [
+          {
+            text: "سؤال نمونه",
+            options: ["پاسخ یک", "پاسخ دو", "پاسخ سه", "پاسخ چهار"],
+          },
+        ],
+      });
+    }
+    throw Error(`Unexpected request ${url}`);
+  });
+  render(
+    <AuthContext.Provider value={{ ...guest, user: specialist }}>
+      <Account role="professional" catalog={{ categories, services, cities }} />
+    </AuthContext.Provider>,
+  );
+  await interaction.type(
+    await screen.findByLabelText("جست‌وجوی تخصص"),
+    service.name,
+  );
+  await interaction.click(
+    screen.getByRole("checkbox", { name: /نقاشی ساختمان/ }),
+  );
+  expect(
+    await screen.findByRole("region", { name: "آزمون تخصصی" }),
+  ).toBeTruthy();
+  expect(screen.getByRole("checkbox", { name: /نقاشی ساختمان/ }).checked).toBe(
+    false,
+  );
+  await interaction.click(screen.getByRole("radio", { name: "پاسخ دو" }));
+  await interaction.click(screen.getByRole("button", { name: "ثبت پاسخ‌ها" }));
+  await screen.findByText("در آزمون قبول شدید");
+  expect(screen.getByRole("checkbox", { name: "نقاشی ساختمان" }).checked).toBe(
+    true,
+  );
+});
 it("saves customer details and keeps the request section connected to the catalog", async () => {
   const interaction = userEvent.setup();
   const user = {

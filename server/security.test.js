@@ -348,14 +348,17 @@ test("professional accounts manage their own profile apart from customer orders 
     ).status,
     201,
   );
-  assert.deepEqual(await (await other.request(route)).json(), {
-    profile: null,
-  });
+  const emptyProfile = await (await other.request(route)).json();
+  assert.equal(emptyProfile.profile, null);
+  assert.equal(emptyProfile.exams.length, 4);
   assert.equal(
     (await guest.request("/api/auth/login", credentials)).status,
     200,
   );
-  assert.deepEqual(await (await guest.request(route)).json(), { profile });
+  assert.deepEqual(
+    (await (await guest.request(route)).json()).profile,
+    profile,
+  );
 });
 const registration = {
   name: "کاربر حساب",

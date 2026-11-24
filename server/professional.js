@@ -1,5 +1,6 @@
 import { services } from "./catalog.js";
 import { cities } from "./pricing.js";
+import { installExams } from "./exams.js";
 
 const knownServices = new Set(services.map((service) => service.id));
 
@@ -13,6 +14,7 @@ export function installProfessional(app, db, auth) {
   const read = db.prepare(
     "SELECT city,specialties,accepting FROM professional_profiles WHERE user_id=?",
   );
+  const passed = installExams(app, db, auth);
   const save =
     db.prepare(`INSERT INTO professional_profiles (user_id,city,specialties,accepting)
     VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
@@ -27,6 +29,9 @@ export function installProfessional(app, db, auth) {
             accepting: !!row.accepting,
           }
         : null,
+      exams: services
+        .filter((s) => !passed(req.user.id, s.id))
+        .map((s) => s.id),
     });
   });
   app.put("/api/professional/profile", auth.professional, (req, res) => {
@@ -48,6 +53,15 @@ export function installProfessional(app, db, auth) {
         .status(400)
         .json({ error: "شهر و یک تا ۲۰ تخصص معتبر انتخاب کنید." });
     }
+    const missing = specialties.filter((id) => !passed(req.user.id, id));
+    if (missing.length)
+      return res
+        .status(409)
+        .json({
+          error:
+            "برای ثبت این تخصص‌ها ابتدا آزمون را با امتیاز بالاتر از ۷۰ درصد بگذرانید.",
+          exams: missing,
+        });
     save.run(req.user.id, city, JSON.stringify(specialties), Number(accepting));
     res.json({ profile: { city, specialties, accepting } });
   });

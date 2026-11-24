@@ -2,6 +2,61 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { startTestApp, testAddress } from "./test-support.js";
+import exams from "./specialty-exams.json" with { type: "json" };
+
+test("specialty exams require more than 70 percent and cannot be bypassed through profile saves", async (t) => {
+  const { client, db } = await startTestApp(t);
+  const specialist = client(),
+    other = client(),
+    customer = client();
+  const pro = await register(specialist, "51", "professional");
+  await register(other, "52", "professional");
+  await register(customer, "53", "customer");
+  for (const [service, exam] of Object.entries(exams)) {
+    const path = `/api/professional/exams/${service}`;
+    const profile = { city: "تهران", specialties: [service], accepting: true };
+    assert.equal(
+      (await put(specialist, "/api/professional/profile", profile)).status,
+      409,
+    );
+    assert.equal((await customer.request(path)).status, 403);
+    const questions = await (await specialist.request(path)).json();
+    assert.equal(questions.questions.length, 10);
+    assert.equal(questions.questions[0].answer, undefined);
+    const answers = exam.questions.map((q) => q.answer);
+    const seven = answers.map((a, i) => (i >= 7 ? (a + 1) % 4 : a));
+    const result = await specialist.request(path, {
+      version: exam.version,
+      answers: seven,
+    });
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).passed, false);
+    assert.equal(
+      (await specialist.request(path, { version: exam.version, answers }))
+        .status,
+      429,
+    );
+    db.prepare(
+      "UPDATE specialty_exam_results SET attempted_at=0 WHERE user_id=?",
+    ).run(pro.id);
+    const score = await (
+      await specialist.request(path, {
+        version: exam.version,
+        answers: answers.map((a, i) => (i >= 8 ? (a + 1) % 4 : a)),
+      })
+    ).json();
+    assert.equal(score.correct, 8);
+    assert.equal(score.passed, true);
+    assert.equal(
+      (await put(specialist, "/api/professional/profile", profile)).status,
+      200,
+    );
+    assert.equal(
+      (await put(other, "/api/professional/profile", profile)).status,
+      409,
+    );
+  }
+});
 
 async function register(browser, suffix, role) {
   const response = await browser.request("/api/auth/register", {
