@@ -6,6 +6,7 @@ import NearbyServices from "./NearbyServices";
 import { useAuth } from "./Auth";
 import { useLocation } from "./Location";
 import SponsoredAds from "./SponsoredAds";
+import HomeHero from "./HomeHero";
 export function ServiceRow({
   title,
   subtitle,
@@ -181,25 +182,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
   return (
     <>
       <div className="container home-page">
-        <section className="home-hero" aria-labelledby="home-title">
-          <div className="home-hero-copy">
-            <h1 id="home-title">چه کاری دارید؟</h1>
-            <p>
-              برای تعمیرات، نظافت، بازسازی یا کارهای دیجیتال، خدمت مورد نیازتان
-              را پیدا کنید.
-            </p>
-            <a className="button home-hero-action" href={catalogLink()}>
-              مشاهده همه خدمات <Icon name="ArrowLeft" size={19} />
-            </a>
-          </div>
-          <img
-            src="/images/home-workshop.jpg"
-            alt="آچار، چکش و متر روی سطح چوبی"
-            fetchPriority="high"
-            width="1200"
-            height="900"
-          />
-        </section>
+        <HomeHero />
         <SponsoredAds />
         <CategoryRail
           categories={catalog.categories}

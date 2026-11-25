@@ -1,5 +1,14 @@
 # Photography sources
 
+Homepage banners use the following Pexels photographs, resized and compressed.
+
+| Local file           | Source                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| banners/repair.jpg   | [Electrician Fixing an Opened Switchboard](https://www.pexels.com/photo/electrician-fixing-an-opened-switchboard-257736/)                       |
+| banners/cleaning.jpg | [Woman Cleaning the House](https://www.pexels.com/photo/woman-cleaning-the-house-6195198/)                                                      |
+| banners/painting.jpg | [Person Holding Paint Roller While Painting the Wall](https://www.pexels.com/photo/person-holding-paint-roller-while-painting-the-wall-994164/) |
+| banners/computer.jpg | [Opened Laptop Motherboard Close-Up View](https://www.pexels.com/photo/opened-laptop-motherboard-close-up-view-32602486/)                       |
+
 Service catalog photographs are listed by service ID in
 [`server/service-photos.json`](../../server/service-photos.json). The catalog
 files have been resized and compressed for web delivery. Wikimedia Commons
