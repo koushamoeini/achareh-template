@@ -81,7 +81,7 @@ it("lets a specialist filter the catalog and save a private work profile", async
     if (url !== "/api/professional/profile")
       throw Error(`Unexpected request: ${url}`);
     if (options?.method === "PUT") saved = JSON.parse(options.body);
-    return json({ profile: saved || null });
+    return json({ profile: saved || null, verification: "approved" });
   });
   render(
     <AuthContext.Provider value={{ ...guest, user: professional }}>
@@ -125,7 +125,8 @@ it("keeps specialist document uploads and work history in separate dashboard vie
   };
   const catalog = { categories, services, cities };
   fetch.mockImplementation((url) => {
-    if (url === "/api/professional/profile") return json({ profile: null });
+    if (url === "/api/professional/profile")
+      return json({ profile: null, verification: "approved" });
     if (url === "/api/professional/details")
       return json({
         hasNationalId: true,
@@ -171,7 +172,11 @@ it("requires the specialty quiz before adding an examined specialty", async () =
   const service = services.find((s) => s.id === "decor-61a95b9e73");
   fetch.mockImplementation((url, options) => {
     if (url === "/api/professional/profile")
-      return json({ profile: null, exams: [service.id] });
+      return json({
+        profile: null,
+        exams: [service.id],
+        verification: "approved",
+      });
     if (url === `/api/professional/exams/${service.id}`) {
       if (options?.method === "POST")
         return json({ correct: 10, total: 10, passed: true });
@@ -200,11 +205,14 @@ it("requires the specialty quiz before adding an examined specialty", async () =
   await interaction.click(
     screen.getByRole("checkbox", { name: /نقاشی ساختمان/ }),
   );
+  await interaction.click(
+    screen.getByRole("button", { name: "ذخیره پروفایل" }),
+  );
   expect(
     await screen.findByRole("region", { name: "آزمون تخصصی" }),
   ).toBeTruthy();
   expect(screen.getByRole("checkbox", { name: /نقاشی ساختمان/ }).checked).toBe(
-    false,
+    true,
   );
   await interaction.click(screen.getByRole("radio", { name: "پاسخ دو" }));
   await interaction.click(screen.getByRole("button", { name: "ثبت پاسخ‌ها" }));
@@ -290,7 +298,9 @@ it("registration accepts Persian mobile digits and returns to the intended check
     </AuthContext.Provider>,
   );
   await user.click(screen.getByRole("button", { name: "ساخت حساب" }));
-  await user.type(screen.getByLabelText("نام و نام خانوادگی"), "کاربر جدید");
+  await user.type(screen.getByLabelText("نام", { exact: true }), "کاربر");
+  await user.type(screen.getByLabelText("نام خانوادگی"), "جدید");
+  await user.type(screen.getByLabelText("کد ملی"), "0000000019");
   await user.type(screen.getByLabelText("شماره موبایل"), "۰۹۱۲۳۴۵۶۷۸۹");
   await user.type(screen.getByLabelText("رمز عبور"), "long-test-password");
   await user.click(screen.getByRole("checkbox"));

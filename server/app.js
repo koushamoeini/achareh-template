@@ -32,7 +32,7 @@ export function createApp(
     trustedProxy = false,
     smsSandbox = false,
     geocoder,
-    identityKey,
+    identityKey = databasePath === ":memory:" ? randomBytes(32) : undefined,
   } = {},
 ) {
   const origin = new URL(baseUrl).origin;
@@ -81,7 +81,11 @@ export function createApp(
         .get(hash, Date.now())?.hash || null
     );
   }
+  let identity;
   const auth = installAuth(app, db, {
+    identityAvailable:
+      Buffer.isBuffer(identityKey) && identityKey.length === 32,
+    registerIdentity: (id, values) => identity.register(id, values),
     production,
     smsSandbox:
       smsSandbox &&
@@ -100,10 +104,24 @@ export function createApp(
   });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   installLocation(app, db, auth, { geocoder });
+  identity = installIdentity(app, db, auth, identityKey);
+  app.use("/api", (req, res, next) => {
+    const user = auth.session(req);
+    if (
+      user?.role === "professional" &&
+      (/^\/professional\/(orders|exams)/.test(req.path) ||
+        (req.path === "/professional/profile" && req.method === "PUT") ||
+        req.path.startsWith("/workspace")) &&
+      !identity.approved(user.id)
+    )
+      return res.status(403).json({
+        error: "ابتدا مدارک هویتی خود را ارسال کنید و منتظر تأیید بمانید.",
+      });
+    next();
+  });
   installProfessional(app, db, auth);
   installAdvertising(app, db, auth);
   installAssignments(app, db, auth);
-  installIdentity(app, db, auth, identityKey);
   installWorkspace(app, db, auth);
   function authorize(req, res, next) {
     const user = auth.session(req);

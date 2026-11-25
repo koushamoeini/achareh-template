@@ -32,6 +32,12 @@ export function installProfessional(app, db, auth) {
       exams: services
         .filter((s) => !passed(req.user.id, s.id))
         .map((s) => s.id),
+      verification:
+        db
+          .prepare(
+            "SELECT review_state FROM specialist_details WHERE user_id=? AND national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents WHERE user_id=?)=2",
+          )
+          .get(req.user.id, req.user.id)?.review_state || "incomplete",
     });
   });
   app.put("/api/professional/profile", auth.professional, (req, res) => {
@@ -55,13 +61,11 @@ export function installProfessional(app, db, auth) {
     }
     const missing = specialties.filter((id) => !passed(req.user.id, id));
     if (missing.length)
-      return res
-        .status(409)
-        .json({
-          error:
-            "برای ثبت این تخصص‌ها ابتدا آزمون را با امتیاز بالاتر از ۷۰ درصد بگذرانید.",
-          exams: missing,
-        });
+      return res.status(409).json({
+        error:
+          "برای ثبت این تخصص‌ها ابتدا آزمون را با امتیاز بالاتر از ۷۰ درصد بگذرانید.",
+        exams: missing,
+      });
     save.run(req.user.id, city, JSON.stringify(specialties), Number(accepting));
     res.json({ profile: { city, specialties, accepting } });
   });

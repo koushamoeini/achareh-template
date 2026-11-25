@@ -153,7 +153,15 @@ export default function CustomerPanel({
       {(view) => {
         if (view === "addresses") return <AddressBook />;
         if (view === "requests")
-          return catalog && <WorkWorkspace catalog={catalog} user={user} />;
+          return (
+            catalog && (
+              <WorkWorkspace
+                catalog={catalog}
+                user={user}
+                initialService={params.get("service")}
+              />
+            )
+          );
         if (view === "history") return <Orders params={params} embedded />;
         return (
           <>

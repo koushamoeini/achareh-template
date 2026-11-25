@@ -11,13 +11,7 @@ const files = ["national-card", "birth-certificate"];
 const limit = 650_000;
 const error = (res, status, message) =>
   res.status(status).json({ error: message });
-const nationalIdValid = (id) => {
-  if (!/^\d{10}$/.test(id) || /^(\d)\1{9}$/.test(id)) return false;
-  const mod =
-    [...id.slice(0, 9)].reduce((sum, n, i) => sum + Number(n) * (10 - i), 0) %
-    11;
-  return Number(id[9]) === (mod < 2 ? mod : 11 - mod);
-};
+import { nationalIdValid } from "../shared/national-id.js";
 
 export function installIdentity(app, db, auth, key) {
   db.exec(`CREATE TABLE IF NOT EXISTS specialist_details (
@@ -36,9 +30,6 @@ export function installIdentity(app, db, auth, key) {
   const read = db.prepare("SELECT * FROM specialist_details WHERE user_id=?");
   const documentList = db.prepare(
     "SELECT kind FROM specialist_documents WHERE user_id=? ORDER BY kind",
-  );
-  const rateList = db.prepare(
-    "SELECT service,price FROM specialist_rates WHERE user_id=? ORDER BY service",
   );
   const documentContent = db.prepare(
     "SELECT contents FROM specialist_documents WHERE user_id=? ORDER BY kind",
@@ -73,7 +64,6 @@ export function installIdentity(app, db, auth, key) {
           ? row.review_state
           : "incomplete",
       uploadsAvailable: available,
-      rates: rateList.all(id),
     };
   }
   function revision(id, row) {
@@ -238,28 +228,19 @@ export function installIdentity(app, db, auth, key) {
     ).run(verification, req.params.id);
     res.json({ verification });
   });
-  app.put("/api/professional/rates", auth.professional, (req, res) => {
-    const { service, price } = req.body ?? {};
-    const id = req.user.id;
-    const profile = db
-      .prepare("SELECT specialties FROM professional_profiles WHERE user_id=?")
-      .get(id);
-    if (
-      typeof service !== "string" ||
-      !profile ||
-      !JSON.parse(profile.specialties).includes(service) ||
-      (price !== null &&
-        (!Number.isSafeInteger(price) || price < 1 || price > 1_000_000_000))
-    )
-      return error(res, 400, "تخصص و تعرفه معتبر وارد کنید.");
-    if (price === null)
-      db.prepare(
-        "DELETE FROM specialist_rates WHERE user_id=? AND service=?",
-      ).run(id, service);
-    else
-      db.prepare(
-        "INSERT INTO specialist_rates VALUES (?,?,?) ON CONFLICT(user_id,service) DO UPDATE SET price=excluded.price",
-      ).run(id, service, price);
-    res.json(rateList.all(id));
-  });
+  return {
+    approved: (id) => details(id).verification === "approved",
+    register: (id, { firstName, lastName, nationalId }) => {
+      if (!available) throw new Error("Identity encryption key unavailable.");
+      db.prepare("INSERT INTO specialist_details VALUES (?,?,?,?,?,?,?)").run(
+        id,
+        firstName,
+        lastName,
+        "",
+        0,
+        seal(nationalId, `${id}:identity`),
+        "pending",
+      );
+    },
+  };
 }

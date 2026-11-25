@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { rateLimit } from "express-rate-limit";
 import { latinDigits } from "../shared/location.js";
 import { installSmsSandbox } from "./sms-sandbox.js";
+import { nationalIdValid } from "../shared/national-id.js";
 const scrypt = promisify(scryptCallback),
   digest = (value) => createHash("sha256").update(value).digest("hex");
 const ttl = 30 * 86400000;
@@ -39,7 +40,13 @@ const dummy = await hashPassword("not-a-real-account-password");
 export function installAuth(
   app,
   db,
-  { production = false, smsSandbox = false, claimGuestOrders = () => {} } = {},
+  {
+    production = false,
+    smsSandbox = false,
+    claimGuestOrders = () => {},
+    registerIdentity,
+    identityAvailable = false,
+  } = {},
 ) {
   const sandbox = !production && smsSandbox;
   const verifySms = installSmsSandbox(app, sandbox);
@@ -161,10 +168,22 @@ export function installAuth(
     }),
   );
   app.post("/api/auth/register", signupLimit, async (req, res) => {
-    const { name, password, role = "customer" } = req.body ?? {},
+    const { firstName, lastName, password, role = "customer" } = req.body ?? {},
+      name =
+        typeof firstName === "string" && typeof lastName === "string"
+          ? firstName.trim() + " " + lastName.trim()
+          : "",
+      nationalId = latinDigits(req.body?.nationalId).trim(),
       phone = latinDigits(req.body?.phone).trim();
     if (
       !["customer", "professional"].includes(role) ||
+      [firstName, lastName].some(
+        (value) =>
+          typeof value !== "string" ||
+          value.trim().length < 2 ||
+          value.trim().length > 60,
+      ) ||
+      !nationalIdValid(nationalId) ||
       typeof name !== "string" ||
       name.trim().length < 3 ||
       name.trim().length > 100 ||
@@ -173,8 +192,12 @@ export function installAuth(
     )
       return res.status(400).json({
         error:
-          "نام کامل، شماره موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید.",
+          "نام، نام خانوادگی، کد ملی و موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید.",
       });
+    if (!identityAvailable)
+      return res
+        .status(503)
+        .json({ error: "ثبت اطلاعات هویتی موقتاً در دسترس نیست." });
     if (db.prepare("SELECT id FROM users WHERE phone=?").get(phone))
       return res.status(409).json({
         error: "با این اطلاعات ثبت‌نام ممکن نشد. اگر حساب دارید، وارد شوید.",
@@ -183,6 +206,7 @@ export function installAuth(
     const passwordHash = await hashPassword(password),
       id = randomUUID();
     try {
+      db.exec("BEGIN IMMEDIATE");
       db.prepare(
         "INSERT INTO users (id,name,phone,password_hash,created_at,role) VALUES (?,?,?,?,?,?)",
       ).run(
@@ -193,7 +217,14 @@ export function installAuth(
         new Date().toISOString(),
         role,
       );
+      registerIdentity(id, {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        nationalId,
+      });
+      db.exec("COMMIT");
     } catch (e) {
+      db.exec("ROLLBACK");
       if (e.code?.startsWith("ERR_SQLITE"))
         return res
           .status(409)

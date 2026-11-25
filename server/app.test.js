@@ -40,7 +40,7 @@ test("customer specialties retain all source groups and never price an unconfigu
 test("catalog and booking validation, persistence, and private data boundary", async () => {
   const dir = mkdtempSync(join(tmpdir(), "khaneyar-"));
   const path = join(dir, "test.sqlite");
-  const { app, db } = createApp(path);
+  const { app, db } = createApp(path, { identityKey: Buffer.alloc(32, 1) });
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.on("listening", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -72,6 +72,9 @@ test("catalog and booking validation, persistence, and private data boundary", a
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "کاربر آزمایشی",
+        firstName: "کاربر",
+        lastName: "آزمایشی",
+        nationalId: "0000000019",
         phone: "09123456789",
         password: "test-account-password",
       }),
@@ -112,7 +115,7 @@ test("catalog and booking validation, persistence, and private data boundary", a
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM bookings").get().n, 1);
     assert.equal((await fetch(base + "/api/bookings")).status, 404);
     db.close();
-    const reopened = createApp(path);
+    const reopened = createApp(path, { identityKey: Buffer.alloc(32, 1) });
     assert.equal(
       reopened.db
         .prepare("SELECT name FROM bookings WHERE id = ?")

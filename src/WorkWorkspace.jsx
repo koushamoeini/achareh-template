@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { api, fa, money } from "./lib";
+import { api, fa } from "./lib";
 import { Icon } from "./ui";
 import { ServicePicker } from "./SpecialistProfile";
 
 const statusNames = {
   open: "باز",
   hired: "در حال انجام",
+  awaiting_acceptance: "در انتظار پذیرش متخصص",
   awaiting_confirmation: "در انتظار تأیید مشتری",
   completed: "انجام شد",
   closed: "بسته",
@@ -145,11 +146,7 @@ export function SpecialistCard({ id }) {
       </p>
       {person.bio && <p className="workspace-text">{person.bio}</p>}
       <p>{person.specialties.join("، ")}</p>
-      {person.rates.map((r) => (
-        <p key={r.service}>
-          {r.serviceName} · {money(r.price)}
-        </p>
-      ))}
+
       <h4>
         {person.count
           ? `${fa(Number(person.average.toFixed(1)))} از ۵ · ${fa(person.count)} نظر`
@@ -241,6 +238,52 @@ function Conversation({ thread, user, onHire, onDone }) {
         {thread.partner} · {thread.title}
       </h3>
       {user.role === "professional" &&
+        data &&
+        !data.accepted &&
+        ["open", "awaiting_acceptance", "hired"].includes(thread.status) && (
+          <button
+            type="button"
+            className="button primary"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setError("");
+              try {
+                await write(`${url}/accept`, "PUT");
+                setData(await api(url));
+              } catch (e) {
+                setError(e.message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            پذیرش همکاری با مشتری
+          </button>
+        )}
+      {data?.contacts && (
+        <div className="workspace-contacts">
+          <h4>اطلاعات تماس پس از پذیرش دوطرفه</h4>
+          <p>
+            مشتری{" "}
+            <a href={`tel:${data.contacts.customer}`}>
+              <bdi>{data.contacts.customer}</bdi>
+            </a>
+          </p>
+          <p>
+            متخصص{" "}
+            <a href={`tel:${data.contacts.professional}`}>
+              <bdi>{data.contacts.professional}</bdi>
+            </a>
+          </p>
+        </div>
+      )}
+      {data && !data.contacts && (
+        <p className="muted">
+          شماره‌های تماس پس از پذیرش همکاری توسط هر دو طرف نمایش داده می‌شوند.
+        </p>
+      )}
+      {user.role === "professional" &&
         thread.status === "hired" &&
         thread.selected === thread.id && (
           <button
@@ -288,7 +331,7 @@ function Conversation({ thread, user, onHire, onDone }) {
                   }
                 }}
               >
-                انتخاب این متخصص
+                پذیرش همکاری با این متخصص
               </button>
             )}
         </>
@@ -324,7 +367,12 @@ function Conversation({ thread, user, onHire, onDone }) {
         ))}
       </ul>
       {data?.writable &&
-        ["open", "hired", "awaiting_confirmation"].includes(thread.status) && (
+        [
+          "open",
+          "awaiting_acceptance",
+          "hired",
+          "awaiting_confirmation",
+        ].includes(thread.status) && (
           <form className="workspace-form" onSubmit={submit}>
             <label>
               پیام
@@ -351,7 +399,7 @@ function Conversation({ thread, user, onHire, onDone }) {
   );
 }
 
-export default function WorkWorkspace({ catalog, user }) {
+export default function WorkWorkspace({ catalog, user, initialService }) {
   const customer = user.role === "customer";
   const [state, setState] = useState(null);
   const [active, setActive] = useState("");
@@ -420,7 +468,10 @@ export default function WorkWorkspace({ catalog, user }) {
             <input name="title" minLength={4} maxLength={100} required />
           </label>
           <div className="workspace-pair">
-            <ServicePicker services={catalog.services} />
+            <ServicePicker
+              services={catalog.services}
+              initialService={initialService}
+            />
           </div>
           <label>
             شهر
@@ -468,7 +519,11 @@ export default function WorkWorkspace({ catalog, user }) {
       {state && (
         <div className="workspace-grid">
           <section className="workspace-section">
-            <h3>{customer ? "درخواست‌های من" : "درخواست‌های باز مشتریان"}</h3>
+            <h3>
+              {customer
+                ? "درخواست‌های من"
+                : "کارهای در انتظار مرتبط با تخصص من"}
+            </h3>
             {!state.requests.length && <p>درخواستی برای نمایش وجود ندارد.</p>}
             {state.requests.map((w) => (
               <article className="workspace-tile" key={w.id}>
@@ -495,9 +550,12 @@ export default function WorkWorkspace({ catalog, user }) {
                   </button>
                 )}
                 {customer &&
-                  ["open", "hired", "awaiting_confirmation"].includes(
-                    w.status,
-                  ) && (
+                  [
+                    "open",
+                    "awaiting_acceptance",
+                    "hired",
+                    "awaiting_confirmation",
+                  ].includes(w.status) && (
                     <div className="workspace-actions">
                       {w.status === "awaiting_confirmation" && (
                         <button

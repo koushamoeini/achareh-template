@@ -43,12 +43,8 @@ export default function Catalog({
     );
     services = services.filter((s) => ids.has(s.id));
   }
-  if (sort === "cheap" || sort === "expensive")
-    services.sort((a, b) => {
-      if (a.price == null || b.price == null)
-        return Number(a.price == null) - Number(b.price == null);
-      return sort === "cheap" ? a.price - b.price : b.price - a.price;
-    });
+  if (sort === "name")
+    services.sort((a, b) => a.name.localeCompare(b.name, "fa"));
   const pageCount = Math.ceil(services.length / pageSize);
   const requestedPage = Number(params.get("page"));
   const page = Number.isSafeInteger(requestedPage)
@@ -158,8 +154,7 @@ export default function Catalog({
               onChange={(e) => setSort(e.target.value)}
             >
               <option value="popular">پیشنهاد خانه‌یار</option>
-              <option value="cheap">کمترین قیمت</option>
-              <option value="expensive">بیشترین قیمت</option>
+              <option value="name">ترتیب الفبا</option>
             </select>
             {query && (
               <a className="clear-search" href={catalogLink(category)}>

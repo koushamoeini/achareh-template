@@ -209,22 +209,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           link={catalogLink()}
           {...shared}
         />
-        <section className="offer-banner">
-          <div className="offer-ticket">
-            <Icon name="TicketPercent" size={34} />
-          </div>
-          <div>
-            <h2>۱۰٪ تخفیف سفارش آزمایشی</h2>
-            <p>تا سقف ۱۰۰ هزار تومان</p>
-          </div>
-          <div className="coupon-preview">
-            <small>کد تخفیف در مرحله رزرو</small>
-            <strong dir="ltr">KHANE10</strong>
-          </div>
-          <a href={catalogLink()} className="text-link">
-            انتخاب خدمت <Icon name="ArrowLeft" size={17} />
-          </a>
-        </section>
+
         <ServiceRow
           title="این روزها به کار می‌آید"
           services={["heating", "plumbing", "electric", "washer", "lights"]
@@ -272,17 +257,17 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
                 </small>
               </div>
             </a>
-            <a href="/guide/pricing">
+            <a href="/account?tab=requests">
               <img
                 src="/images/plumbing.jpg"
                 alt="تعمیرات شیرآلات"
                 loading="lazy"
               />
               <div>
-                <span>هزینه و سفارش</span>
-                <h3>قیمت پایه شامل چیست و چه چیزهایی جداست؟</h3>
+                <span>درخواست خدمت</span>
+                <h3>مسئله‌تان را مطرح کنید و با متخصص گفتگو کنید</h3>
                 <small>
-                  ۲ دقیقه مطالعه <Icon name="ArrowUpLeft" size={16} />
+                  ثبت درخواست <Icon name="ArrowUpLeft" size={16} />
                 </small>
               </div>
             </a>

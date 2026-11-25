@@ -60,11 +60,9 @@ export function seoFor(
     if (item.pricingPending) privatePage = true;
     title =
       item.id === "plumbing"
-        ? "تعمیر لوله‌کشی و رفع نشتی آب؛ شرح خدمات و هزینه"
-        : `${item.name}، ${item.pricingPending ? "آشنایی با تخصص" : "شرح خدمات و هزینه"}`;
-    description = item.pricingPending
-      ? `با تخصص ${item.name} در دسته ${item.summary} آشنا شوید.`
-      : `${item.summary}. شرح خدمت، هزینه پایه و شرایط ${item.name} را بررسی کنید.`;
+        ? "تعمیر لوله‌کشی و رفع نشتی آب؛ ثبت درخواست متخصص"
+        : `${item.name}، ثبت درخواست و گفتگو با متخصص`;
+    description = `درخواست ${item.name} را ثبت کنید، شرح مسئله را بنویسید و با متخصص‌های این حوزه گفتگو کنید.`;
     schema.push({
       "@type": "Service",
       name: item.name,

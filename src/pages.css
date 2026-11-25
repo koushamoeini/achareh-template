@@ -4,6 +4,21 @@
   --page-panel-radius: 14px;
   --page-panel: var(--panel, #fff);
 }
+.dashboard-nav a[aria-disabled="true"] {
+  color: var(--muted);
+  opacity: 0.65;
+  cursor: default;
+}
+.workspace-contacts {
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-line);
+  background: var(--gold-wash);
+}
+.workspace-contacts a {
+  text-decoration: underline;
+  font-weight: 650;
+}
 .page-content select,
 .sort-bar select {
   appearance: none;

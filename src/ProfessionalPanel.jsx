@@ -28,12 +28,6 @@ const tabs = [
     description: "مدارک را بارگذاری کنید و نتیجه بررسی را ببینید.",
   },
   {
-    id: "rates",
-    label: "تعرفه خدمات",
-    icon: "Wallet",
-    description: "برای تخصص‌های ثبت‌شده، قیمت پیشنهادی تعیین کنید.",
-  },
-  {
     id: "requests",
     label: "درخواست‌ها و گفتگو",
     icon: "MessageCircle",
@@ -70,13 +64,14 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [savedSpecialties, setSavedSpecialties] = useState([]);
   const [requiredExams, setRequiredExams] = useState([]);
   const [examService, setExamService] = useState(null);
+  const [verification, setVerification] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setReady(false);
     setError("");
     api("/professional/profile", { signal: controller.signal })
-      .then(({ profile: saved, exams = [] }) => {
+      .then(({ profile: saved, exams = [], verification: state }) => {
         if (controller.signal.aborted) return;
         if (saved) {
           setProfile(saved);
@@ -84,6 +79,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
         }
         setReady(true);
         setRequiredExams(exams);
+        setVerification(state || "incomplete");
       })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
@@ -107,10 +103,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   }
   function toggle(id) {
     const has = profile.specialties.includes(id);
-    if (!has && requiredExams.includes(id)) {
-      setExamService(id);
-      return;
-    }
     update({
       specialties: has
         ? profile.specialties.filter((value) => value !== id)
@@ -119,6 +111,11 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   }
   async function submit(event) {
     event.preventDefault();
+    const exam = profile.specialties.find((id) => requiredExams.includes(id));
+    if (exam) {
+      setExamService(exam);
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -141,14 +138,26 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
       user={user}
       title="پنل متخصص"
       path="/professional"
-      tabs={tabs}
-      tab={tab}
+      tabs={tabs.map((item) => ({
+        ...item,
+        disabled:
+          verification !== "approved" &&
+          !["details", "documents"].includes(item.id),
+      }))}
+      tab={
+        verification !== "approved" && !["details", "documents"].includes(tab)
+          ? "documents"
+          : tab
+      }
       logout={logout}
     >
       {(view) => {
-        if (["details", "documents", "rates"].includes(view))
+        if (verification === null)
+          return <p role="status">در حال دریافت وضعیت حساب…</p>;
+        if (["details", "documents"].includes(view))
           return (
             <SpecialistDetails
+              onUpdated={() => setAttempt((value) => value + 1)}
               key={view}
               view={view}
               specialties={catalog.services.filter((s) =>

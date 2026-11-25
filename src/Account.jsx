@@ -6,7 +6,9 @@ import ProfessionalPanel from "./ProfessionalPanel";
 import CustomerPanel from "./CustomerPanel";
 export function safeNext(value) {
   return typeof value === "string" &&
-    /^\/(?:booking\/[a-z-]+|orders|admin(?:\/orders)?)(?:\?[^#]*)?$/.test(value)
+    /^\/(?:account|booking\/[a-z0-9-]+|orders|admin(?:\/(?:orders|identity))?)(?:\?[^#]*)?$/.test(
+      value,
+    )
     ? value
     : "/account";
 }
@@ -56,14 +58,22 @@ export default function Account({
         setChallenge(pending);
         return;
       }
-      delete data.nationalId;
+      if (mode !== "register") delete data.nationalId;
+      else data.nationalId = digits(data.nationalId || "");
       if (smsSandbox) data.challengeId = challenge.challengeId;
       const result = await api(
         `/auth/${mode === "register" ? "register" : "login"}`,
         { method: "POST", body: JSON.stringify(data) },
       );
       setUser(result.user);
-      navigate(professional ? "/professional" : next);
+      const requestReturn =
+        params.get("tab") === "requests"
+          ? "/account?tab=requests" +
+            (params.get("service")
+              ? "&service=" + encodeURIComponent(params.get("service"))
+              : "")
+          : next;
+      navigate(professional ? "/professional" : requestReturn);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -129,7 +139,7 @@ export default function Account({
     );
   return (
     <div className="container page-content account-page">
-      <Breadcrumb items={[["???? ? ???????"]]} />
+      <Breadcrumb items={[["ورود و ثبت‌نام"]]} />
       <div className="auth-stage">
         <div className="auth-photo" aria-hidden="true">
           <img
@@ -208,15 +218,24 @@ export default function Account({
           <form onSubmit={submit} key={mode}>
             {mode === "register" && (
               <div className="form-group">
-                <label htmlFor="account-name">نام و نام خانوادگی</label>
+                <label htmlFor="account-name">نام</label>
                 <input
                   id="account-name"
-                  name="name"
-                  autoComplete="name"
+                  name="firstName"
+                  autoComplete="given-name"
                   required
-                  minLength={3}
-                  maxLength={100}
-                  placeholder="نام کامل شما"
+                  minLength={2}
+                  maxLength={60}
+                  placeholder="نام"
+                />
+                <label htmlFor="account-family">نام خانوادگی</label>
+                <input
+                  id="account-family"
+                  name="lastName"
+                  autoComplete="family-name"
+                  required
+                  minLength={2}
+                  maxLength={60}
                 />
               </div>
             )}
@@ -235,9 +254,11 @@ export default function Account({
                 placeholder="09123456789"
               />
             </div>
-            {smsSandbox && (
+            {(mode === "register" || smsSandbox) && (
               <div className="form-group">
-                <label htmlFor="national-id">کد ملی آزمایشی</label>
+                <label htmlFor="national-id">
+                  {mode === "register" ? "کد ملی" : "کد ملی آزمایشی"}
+                </label>
                 <input
                   id="national-id"
                   name="nationalId"
@@ -250,9 +271,12 @@ export default function Account({
                   pattern="[0-9۰-۹٠-٩]{10}"
                   aria-describedby="national-id-hint"
                 />
-                <small id="national-id-hint">
-                  برای تست، فقط این کد نمونه را وارد کنید: <bdi>0000000019</bdi>
-                </small>
+                {mode !== "register" && (
+                  <small id="national-id-hint">
+                    برای تست، فقط این کد نمونه را وارد کنید:{" "}
+                    <bdi>0000000019</bdi>
+                  </small>
+                )}
               </div>
             )}
             <div className="form-group">

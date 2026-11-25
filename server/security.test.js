@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
-import { startTestApp, testAddress } from "./test-support.js";
+import {
+  startTestApp,
+  testAddress,
+  approveSpecialist,
+} from "./test-support.js";
 
 test("assigned jobs stay private and reassignment preserves the original specialist's history", async (t) => {
   const { db, client } = await startTestApp(t);
@@ -17,7 +21,9 @@ test("assigned jobs stay private and reassignment preserves the original special
       password: "history-test-password",
     });
     assert.equal(response.status, 201);
-    return (await response.json()).user;
+    const user = (await response.json()).user;
+    if (role === "professional") approveSpecialist(db, user.id);
+    return user;
   }
   const customer = await register(owner, "09123456760", "customer");
   const manager = await register(admin, "09123456761", "customer");
@@ -281,7 +287,7 @@ test("only granted admins can publish campaigns and the public feed respects sch
 });
 
 test("professional accounts manage their own profile apart from customer orders and addresses", async (t) => {
-  const { client } = await startTestApp(t);
+  const { client, db } = await startTestApp(t);
   const customer = client(),
     professional = client(),
     other = client(),
@@ -311,7 +317,9 @@ test("professional accounts manage their own profile apart from customer orders 
     credentials,
   );
   assert.equal(registered.status, 201);
-  assert.equal((await registered.json()).user.role, "professional");
+  const registeredUser = (await registered.json()).user;
+  assert.equal(registeredUser.role, "professional");
+  approveSpecialist(db, registeredUser.id);
   assert.equal(
     (
       await guest.request("/api/auth/login", {

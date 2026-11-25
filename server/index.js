@@ -11,12 +11,11 @@ if (configuredIdentityKey && !/^[a-f0-9]{64}$/i.test(configuredIdentityKey))
 let identityKey = configuredIdentityKey
   ? Buffer.from(configuredIdentityKey, "hex")
   : undefined;
-if (
-  !identityKey &&
-  process.env.NODE_ENV !== "production" &&
-  process.argv.includes("--dev")
-) {
-  const path = "data/identity-dev.key";
+if (!identityKey) {
+  const path =
+    process.env.NODE_ENV === "production"
+      ? "data/identity.key"
+      : "data/identity-dev.key";
   try {
     writeFileSync(path, randomBytes(32), { flag: "wx", mode: 0o600 });
   } catch (error) {

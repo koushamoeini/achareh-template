@@ -1,6 +1,5 @@
 import React from "react";
 import { Icon } from "./ui";
-import { money } from "./lib";
 import { servicePath } from "../shared/service-routes";
 export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
   return (
@@ -41,15 +40,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
           <span>{s.duration || "با هماهنگی شما"}</span>
         </div>
         <div className="service-price">
-          <span>
-            {s.pricingPending ? (
-              <strong className="pending-price">تعرفه در حال تکمیل</strong>
-            ) : (
-              <>
-                از <strong>{money(s.price)}</strong>
-              </>
-            )}
-          </span>
+          <span>ثبت درخواست و گفتگو</span>
           <a href={servicePath(s.id)} aria-label={`جزئیات ${s.name}`}>
             <Icon name="ArrowLeft" size={19} />
           </a>

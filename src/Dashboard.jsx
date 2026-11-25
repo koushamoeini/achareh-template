@@ -45,10 +45,11 @@ export default function Dashboard({
           </div>
         </div>
         <nav className="dashboard-nav" aria-label="بخش‌های حساب کاربری">
-          {tabs.map(({ id, label, icon }) => (
+          {tabs.map(({ id, label, icon, disabled }) => (
             <a
               key={id}
-              href={`${path}?tab=${id}`}
+              href={disabled ? undefined : `${path}?tab=${id}`}
+              aria-disabled={disabled || undefined}
               aria-current={active.id === id ? "page" : undefined}
             >
               <Icon name={icon} size={19} />

@@ -28,7 +28,7 @@ test("production HTML contains plumbing content, clean links, canonical and hone
   assert.match(html, /<title>تعمیر لوله‌کشی و رفع نشتی آب/);
   assert.match(html, /تعمیر اتصالات قابل دسترس/);
   assert.match(html, /تعمیر لوله‌کشی، رفع نشتی آب/);
-  assert.match(html, /href="\/booking\/plumbing"/);
+  assert.match(html, /href="\/account\?tab=requests&amp;service=plumbing"/);
   assert.doesNotMatch(html, /href="#\//);
   assert.match(
     html,

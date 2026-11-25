@@ -18,7 +18,7 @@ it("shows the customer's digital specialties when filtering without fictional pr
   );
   expect(container.querySelectorAll(".service-card")).toHaveLength(4);
   expect(screen.getByRole("link", { name: "طراحی سایت" })).toBeTruthy();
-  expect(screen.getAllByText("تعرفه در حال تکمیل")).toHaveLength(4);
+  expect(screen.getAllByText("ثبت درخواست و گفتگو")).toHaveLength(4);
   expect(container.textContent).not.toContain("۰ تومان");
 });
 it("new specialty detail does not offer payment or unavailable booking", () => {
@@ -33,9 +33,10 @@ it("new specialty detail does not offer payment or unavailable booking", () => {
     />,
   );
   expect(
-    screen.getByRole("button", { name: "ثبت سفارش پس از تعیین تعرفه" })
-      .disabled,
-  ).toBe(true);
+    screen
+      .getByRole("link", { name: /ثبت درخواست این خدمت/ })
+      .getAttribute("href"),
+  ).toBe("/account?tab=requests&service=" + service.id);
   expect(
     container.querySelector(`a[href="/booking/${service.id}"]`),
   ).toBeNull();

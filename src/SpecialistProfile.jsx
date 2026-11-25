@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api, digits, money, normalize } from "./lib";
+import { api, digits, normalize } from "./lib";
 import { Icon } from "./ui";
 
 const docTypes = [
@@ -44,12 +44,11 @@ async function documentData(file) {
   }
 }
 
-export function SpecialistDetails({ specialties, loadingSpecialties, view }) {
+export function SpecialistDetails({ view, onUpdated }) {
   const [profile, setProfile] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [service, setService] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     api("/professional/details", { signal: controller.signal })
@@ -66,6 +65,7 @@ export function SpecialistDetails({ specialties, loadingSpecialties, view }) {
     try {
       await action();
       setNotice(message);
+      onUpdated?.();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -104,28 +104,6 @@ export function SpecialistDetails({ specialties, loadingSpecialties, view }) {
       input.value = "";
     }, "تصویر ذخیره شد.");
   }
-  function rate(e) {
-    e.preventDefault();
-    const values = new FormData(e.currentTarget);
-    const raw = digits(String(values.get("price")).trim());
-    run(async () => {
-      if (raw && !/^\d+$/.test(raw))
-        throw new Error("تعرفه را به تومان و با عدد وارد کنید.");
-      const rates = await api("/professional/rates", {
-        method: "PUT",
-        body: JSON.stringify({
-          service: values.get("service"),
-          price: raw ? Number(raw) : null,
-        }),
-      });
-      setProfile((old) => ({ ...old, rates }));
-    }, "تعرفه به‌روز شد.");
-  }
-  const rateService =
-    specialties.find((s) => s.id === service)?.id || specialties[0]?.id;
-  const currentRate = profile?.rates.find(
-    (r) => r.service === rateService,
-  )?.price;
   return (
     <div className="workspace-section dashboard-form-group">
       {error && (
@@ -212,6 +190,25 @@ export function SpecialistDetails({ specialties, loadingSpecialties, view }) {
                 <Icon name="ShieldCheck" size={21} />
                 <strong>{states[profile.verification]}</strong>
               </div>
+              {profile.verification !== "approved" && (
+                <p>
+                  پس از دریافت کارت ملی و شناسنامه و تأیید مدیر، انتخاب تخصص،
+                  آزمون و کارهای در انتظار فعال می‌شوند.
+                </p>
+              )}
+              <button
+                type="button"
+                className="text-link"
+                disabled={busy}
+                onClick={() =>
+                  run(
+                    async () => setProfile(await api("/professional/details")),
+                    "وضعیت بررسی به‌روز شد.",
+                  )
+                }
+              >
+                بررسی دوباره وضعیت احراز هویت
+              </button>
               {!profile.uploadsAvailable ? (
                 <p>بارگذاری مدارک هنوز فعال نشده است.</p>
               ) : (
@@ -266,69 +263,15 @@ export function SpecialistDetails({ specialties, loadingSpecialties, view }) {
               )}
             </section>
           )}
-          {view === "rates" &&
-            (loadingSpecialties ? (
-              <p>در حال دریافت تخصص‌ها…</p>
-            ) : specialties.length === 0 ? (
-              <div className="dashboard-empty">
-                <p>برای افزودن تعرفه، ابتدا یک تخصص ذخیره کنید.</p>
-                <a className="text-link" href="/professional?tab=specialties">
-                  ویرایش پروفایل کاری
-                </a>
-              </div>
-            ) : (
-              <section className="dashboard-rates">
-                <div className="dashboard-rate-list">
-                  {profile.rates
-                    .filter((r) => specialties.some((s) => s.id === r.service))
-                    .map((r) => (
-                      <p key={r.service}>
-                        {specialties.find((s) => s.id === r.service).name} ·{" "}
-                        {money(r.price)}
-                      </p>
-                    ))}
-                </div>
-                <form className="workspace-form" onSubmit={rate}>
-                  <label>
-                    تخصص
-                    <select
-                      name="service"
-                      value={rateService}
-                      onChange={(e) => setService(e.target.value)}
-                    >
-                      {specialties.map((s) => (
-                        <option value={s.id} key={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    تعرفه به تومان
-                    <input
-                      key={`${rateService}:${currentRate ?? ""}`}
-                      name="price"
-                      defaultValue={currentRate ?? ""}
-                      inputMode="numeric"
-                      maxLength={10}
-                      placeholder="خالی بگذارید تا تعرفه حذف شود"
-                    />
-                  </label>
-                  <button className="button secondary" disabled={busy}>
-                    ذخیره تعرفه
-                  </button>
-                </form>
-              </section>
-            ))}
         </>
       )}
     </div>
   );
 }
 
-export function ServicePicker({ services }) {
+export function ServicePicker({ services, initialService = "" }) {
   const [query, setQuery] = useState("");
-  const [id, setId] = useState("");
+  const [id, setId] = useState(initialService);
   const results = services
     .filter((s) => normalize(s.name).includes(normalize(query)))
     .slice(0, 30);

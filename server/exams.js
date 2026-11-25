@@ -54,11 +54,9 @@ export function installExams(app, db, auth) {
       const old = result.get(req.user.id, service, exam.version);
       if (old?.passed) return res.json({ ...old, passed: true });
       if (old && Date.now() - old.attemptedAt < 60000)
-        return res
-          .status(429)
-          .json({
-            error: "برای تلاش دوباره، یک دقیقه پس از آزمون قبلی صبر کنید.",
-          });
+        return res.status(429).json({
+          error: "برای تلاش دوباره، یک دقیقه پس از آزمون قبلی صبر کنید.",
+        });
       const correct = answers.filter(
         (a, i) => a === exam.questions[i].answer,
       ).length;

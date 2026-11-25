@@ -27,10 +27,12 @@ export function installAssignments(app, db, auth) {
   const candidates =
     db.prepare(`SELECT u.id,u.name FROM professional_profiles p JOIN users u ON u.id=p.user_id
     WHERE p.city=? AND p.accepting=1 AND u.role='professional'
+    AND EXISTS (SELECT 1 FROM specialist_details s WHERE s.user_id=p.user_id AND s.review_state='approved' AND s.national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents d WHERE d.user_id=s.user_id)=2)
     AND EXISTS (SELECT 1 FROM json_each(p.specialties) WHERE value=?) ORDER BY u.name,u.id`);
   const eligible =
     db.prepare(`SELECT 1 FROM professional_profiles p JOIN users u ON u.id=p.user_id
     WHERE p.user_id=? AND p.city=? AND p.accepting=1 AND u.role='professional'
+    AND EXISTS (SELECT 1 FROM specialist_details s WHERE s.user_id=p.user_id AND s.review_state='approved' AND s.national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents d WHERE d.user_id=s.user_id)=2)
     AND EXISTS (SELECT 1 FROM json_each(p.specialties) WHERE value=?)`);
   const current = db.prepare(
     "SELECT professional_id FROM order_assignments WHERE booking_id=? AND ended_at IS NULL",

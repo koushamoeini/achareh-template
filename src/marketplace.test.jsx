@@ -168,10 +168,12 @@ describe("marketplace navigation", () => {
     );
     await user.selectOptions(
       screen.getByRole("combobox", { name: "مرتب‌سازی خدمات" }),
-      "cheap",
+      "name",
     );
     expect(container.querySelector(".service-name").textContent).toBe(
-      "نظافت راه پله و فضای مشاع",
+      services
+        .filter((s) => s.category === "cleaning")
+        .sort((a, b) => a.name.localeCompare(b.name, "fa"))[0].name,
     );
     expect(container.querySelectorAll(".service-card")).toHaveLength(20);
   });
