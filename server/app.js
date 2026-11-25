@@ -18,6 +18,8 @@ import { installAdvertising } from "./advertising.js";
 import { installAssignments } from "./assignments.js";
 import { installIdentity } from "./identity.js";
 import { installWorkspace } from "./workspace.js";
+import { installWallet } from "./wallet.js";
+import { installDashboard } from "./dashboard.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -109,13 +111,13 @@ export function createApp(
     const user = auth.session(req);
     if (
       user?.role === "professional" &&
-      (/^\/professional\/(orders|exams)/.test(req.path) ||
+      (/^\/professional\/(orders|exams|wallet)/.test(req.path) ||
         (req.path === "/professional/profile" && req.method === "PUT") ||
         req.path.startsWith("/workspace")) &&
-      !identity.approved(user.id)
+      !identity.ready(user.id)
     )
       return res.status(403).json({
-        error: "ابتدا مدارک هویتی خود را ارسال کنید و منتظر تأیید بمانید.",
+        error: "ابتدا تصویر کارت ملی و شناسنامه را بارگذاری کنید.",
       });
     next();
   });
@@ -123,6 +125,8 @@ export function createApp(
   installAdvertising(app, db, auth);
   installAssignments(app, db, auth);
   installWorkspace(app, db, auth);
+  installWallet(app, db, auth, { gateway, origin });
+  installDashboard(app, db, auth, identity);
   function authorize(req, res, next) {
     const user = auth.session(req);
     if (user?.role === "professional")

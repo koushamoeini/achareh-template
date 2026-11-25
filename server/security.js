@@ -77,4 +77,5 @@ export function protect(
   });
   app.use("/api/bookings", limit(30, 60000));
   app.use("/api/payments", limit(30, 60000));
+  app.use("/api/wallet", limit(30, 60000));
 }

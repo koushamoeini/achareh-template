@@ -8,8 +8,8 @@ const docTypes = [
 ];
 const states = {
   incomplete: "اطلاعات و مدارک ناقص",
-  pending: "در انتظار بررسی مدارک",
-  approved: "مدارک تأیید شده",
+  received: "مدارک دریافت شد؛ دسترسی حساب فعال است",
+  approved: "مدارک دریافت شد؛ دسترسی حساب فعال است",
   rejected: "مدارک نیاز به اصلاح دارند",
 };
 async function documentData(file) {
@@ -190,10 +190,10 @@ export function SpecialistDetails({ view, onUpdated }) {
                 <Icon name="ShieldCheck" size={21} />
                 <strong>{states[profile.verification]}</strong>
               </div>
-              {profile.verification !== "approved" && (
+              {!["received", "approved"].includes(profile.verification) && (
                 <p>
-                  پس از دریافت کارت ملی و شناسنامه و تأیید مدیر، انتخاب تخصص،
-                  آزمون و کارهای در انتظار فعال می‌شوند.
+                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص، آزمون و کارهای
+                  در انتظار بلافاصله فعال می‌شوند.
                 </p>
               )}
               <button
@@ -203,11 +203,11 @@ export function SpecialistDetails({ view, onUpdated }) {
                 onClick={() =>
                   run(
                     async () => setProfile(await api("/professional/details")),
-                    "وضعیت بررسی به‌روز شد.",
+                    "وضعیت مدارک به‌روز شد.",
                   )
                 }
               >
-                بررسی دوباره وضعیت احراز هویت
+                به‌روزرسانی وضعیت مدارک
               </button>
               {!profile.uploadsAvailable ? (
                 <p>بارگذاری مدارک هنوز فعال نشده است.</p>

@@ -391,7 +391,7 @@ export function installWorkspace(app, db, auth) {
       city: person.city,
       bio: person.bio,
       experience: person.experience,
-      verified: person.review_state === "approved",
+      verified: false,
       specialties: specialties.map(serviceName),
       reviews,
       ...aggregate,

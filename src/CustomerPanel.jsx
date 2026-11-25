@@ -1,11 +1,19 @@
 import React, { useState } from "react";
 import Dashboard from "./Dashboard";
+import DashboardOverview from "./DashboardOverview";
 import { AddressBook } from "./Location";
 import { api } from "./lib";
 import Orders from "./Orders";
 import WorkWorkspace from "./WorkWorkspace";
 
 const tabs = [
+  {
+    id: "overview",
+    label: "پیشخوان",
+    icon: "LayoutGrid",
+    group: "خدمات من",
+    description: "خلاصه درخواست‌ها و گفتگوهای شما",
+  },
   {
     id: "details",
     label: "مشخصات حساب",
@@ -151,6 +159,7 @@ export default function CustomerPanel({
       logout={logout}
     >
       {(view) => {
+        if (view === "overview") return <DashboardOverview user={user} />;
         if (view === "addresses") return <AddressBook />;
         if (view === "requests")
           return (

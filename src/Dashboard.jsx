@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Icon } from "./ui";
+import { Brand, Icon } from "./ui";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Dashboard({
   user,
@@ -10,7 +11,9 @@ export default function Dashboard({
   logout,
   children,
 }) {
-  const active = tabs.find((item) => item.id === tab) || tabs[0];
+  const active =
+    tabs.find((item) => item.id === tab && !item.disabled) || tabs[0];
+  const [menuOpen, setMenuOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState("");
   const initials = user.name
@@ -19,6 +22,7 @@ export default function Dashboard({
     .slice(0, 2)
     .map((name) => [...name][0])
     .join("");
+  const workTabs = ["overview", "requests", "history", "reviews"];
   async function exit() {
     setLeaving(true);
     setError("");
@@ -31,62 +35,113 @@ export default function Dashboard({
     }
   }
   return (
-    <div className="container page-content dashboard">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-identity">
+    <div className="dashboard-shell">
+      <header className="dashboard-topbar">
+        <div className="dashboard-topbar-brand">
+          <Brand />
+          <span>{title}</span>
+        </div>
+        <div className="dashboard-topbar-tools">
+          <a className="dashboard-site-link" href="/">
+            بازگشت به سایت
+          </a>
+          <ThemeToggle />
           <span className="dashboard-avatar" aria-hidden="true">
             {initials}
           </span>
-          <div>
-            <strong>{user.name}</strong>
-            <small>
-              {user.role === "professional" ? "حساب متخصص" : "حساب مشتری"}
-            </small>
-          </div>
+          <button
+            type="button"
+            className="icon-button dashboard-menu-toggle"
+            aria-label="منوی حساب"
+            aria-controls="account-navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Icon name={menuOpen ? "X" : "Menu"} size={21} />
+          </button>
         </div>
-        <nav className="dashboard-nav" aria-label="بخش‌های حساب کاربری">
-          {tabs.map(({ id, label, icon, disabled }) => (
-            <a
-              key={id}
-              href={disabled ? undefined : `${path}?tab=${id}`}
-              aria-disabled={disabled || undefined}
-              aria-current={active.id === id ? "page" : undefined}
-            >
-              <Icon name={icon} size={19} />
-              <span>{label}</span>
-              <Icon name="ChevronLeft" size={14} />
-            </a>
-          ))}
-        </nav>
-        <button
-          className="dashboard-logout"
-          type="button"
-          disabled={leaving}
-          onClick={exit}
+      </header>
+      <div className="dashboard">
+        <aside
+          className={`dashboard-sidebar ${menuOpen ? "is-open" : ""}`}
+          id="account-navigation"
         >
-          <Icon name="LogOut" size={18} /> خروج از حساب
-        </button>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </aside>
-      <section className="dashboard-content" aria-labelledby="dashboard-title">
-        <header className="dashboard-heading">
-          <div>
-            <h1 id="dashboard-title">{title}</h1>
-            <p>{active.description}</p>
+          <div className="dashboard-identity">
+            <span className="dashboard-avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <div>
+              <strong>{user.name}</strong>
+              <small>
+                {user.role === "professional" ? "حساب متخصص" : "حساب مشتری"}
+              </small>
+            </div>
           </div>
-          <span className="dashboard-heading-icon">
-            <Icon name={active.icon} size={29} />
-          </span>
-        </header>
-        <div className="dashboard-panel">
-          <h2>{active.label}</h2>
-          {children(active.id)}
-        </div>
-      </section>
+          <nav className="dashboard-nav" aria-label="بخش‌های حساب کاربری">
+            {[
+              ["خدمات من", true],
+              ["حساب من", false],
+            ].map(([label, work]) => (
+              <div className="dashboard-nav-group" key={label}>
+                <p>{label}</p>
+                {tabs
+                  .filter((item) => workTabs.includes(item.id) === work)
+                  .map(({ id, label, icon, disabled }) => (
+                    <a
+                      key={id}
+                      href={disabled ? undefined : `${path}?tab=${id}`}
+                      aria-disabled={disabled || undefined}
+                      aria-current={active.id === id ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <Icon name={icon} size={19} />
+                      <span>{label}</span>
+                      {disabled && <Icon name="KeyRound" size={14} />}
+                    </a>
+                  ))}
+              </div>
+            ))}
+          </nav>
+          <a className="dashboard-help-link" href="/help">
+            <Icon name="Headphones" size={18} />
+            راهنمای استفاده
+          </a>
+          <button
+            className="dashboard-logout"
+            type="button"
+            disabled={leaving}
+            onClick={exit}
+          >
+            <Icon name="LogOut" size={18} /> خروج از حساب
+          </button>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </aside>
+        <section
+          className="dashboard-content"
+          aria-labelledby="dashboard-title"
+        >
+          <header className="dashboard-heading">
+            <div>
+              <h1 id="dashboard-title">
+                {active.id === "overview" ? `سلام، ${user.name}` : active.label}
+              </h1>
+              <p>{active.description}</p>
+            </div>
+            <span className="dashboard-heading-icon">
+              <Icon name={active.icon} size={25} />
+            </span>
+          </header>
+          <div
+            className={`dashboard-panel ${active.id === "overview" ? "dashboard-overview-panel" : ""}`}
+          >
+            {children(active.id)}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

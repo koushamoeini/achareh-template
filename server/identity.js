@@ -60,9 +60,7 @@ export function installIdentity(app, db, auth, key) {
       hasNationalId: Boolean(row?.national_id),
       documents,
       verification:
-        row?.national_id && documents.length === 2
-          ? row.review_state
-          : "incomplete",
+        row?.national_id && documents.length === 2 ? "received" : "incomplete",
       uploadsAvailable: available,
     };
   }
@@ -210,26 +208,10 @@ export function installIdentity(app, db, auth, key) {
     });
   });
   app.put("/api/admin/identity/:id", auth.identityReviewer, (req, res) => {
-    const verification = req.body?.verification;
-    if (
-      !available ||
-      !["approved", "rejected"].includes(verification) ||
-      details(req.params.id).verification === "incomplete"
-    )
-      return error(res, 400, "مدارک یا نتیجه بررسی معتبر نیست.");
-    if (req.body.revision !== revision(req.params.id, read.get(req.params.id)))
-      return error(
-        res,
-        409,
-        "مدارک تغییر کرده‌اند. پرونده را دوباره باز کنید.",
-      );
-    db.prepare(
-      "UPDATE specialist_details SET review_state=? WHERE user_id=?",
-    ).run(verification, req.params.id);
-    res.json({ verification });
+    return error(res, 410, "بررسی دستی مدارک در حال حاضر غیرفعال است.");
   });
   return {
-    approved: (id) => details(id).verification === "approved",
+    ready: (id) => details(id).verification === "received",
     register: (id, { firstName, lastName, nationalId }) => {
       if (!available) throw new Error("Identity encryption key unavailable.");
       db.prepare("INSERT INTO specialist_details VALUES (?,?,?,?,?,?,?)").run(

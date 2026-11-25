@@ -5,10 +5,26 @@ import { matchesCategory } from "../shared/service-routes";
 import { SpecialistDetails } from "./SpecialistProfile";
 import WorkWorkspace, { SpecialistCard } from "./WorkWorkspace";
 import Dashboard from "./Dashboard";
+import DashboardOverview from "./DashboardOverview";
+import SpecialistWallet from "./SpecialistWallet";
 import { ProfessionalOrders } from "./OrderHistory";
 import SpecialtyExam from "./SpecialtyExam";
 
 const tabs = [
+  {
+    id: "overview",
+    label: "پیشخوان",
+    icon: "LayoutGrid",
+    group: "فضای کاری",
+    description: "خلاصه فعالیت و کارهای شما",
+  },
+  {
+    id: "wallet",
+    label: "کیف پول",
+    icon: "Wallet",
+    group: "حساب من",
+    description: "موجودی و تراکنش‌های آزمایشی کیف پول",
+  },
   {
     id: "specialties",
     label: "پروفایل کاری",
@@ -25,7 +41,7 @@ const tabs = [
     id: "documents",
     label: "مدارک هویتی",
     icon: "IdCard",
-    description: "مدارک را بارگذاری کنید و نتیجه بررسی را ببینید.",
+    description: "کارت ملی و شناسنامه را برای فعال شدن دسترسی بارگذاری کنید.",
   },
   {
     id: "requests",
@@ -141,11 +157,12 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
       tabs={tabs.map((item) => ({
         ...item,
         disabled:
-          verification !== "approved" &&
-          !["details", "documents"].includes(item.id),
+          !["received", "approved"].includes(verification) &&
+          !["overview", "details", "documents"].includes(item.id),
       }))}
       tab={
-        verification !== "approved" && !["details", "documents"].includes(tab)
+        !["received", "approved"].includes(verification) &&
+        ![undefined, null, "overview", "details", "documents"].includes(tab)
           ? "documents"
           : tab
       }
@@ -154,6 +171,8 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
       {(view) => {
         if (verification === null)
           return <p role="status">در حال دریافت وضعیت حساب…</p>;
+        if (view === "overview") return <DashboardOverview user={user} />;
+        if (view === "wallet") return <SpecialistWallet />;
         if (["details", "documents"].includes(view))
           return (
             <SpecialistDetails

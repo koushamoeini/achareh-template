@@ -35,9 +35,9 @@ export function installProfessional(app, db, auth) {
       verification:
         db
           .prepare(
-            "SELECT review_state FROM specialist_details WHERE user_id=? AND national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents WHERE user_id=?)=2",
+            "SELECT 'received' AS verification FROM specialist_details WHERE user_id=? AND national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents WHERE user_id=?)=2",
           )
-          .get(req.user.id, req.user.id)?.review_state || "incomplete",
+          .get(req.user.id, req.user.id)?.verification || "incomplete",
     });
   });
   app.put("/api/professional/profile", auth.professional, (req, res) => {

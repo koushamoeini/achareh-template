@@ -158,7 +158,7 @@ const saveSpecialties = (browser) =>
     accepting: true,
   });
 
-test("identity documents require a dedicated reviewer and revisions cannot approve changed documents", async (t) => {
+test("both uploaded documents unlock work immediately while identity files stay private", async (t) => {
   const { db, client } = await startTestApp(t, {
     identityKey: randomBytes(32),
   });
@@ -203,7 +203,11 @@ test("identity documents require a dedicated reviewer and revisions cannot appro
     400,
   );
   assert.equal((await upload("national-card")).status, 200);
-  assert.equal((await upload("birth-certificate")).status, 200);
+  assert.equal((await saveSpecialties(specialist)).status, 403);
+  const complete = await upload("birth-certificate");
+  assert.equal(complete.status, 200);
+  assert.equal((await complete.json()).verification, "received");
+  assert.equal((await saveSpecialties(specialist)).status, 200);
   const before = db
     .prepare(
       "SELECT contents FROM specialist_documents WHERE kind='national-card'",
@@ -227,10 +231,11 @@ test("identity documents require a dedicated reviewer and revisions cannot appro
   assert.equal(identity.nationalId, "0123456797");
   const approve = (revision) =>
     put(reviewer, privatePath, { verification: "approved", revision });
-  assert.equal((await approve(identity.revision)).status, 200);
+  assert.equal((await approve(identity.revision)).status, 410);
   assert.equal((await saveSpecialties(specialist)).status, 200);
   assert.equal((await upload("national-card")).status, 200);
-  assert.equal((await approve(identity.revision)).status, 409);
+  assert.equal((await approve(identity.revision)).status, 410);
+  assert.equal((await saveSpecialties(specialist)).status, 200);
   const publicProfile = await (
     await visitor.request(`/api/workspace/specialists/${pro.id}`)
   ).json();

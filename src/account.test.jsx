@@ -85,11 +85,15 @@ it("lets a specialist filter the catalog and save a private work profile", async
   });
   render(
     <AuthContext.Provider value={{ ...guest, user: professional }}>
-      <Account role="professional" catalog={{ categories, services, cities }} />
+      <Account
+        role="professional"
+        params={new URLSearchParams({ tab: "specialties" })}
+        catalog={{ categories, services, cities }}
+      />
     </AuthContext.Provider>,
   );
   expect(
-    await screen.findByRole("heading", { name: "پنل متخصص" }),
+    await screen.findByRole("heading", { name: "پروفایل کاری" }),
   ).toBeTruthy();
   const results = await screen.findByRole("group", { name: "تخصص‌های کاری" });
   expect(within(results).getAllByRole("checkbox")).toHaveLength(
@@ -195,7 +199,11 @@ it("requires the specialty quiz before adding an examined specialty", async () =
   });
   render(
     <AuthContext.Provider value={{ ...guest, user: specialist }}>
-      <Account role="professional" catalog={{ categories, services, cities }} />
+      <Account
+        role="professional"
+        params={new URLSearchParams({ tab: "specialties" })}
+        catalog={{ categories, services, cities }}
+      />
     </AuthContext.Provider>,
   );
   await interaction.type(

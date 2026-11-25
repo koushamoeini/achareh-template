@@ -8,7 +8,6 @@ import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
 import AdminAds from "./AdminAds";
-import AdminIdentity from "./AdminIdentity";
 import { AdminAssignments, ProfessionalOrders } from "./OrderHistory";
 import { AuthProvider, useAuth } from "./Auth";
 import { LocationProvider, useLocation } from "./Location";
@@ -23,6 +22,7 @@ import "./header.css";
 import "./workspace.css";
 import "./dashboard.css";
 import "./pages.css";
+import "./dashboard-shell.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",
@@ -39,6 +39,11 @@ function AppShell({
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
     [page, id, extra] = path.split("/").filter(Boolean);
+  const dashboardPage = Boolean(
+    user &&
+    catalog &&
+    (professional ? page === "professional" : page === "account"),
+  );
   const load = () => {
     setError("");
     api("/services")
@@ -196,7 +201,7 @@ function AppShell({
       id === "orders" ? (
         <AdminAssignments />
       ) : id === "identity" ? (
-        <AdminIdentity />
+        <Info page="not-found" />
       ) : (
         <AdminAds />
       );
@@ -222,94 +227,95 @@ function AppShell({
       >
         رفتن به محتوای اصلی
       </a>
-      <Header catalog={catalog} route={route} />
+      {!dashboardPage && <Header catalog={catalog} route={route} />}
       <main id="main-content" tabIndex={-1}>
         {content}
       </main>
-      <footer className="site-footer">
-        <div className="container footer-top">
-          <Brand />
-          <button
-            className="button secondary back-top"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          >
-            بازگشت به بالا
-            <Icon name="ArrowUp" size={16} />
-          </button>
-        </div>
-        <div className="container footer-grid">
-          <div className="footer-about">
-            <h2>کارهای خانه، کمی ساده‌تر.</h2>
-            <p>
-              خدمت مورد نیازتان را پیدا کنید، هزینه و شرایط را ببینید و زمان
-              مناسب‌تان را انتخاب کنید.
-            </p>
-            <span className="footer-demo">
-              پروژه نمونه‌کار؛ خدمات و پرداخت آزمایشی
-            </span>
+      {!dashboardPage && (
+        <footer className="site-footer">
+          <div className="container footer-top">
+            <Brand />
+            <button
+              className="button secondary back-top"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            >
+              بازگشت به بالا
+              <Icon name="ArrowUp" size={16} />
+            </button>
           </div>
-          <div>
-            <h3>خانه‌یار</h3>
-            <a href="/about">درباره ما</a>
-            <a href="/help">راهنمای سفارش</a>
-            <a href="/terms">شرایط و حریم خصوصی</a>
-          </div>
-          <div>
-            <h3>دسترسی سریع</h3>
-            <a href="/services">همه خدمات</a>
-            <a href="/orders">سفارش‌های من</a>
-            <a href="/saved">خدمات ذخیره‌شده</a>
-            <a href="/professional">ورود و ثبت‌نام متخصص</a>
-            {user?.admin && <a href="/admin">مدیریت تبلیغات</a>}
-            {user?.admin && <a href="/admin/orders">ارجاع سفارش‌ها</a>}
-            {user?.identityReviewer && (
-              <a href="/admin/identity">بررسی مدارک متخصص‌ها</a>
-            )}
-          </div>
-          <div className="footer-payment">
-            <h3>پرداخت آزمایشی</h3>
-            <div>
-              <span className="zarinpal-mark">Z</span>
-              <strong>
-                زرین‌پال <small>Sandbox</small>
-              </strong>
+          <div className="container footer-grid">
+            <div className="footer-about">
+              <h2>کارهای خانه، کمی ساده‌تر.</h2>
+              <p>
+                خدمت مورد نیازتان را پیدا کنید، هزینه و شرایط را ببینید و زمان
+                مناسب‌تان را انتخاب کنید.
+              </p>
+              <span className="footer-demo">
+                پروژه نمونه‌کار؛ خدمات و پرداخت آزمایشی
+              </span>
             </div>
-            <p>
-              بدون برداشت وجه واقعی.
-              <br />
-              اطلاعات کارت در خانه‌یار دریافت نمی‌شود.
-            </p>
+            <div>
+              <h3>خانه‌یار</h3>
+              <a href="/about">درباره ما</a>
+              <a href="/help">راهنمای سفارش</a>
+              <a href="/terms">شرایط و حریم خصوصی</a>
+            </div>
+            <div>
+              <h3>دسترسی سریع</h3>
+              <a href="/services">همه خدمات</a>
+              <a href="/orders">سفارش‌های من</a>
+              <a href="/saved">خدمات ذخیره‌شده</a>
+              <a href="/professional">ورود و ثبت‌نام متخصص</a>
+              {user?.admin && <a href="/admin">مدیریت تبلیغات</a>}
+              {user?.admin && <a href="/admin/orders">ارجاع سفارش‌ها</a>}
+            </div>
+            <div className="footer-payment">
+              <h3>پرداخت آزمایشی</h3>
+              <div>
+                <span className="zarinpal-mark">Z</span>
+                <strong>
+                  زرین‌پال <small>Sandbox</small>
+                </strong>
+              </div>
+              <p>
+                بدون برداشت وجه واقعی.
+                <br />
+                اطلاعات کارت در خانه‌یار دریافت نمی‌شود.
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="container footer-bottom">
-          <span>خانه‌یار · نمونه‌کار مستقل بازار خدمات منزل</span>
-          <span>طراحی و توسعه برای وب فارسی</span>
-        </div>
-      </footer>
-      <nav className="mobile-bottom-nav" aria-label="ناوبری موبایل">
-        {[
-          ["/", "House", "خانه"],
-          ["/services", "LayoutGrid", "خدمات"],
-          ["/orders", "ClipboardList", "سفارش‌ها"],
-          ["/saved", "Bookmark", "ذخیره‌ها"],
-          [
-            professional ? "/professional" : "/account",
-            "UsersRound",
-            professional ? "پنل متخصص" : "حساب من",
-          ],
-        ].map(([href, icon, label]) => (
-          <a
-            className={
-              (href === "/" ? !page : path.startsWith(href)) ? "active" : ""
-            }
-            href={href}
-            key={href}
-          >
-            <Icon name={icon} size={21} />
-            <span>{label}</span>
-          </a>
-        ))}
-      </nav>
+          <div className="container footer-bottom">
+            <span>خانه‌یار · نمونه‌کار مستقل بازار خدمات منزل</span>
+            <span>طراحی و توسعه برای وب فارسی</span>
+          </div>
+        </footer>
+      )}
+      {!dashboardPage && (
+        <nav className="mobile-bottom-nav" aria-label="ناوبری موبایل">
+          {[
+            ["/", "House", "خانه"],
+            ["/services", "LayoutGrid", "خدمات"],
+            ["/orders", "ClipboardList", "سفارش‌ها"],
+            ["/saved", "Bookmark", "ذخیره‌ها"],
+            [
+              professional ? "/professional" : "/account",
+              "UsersRound",
+              professional ? "پنل متخصص" : "حساب من",
+            ],
+          ].map(([href, icon, label]) => (
+            <a
+              className={
+                (href === "/" ? !page : path.startsWith(href)) ? "active" : ""
+              }
+              href={href}
+              key={href}
+            >
+              <Icon name={icon} size={21} />
+              <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+      )}
     </>
   );
 }
