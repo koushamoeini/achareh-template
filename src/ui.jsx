@@ -1,8 +1,6 @@
 import React from "react";
 import {
   Moon,
-  Play,
-  Pause,
   Sun,
   LocateFixed,
   House,
@@ -74,8 +72,6 @@ import {
 } from "lucide-react";
 const icons = {
   Moon,
-  Play,
-  Pause,
   Sun,
   LocateFixed,
   House,

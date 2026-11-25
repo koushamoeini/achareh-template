@@ -35,7 +35,6 @@ const slides = [
 
 export default function HomeHero() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -54,13 +53,13 @@ export default function HomeHero() {
     };
   }, []);
   useEffect(() => {
-    if (paused || hovered || focused || reduced || hidden) return;
+    if (hovered || focused || reduced || hidden) return;
     const timer = setInterval(
       () => setActive((value) => (value + 1) % slides.length),
       5000,
     );
     return () => clearInterval(timer);
-  }, [paused, hovered, focused, reduced, hidden, active]);
+  }, [hovered, focused, reduced, hidden, active]);
   const slide = slides[active];
   return (
     <section
@@ -96,16 +95,6 @@ export default function HomeHero() {
               </button>
             ))}
           </div>
-          {!reduced && (
-            <button
-              className="hero-pause"
-              type="button"
-              aria-label={paused ? "ادامه نمایش خودکار" : "توقف نمایش خودکار"}
-              onClick={() => setPaused(!paused)}
-            >
-              <Icon name={paused ? "Play" : "Pause"} size={16} />
-            </button>
-          )}
         </div>
       </div>
       <div className="hero-image">

@@ -42,11 +42,9 @@ it("rotates through four service banners every five seconds and pauses on intera
       container.querySelectorAll(".hero-image img:not([hidden])"),
     ).toHaveLength(1);
   }
-  fireEvent.click(screen.getByRole("button", { name: "توقف نمایش خودکار" }));
-  act(() => vi.advanceTimersByTime(10000));
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-    "چه خدماتی نیاز دارید؟",
-  );
+  expect(
+    screen.queryByRole("button", { name: "توقف نمایش خودکار" }),
+  ).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /اسلاید 3/ }));
   expect(
     screen
