@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Header from "./Header";
+import ColorPreview from "./ColorPreview";
 import Home from "./Home";
 import Catalog from "./Catalog";
 import Detail from "./Detail";
@@ -217,6 +218,7 @@ function AppShell({
   else content = <Info page={page} id={id} />;
   return (
     <>
+      <ColorPreview />
       <a
         href="#main-content"
         className="skip-link"
