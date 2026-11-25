@@ -52,7 +52,8 @@ export function installDashboard(app, db, auth, identity) {
       ...(pro
         ? {
             balance: count(
-              "SELECT COALESCE(SUM(amount),0) AS n FROM wallet_ledger WHERE user_id=?",
+              "SELECT COALESCE((SELECT SUM(amount) FROM wallet_ledger WHERE user_id=?),0) - COALESCE((SELECT SUM(amount) FROM wallet_conversation_charges WHERE user_id=?),0) AS n",
+              user.id,
               user.id,
             ),
           }

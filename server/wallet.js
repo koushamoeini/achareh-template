@@ -22,9 +22,14 @@ export function installWallet(app, db, auth, { gateway, origin }) {
       sandbox: true,
       balance: db
         .prepare(
-          "SELECT COALESCE(SUM(amount),0) AS n FROM wallet_ledger WHERE user_id=?",
+          "SELECT COALESCE((SELECT SUM(amount) FROM wallet_ledger WHERE user_id=?),0) - COALESCE((SELECT SUM(amount) FROM wallet_conversation_charges WHERE user_id=?),0) AS n",
         )
-        .get(req.user.id).n,
+        .get(req.user.id, req.user.id).n,
+      charges: db
+        .prepare(
+          "SELECT c.conversation_id AS id,c.amount,c.created_at AS createdAt,w.title FROM wallet_conversation_charges c JOIN work_conversations t ON t.id=c.conversation_id JOIN work_requests w ON w.id=t.work WHERE c.user_id=? ORDER BY c.created_at DESC LIMIT 50",
+        )
+        .all(req.user.id),
       transactions: db
         .prepare(
           `SELECT id,amount,status,ref_id AS reference,created_at AS createdAt,authority

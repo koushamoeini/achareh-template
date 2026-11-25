@@ -278,9 +278,17 @@ function Conversation({ thread, user, onHire, onDone }) {
           </p>
         </div>
       )}
+      {data?.professionalPhone && !data.contacts && (
+        <div className="workspace-contacts">
+          <h4>شماره متخصص</h4>
+          <a href={`tel:${data.professionalPhone}`}>
+            <bdi>{data.professionalPhone}</bdi>
+          </a>
+        </div>
+      )}
       {data && !data.contacts && (
         <p className="muted">
-          شماره‌های تماس پس از پذیرش همکاری توسط هر دو طرف نمایش داده می‌شوند.
+          پس از تأیید متخصص، شماره او برای مشتری نمایش داده می‌شود.
         </p>
       )}
       {user.role === "professional" &&
@@ -503,7 +511,7 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
         <label className="workspace-form">
           شهر
           <select value={city} onChange={(e) => setCity(e.target.value)}>
-            <option value="">همه شهرها</option>
+            <option value="">شهر فعالیت من</option>
             {catalog.cities.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -516,6 +524,11 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
         </p>
       )}
       {!state && !error && <p>در حال دریافت درخواست‌ها…</p>}
+      {!customer && error.includes("موجودی کیف پول") && (
+        <a className="text-link" href="/professional?tab=wallet">
+          شارژ کیف پول
+        </a>
+      )}
       {state && (
         <div className="workspace-grid">
           <section className="workspace-section">
@@ -538,6 +551,16 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                     disabled={busy}
                     onClick={() =>
                       act(async () => {
+                        const existing = state.threads.find(
+                          (thread) => thread.work === w.id,
+                        );
+                        if (
+                          !existing &&
+                          !window.confirm(
+                            "برای شروع گفتگو، ۱۰٬۰۰۰ تومان از کیف پول آزمایشی شما کسر می‌شود. ادامه می‌دهید؟",
+                          )
+                        )
+                          return;
                         const { id } = await write(
                           `/workspace/requests/${w.id}/conversation`,
                           "POST",
@@ -546,7 +569,9 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                       })
                     }
                   >
-                    شروع گفتگو
+                    {state.threads.some((thread) => thread.work === w.id)
+                      ? "ادامه گفتگو"
+                      : "شروع گفتگو · ۱۰٬۰۰۰ تومان"}
                   </button>
                 )}
                 {customer &&

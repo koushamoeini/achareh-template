@@ -77,6 +77,7 @@ test("wallet isolates balances, validates top-ups and credits verified callbacks
   assert.deepEqual(await (await owner.request(path)).json(), {
     sandbox: true,
     balance: 0,
+    charges: [],
     transactions: [
       {
         ...db

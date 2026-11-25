@@ -232,6 +232,22 @@ test("requests, private chat and completed-work reviews are scoped to participan
   assert.equal(post.status, 201);
   const { id } = await post.json();
   const path = `/api/workspace/requests/${id}`;
+  db.prepare("UPDATE professional_profiles SET city=? WHERE user_id=?").run(
+    "کرج",
+    pro.id,
+  );
+  assert.equal(
+    (await (await specialist.request("/api/workspace")).json()).requests.length,
+    0,
+  );
+  assert.equal(
+    (await specialist.request(`${path}/conversation`, {})).status,
+    409,
+  );
+  db.prepare("UPDATE professional_profiles SET city=? WHERE user_id=?").run(
+    "تهران",
+    pro.id,
+  );
   const board = await (await specialist.request("/api/workspace")).json();
   assert.equal(board.requests[0].id, id);
   assert.equal(board.requests[0].customer, undefined);
@@ -256,8 +272,31 @@ test("requests, private chat and completed-work reviews are scoped to participan
     409,
   );
   const open = () => specialist.request(`${path}/conversation`, {});
+  assert.equal((await open()).status, 402);
+  db.prepare(
+    "INSERT INTO wallet_payments (id,user_id,amount,status,created_at) VALUES (?,?,?,'paid',?)",
+  ).run("test-credit", pro.id, 20000, Date.now());
+  db.prepare("INSERT INTO wallet_ledger VALUES (?,?,?,?)").run(
+    "test-credit",
+    pro.id,
+    20000,
+    Date.now(),
+  );
   const { id: conversation } = await (await open()).json();
   assert.equal((await (await open()).json()).id, conversation);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT COUNT(*) AS n FROM wallet_conversation_charges WHERE user_id=?",
+      )
+      .get(pro.id).n,
+    1,
+  );
+  assert.equal(
+    (await (await specialist.request("/api/professional/wallet")).json())
+      .balance,
+    10000,
+  );
   const chat = `/api/workspace/conversations/${conversation}`;
   assert.equal((await stranger.request(chat)).status, 404);
   assert.equal((await other.request(chat, { body: "private" })).status, 404);
@@ -274,9 +313,11 @@ test("requests, private chat and completed-work reviews are scoped to participan
     201,
   );
   assert.equal((await (await owner.request(chat)).json()).messages.length, 2);
-  assert.equal((await hire()).status, 200);
-  assert.equal((await (await owner.request(chat)).json()).contacts, null);
   assert.equal((await put(specialist, chat + "/accept", {})).status, 200);
+  const disclosed = await (await owner.request(chat)).json();
+  assert.equal(disclosed.professionalPhone, pro.phone);
+  assert.equal(disclosed.contacts, null);
+  assert.equal((await hire()).status, 200);
   const contacts = (await (await owner.request(chat)).json()).contacts;
   assert.equal(contacts.professional, pro.phone);
   assert.equal(

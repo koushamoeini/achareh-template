@@ -278,7 +278,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             [
               "ReceiptText",
               "هزینه را قبل از سفارش ببین",
-              "جزئیات قیمت و موارد خارج از خدمت مشخص است.",
+              "هزینه و جزئیات انجام کار را مستقیماً با متخصص هماهنگ کنید.",
             ],
             [
               "CalendarCheck",

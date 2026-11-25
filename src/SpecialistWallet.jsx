@@ -132,7 +132,7 @@ export default function SpecialistWallet() {
                 به‌روزرسانی
               </button>
             </div>
-            {data.transactions.length === 0 ? (
+            {data.transactions.length === 0 && !data.charges?.length ? (
               <div className="dashboard-empty-state">
                 <span>
                   <Icon name="ReceiptText" size={28} />
@@ -142,6 +142,20 @@ export default function SpecialistWallet() {
               </div>
             ) : (
               <ul className="wallet-transactions">
+                {(data.charges || []).map((charge) => (
+                  <li key={charge.id}>
+                    <div>
+                      <strong>− {money(charge.amount)}</strong>
+                      <small>شروع گفتگو · {charge.title}</small>
+                      <small>
+                        {new Date(charge.createdAt).toLocaleString("fa-IR", {
+                          timeZone: "Asia/Tehran",
+                        })}
+                      </small>
+                    </div>
+                    <span className="dashboard-status">کسر از کیف پول</span>
+                  </li>
+                ))}
                 {data.transactions.map((t) => (
                   <li key={t.id}>
                     <div>

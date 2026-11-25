@@ -40,6 +40,10 @@ export function installWorkspace(app, db, auth) {
     rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS workspace_reviews ON work_reviews(professional,created);
+  CREATE TABLE IF NOT EXISTS wallet_conversation_charges (
+    conversation_id TEXT PRIMARY KEY REFERENCES work_conversations(id),
+    user_id TEXT NOT NULL REFERENCES users(id), amount INTEGER NOT NULL CHECK(amount>0), created_at INTEGER NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS booking_reviews (
     booking TEXT PRIMARY KEY REFERENCES bookings(id), professional TEXT NOT NULL REFERENCES users(id),
     rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), comment TEXT NOT NULL, created TEXT NOT NULL
@@ -73,7 +77,7 @@ export function installWorkspace(app, db, auth) {
     FROM work_requests w WHERE w.customer=? ORDER BY w.created DESC LIMIT 100`);
   const board =
     db.prepare(`SELECT id,service,title,description,city,created,status FROM work_requests
-    WHERE status='open' AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=work_requests.service) ORDER BY created DESC LIMIT 100`);
+    WHERE status='open' AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) ORDER BY created DESC LIMIT 100`);
   const withService = (w) => ({
     ...w,
     serviceName: serviceName(w.service) || w.service,
@@ -142,30 +146,67 @@ export function installWorkspace(app, db, auth) {
       const existing = find.get(w.id, req.user.id);
       if (existing) return res.json(existing);
       if (w.status !== "open") return missing(res);
-      if (
-        !db
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        const already = find.get(w.id, req.user.id);
+        if (already) {
+          db.exec("COMMIT");
+          return res.json(already);
+        }
+        if (
+          !db
+            .prepare(
+              "SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=? AND p.city=?",
+            )
+            .get(req.user.id, w.service, w.city)
+        ) {
+          db.exec("ROLLBACK");
+          return fail(
+            res,
+            409,
+            "تخصص و شهر فعالیت شما باید با درخواست مطابقت داشته باشد.",
+          );
+        }
+        const opened = db
           .prepare(
-            "SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=?",
+            "SELECT COUNT(*) AS n FROM work_conversations WHERE professional=? AND created>=?",
           )
-          .get(req.user.id, w.service)
-      )
-        return fail(
-          res,
-          409,
-          "ابتدا تخصص‌های خود را در پروفایل کاری ذخیره کنید.",
-        );
-      const opened = db
-        .prepare(
-          "SELECT COUNT(*) AS n FROM work_conversations WHERE professional=? AND created>=?",
-        )
-        .get(req.user.id, new Date(Date.now() - 86400000).toISOString()).n;
-      if (opened >= 30)
-        return fail(res, 429, "سقف گفتگوی جدید امروز پر شده است.");
-      const id = randomUUID();
-      db.prepare(
-        "INSERT INTO work_conversations (id,work,professional,created) VALUES (?,?,?,?)",
-      ).run(id, w.id, req.user.id, now());
-      res.status(201).json({ id });
+          .get(req.user.id, new Date(Date.now() - 86400000).toISOString()).n;
+        if (opened >= 30) {
+          db.exec("ROLLBACK");
+          return fail(res, 429, "سقف گفتگوی جدید امروز پر شده است.");
+        }
+        const credit = db
+          .prepare(
+            "SELECT COALESCE(SUM(amount),0) AS n FROM wallet_ledger WHERE user_id=?",
+          )
+          .get(req.user.id).n;
+        const spent = db
+          .prepare(
+            "SELECT COALESCE(SUM(amount),0) AS n FROM wallet_conversation_charges WHERE user_id=?",
+          )
+          .get(req.user.id).n;
+        if (credit - spent < 10000) {
+          db.exec("ROLLBACK");
+          return fail(
+            res,
+            402,
+            "موجودی کیف پول برای شروع گفتگو کافی نیست. ابتدا کیف پول را شارژ کنید.",
+          );
+        }
+        const id = randomUUID();
+        db.prepare(
+          "INSERT INTO work_conversations (id,work,professional,created) VALUES (?,?,?,?)",
+        ).run(id, w.id, req.user.id, now());
+        db.prepare(
+          "INSERT INTO wallet_conversation_charges VALUES (?,?,?,?)",
+        ).run(id, req.user.id, 10000, Date.now());
+        db.exec("COMMIT");
+        res.status(201).json({ id });
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
     },
   );
   const canMessage = (t) =>
@@ -192,6 +233,11 @@ export function installWorkspace(app, db, auth) {
       writable: canMessage(t),
       accepted: Boolean(t.accepted),
       customerAccepted: t.selected === t.id && t.status !== "open",
+      professionalPhone:
+        t.accepted && req.user.id === t.customer
+          ? db.prepare("SELECT phone FROM users WHERE id=?").get(t.professional)
+              .phone
+          : null,
       contacts:
         t.accepted &&
         t.selected === t.id &&
