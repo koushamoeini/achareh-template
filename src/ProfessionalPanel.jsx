@@ -8,7 +8,6 @@ import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
 import SpecialistWallet from "./SpecialistWallet";
 import { ProfessionalOrders } from "./OrderHistory";
-import SpecialtyExam from "./SpecialtyExam";
 
 const tabs = [
   {
@@ -78,8 +77,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [savedSpecialties, setSavedSpecialties] = useState([]);
-  const [requiredExams, setRequiredExams] = useState([]);
-  const [examService, setExamService] = useState(null);
   const [verification, setVerification] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -87,14 +84,13 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
     setReady(false);
     setError("");
     api("/professional/profile", { signal: controller.signal })
-      .then(({ profile: saved, exams = [], verification: state }) => {
+      .then(({ profile: saved, verification: state }) => {
         if (controller.signal.aborted) return;
         if (saved) {
           setProfile(saved);
           setSavedSpecialties(saved.specialties);
         }
         setReady(true);
-        setRequiredExams(exams);
         setVerification(state || "incomplete");
       })
       .catch((e) => {
@@ -127,11 +123,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   }
   async function submit(event) {
     event.preventDefault();
-    const exam = profile.specialties.find((id) => requiredExams.includes(id));
-    if (exam) {
-      setExamService(exam);
-      return;
-    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -192,26 +183,6 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
         if (view === "reviews") return <SpecialistCard id={user.id} />;
         return (
           <div className="dashboard-specialties">
-            {examService && (
-              <SpecialtyExam
-                key={examService}
-                service={examService}
-                onClose={() => setExamService(null)}
-                onPassed={(id) => {
-                  setRequiredExams((old) =>
-                    old.filter((value) => value !== id),
-                  );
-                  setProfile((old) => ({
-                    ...old,
-                    specialties:
-                      old.specialties.includes(id) ||
-                      old.specialties.length >= 20
-                        ? old.specialties
-                        : [...old.specialties, id],
-                  }));
-                }}
-              />
-            )}
             {loading ? (
               <p role="status">در حال دریافت پروفایل…</p>
             ) : ready ? (
@@ -300,14 +271,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                                 }
                                 onChange={() => toggle(s.id)}
                               />
-                              <span>
-                                {s.name}
-                                {requiredExams.includes(s.id) && (
-                                  <small className="work-exam-required">
-                                    نیازمند آزمون تخصصی
-                                  </small>
-                                )}
-                              </span>
+                              <span>{s.name}</span>
                               <Icon
                                 name={
                                   profile.specialties.includes(s.id)

@@ -192,7 +192,7 @@ export function SpecialistDetails({ view, onUpdated }) {
               </div>
               {!["received", "approved"].includes(profile.verification) && (
                 <p>
-                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص، آزمون و کارهای
+                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و کارهای
                   در انتظار بلافاصله فعال می‌شوند.
                 </p>
               )}

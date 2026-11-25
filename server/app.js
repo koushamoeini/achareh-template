@@ -111,7 +111,7 @@ export function createApp(
     const user = auth.session(req);
     if (
       user?.role === "professional" &&
-      (/^\/professional\/(orders|exams|wallet)/.test(req.path) ||
+      (/^\/professional\/(orders|wallet)/.test(req.path) ||
         (req.path === "/professional/profile" && req.method === "PUT") ||
         req.path.startsWith("/workspace")) &&
       !identity.ready(user.id)

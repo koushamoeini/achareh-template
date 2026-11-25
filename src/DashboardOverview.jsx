@@ -59,7 +59,7 @@ export default function DashboardOverview({ user }) {
             <h2>یک قدم تا شروع فعالیت</h2>
             <p>
               تصویر کارت ملی و شناسنامه را بارگذاری کنید. سپس تخصص‌هایتان را
-              انتخاب کنید و در آزمون‌های مربوط شرکت کنید.
+              انتخاب کنید.
             </p>
           </div>
           <a className="button primary" href={`${path}?tab=documents`}>

@@ -358,7 +358,7 @@ test("professional accounts manage their own profile apart from customer orders 
   );
   const emptyProfile = await (await other.request(route)).json();
   assert.equal(emptyProfile.profile, null);
-  assert.equal(emptyProfile.exams.length, 4);
+  assert.equal(emptyProfile.exams, undefined);
   assert.equal(
     (await guest.request("/api/auth/login", credentials)).status,
     200,
