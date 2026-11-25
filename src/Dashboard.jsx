@@ -22,7 +22,17 @@ export default function Dashboard({
     .slice(0, 2)
     .map((name) => [...name][0])
     .join("");
-  const workTabs = ["overview", "requests", "history", "reviews"];
+  const groups =
+    user.role === "professional"
+      ? [
+          ["کار و سفارش", ["overview", "requests", "history", "reviews"]],
+          ["پروفایل حرفه‌ای", ["specialties", "details", "documents"]],
+          ["مالی", ["wallet"]],
+        ]
+      : [
+          ["خدمات من", ["overview", "requests", "history", "reviews"]],
+          ["حساب من", ["details", "addresses", "security"]],
+        ];
   async function exit() {
     setLeaving(true);
     setError("");
@@ -78,14 +88,11 @@ export default function Dashboard({
             </div>
           </div>
           <nav className="dashboard-nav" aria-label="بخش‌های حساب کاربری">
-            {[
-              ["خدمات من", true],
-              ["حساب من", false],
-            ].map(([label, work]) => (
+            {groups.map(([label, ids]) => (
               <div className="dashboard-nav-group" key={label}>
                 <p>{label}</p>
                 {tabs
-                  .filter((item) => workTabs.includes(item.id) === work)
+                  .filter((item) => ids.includes(item.id))
                   .map(({ id, label, icon, disabled }) => (
                     <a
                       key={id}
