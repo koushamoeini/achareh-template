@@ -125,7 +125,7 @@ function AccountForm({ user, setUser, security }) {
         </div>
       )}
       <button className="button primary" disabled={busy}>
-        {security ? "ذخیره رمز جدید" : "ذخیره مشخصات"}
+        {busy ? "در حال ذخیره…" : security ? "ذخیره رمز جدید" : "ذخیره مشخصات"}
       </button>
       {error && (
         <p className="error" role="alert">

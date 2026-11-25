@@ -47,24 +47,34 @@ export function saveOrder(order) {
 export const savedToken = (id) =>
   readSaved("khaneyar-orders", []).find((x) => x.id === id)?.token;
 export async function api(path, { token, ...options } = {}) {
-  const response = await fetch(`/api${path}`, {
-    credentials: "same-origin",
-    ...options,
-    ...(["POST", "PATCH", "PUT", "DELETE"].includes(
-      options.method?.toUpperCase(),
-    ) && options.body == null
-      ? { body: "{}" }
-      : {}),
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-  });
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(result.error || "ارتباط برقرار نشد. دوباره تلاش کنید.");
-  return result;
+  const mutation = ["POST", "PATCH", "PUT", "DELETE"].includes(
+    options.method?.toUpperCase(),
+  );
+  if (mutation && typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent("app-action", { detail: 1 }));
+  try {
+    const response = await fetch(`/api${path}`, {
+      credentials: "same-origin",
+      ...options,
+      ...(["POST", "PATCH", "PUT", "DELETE"].includes(
+        options.method?.toUpperCase(),
+      ) && options.body == null
+        ? { body: "{}" }
+        : {}),
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+    });
+    const result = await response.json();
+    if (!response.ok)
+      throw new Error(result.error || "ارتباط برقرار نشد. دوباره تلاش کنید.");
+    return result;
+  } finally {
+    if (mutation && typeof window !== "undefined")
+      window.dispatchEvent(new CustomEvent("app-action", { detail: -1 }));
+  }
 }
 export function navigate(path) {
   window.history.pushState({}, "", path);

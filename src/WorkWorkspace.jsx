@@ -385,7 +385,7 @@ function Conversation({ thread, user, onHire, onDone }) {
               />
             </label>
             <button className="button primary" disabled={busy || !draft.trim()}>
-              ارسال پیام
+              {busy ? "در حال ارسال پیام…" : "ارسال پیام"}
             </button>
           </form>
         )}

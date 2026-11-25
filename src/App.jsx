@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Header from "./Header";
 import ColorPreview from "./ColorPreview";
+import ActionProgress from "./ActionProgress";
 import Home from "./Home";
 import Catalog from "./Catalog";
 import Detail from "./Detail";
@@ -219,6 +220,7 @@ function AppShell({
   return (
     <>
       <ColorPreview />
+      <ActionProgress />
       <a
         href="#main-content"
         className="skip-link"

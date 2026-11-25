@@ -49,6 +49,7 @@ export function SpecialistDetails({ view, onUpdated }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     api("/professional/details", { signal: controller.signal })
@@ -93,6 +94,7 @@ export function SpecialistDetails({ view, onUpdated }) {
   function upload(kind, input) {
     const file = input.files?.[0];
     if (!file) return;
+    setUploading(kind);
     run(async () => {
       const data = await documentData(file);
       setProfile(
@@ -101,8 +103,10 @@ export function SpecialistDetails({ view, onUpdated }) {
           body: JSON.stringify({ data }),
         }),
       );
+    }, "تصویر ذخیره شد.").finally(() => {
       input.value = "";
-    }, "تصویر ذخیره شد.");
+      setUploading("");
+    });
   }
   return (
     <div className="workspace-section dashboard-form-group">
@@ -180,7 +184,7 @@ export function SpecialistDetails({ view, onUpdated }) {
                 </label>
               )}
               <button className="button primary" disabled={busy}>
-                ذخیره مشخصات
+                {busy ? "در حال ذخیره مشخصات…" : "ذخیره مشخصات"}
               </button>
             </form>
           )}
@@ -192,8 +196,8 @@ export function SpecialistDetails({ view, onUpdated }) {
               </div>
               {!["received", "approved"].includes(profile.verification) && (
                 <p>
-                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و کارهای
-                  در انتظار بلافاصله فعال می‌شوند.
+                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و کارهای در
+                  انتظار بلافاصله فعال می‌شوند.
                 </p>
               )}
               <button
@@ -249,6 +253,16 @@ export function SpecialistDetails({ view, onUpdated }) {
                             ? "جایگزینی تصویر"
                             : "انتخاب تصویر"}
                         </span>
+                        {uploading === key && (
+                          <span
+                            className="action-progress"
+                            role="status"
+                            aria-live="polite"
+                          >
+                            <span>در حال آماده‌سازی و بارگذاری تصویر…</span>
+                            <progress aria-label={`بارگذاری ${label}`} />
+                          </span>
+                        )}
                         <input
                           type="file"
                           aria-label={label}
