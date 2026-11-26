@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "./ui";
 import "./color-preview.css";
 
-const defaults = ["#26365a", "#e6b45d"];
+const defaults = ["#176b45", "#d94855"];
 const key = "khaneyar-color-preview";
 const valid = (value) => /^#[0-9a-f]{6}$/i.test(value);
 

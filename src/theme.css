@@ -19,21 +19,21 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   color: #e5eaf4;
-  --page: #141b2b;
-  --ink: #edf0f8;
-  --muted: #adb7cb;
-  --line: #364258;
-  --surface: #253048;
-  --brand-ink: #ccd8f4;
-  --brand-wash: #293955;
-  --gold-ink: #f3cf90;
-  --gold-wash: #382f23;
-  --gold-line: #76613e;
+  --page: #101e19;
+  --ink: #edf6f0;
+  --muted: #afc4b7;
+  --line: #385348;
+  --surface: #20382d;
+  --brand-ink: #a9dfba;
+  --brand-wash: #244d38;
+  --gold-ink: #ffb7b9;
+  --gold-wash: #48292d;
+  --gold-line: #865057;
   --accent: var(--gold);
   --accent-dark: var(--gold-hover);
   --accent-pale: var(--gold-wash);
-  --panel: #1c2639;
-  --panel-raised: #283651;
+  --panel: #192e24;
+  --panel-raised: #284638;
 }
 :root[data-theme="dark"] body {
   background: var(--page);

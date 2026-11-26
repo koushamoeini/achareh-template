@@ -15,16 +15,16 @@
   --muted: #5e6573;
   --line: #e2ded5;
   --surface: #f4f1ea;
-  --brand: #26365a;
-  --brand-ink: #26365a;
-  --brand-wash: #e9edf6;
-  --gold: #e6b45d;
-  --gold-hover: #f1c77d;
-  --gold-ink: #6b461a;
-  --gold-wash: #faf0dc;
-  --gold-line: #d4b887;
+  --brand: #176b45;
+  --brand-ink: #155b3b;
+  --brand-wash: #e4f2e9;
+  --gold: #d94855;
+  --gold-hover: #ed7880;
+  --gold-ink: #982938;
+  --gold-wash: #fcecee;
+  --gold-line: #e8a6ac;
   --accent: var(--brand);
-  --accent-dark: #1b2949;
+  --accent-dark: #104c31;
   --accent-pale: var(--gold-wash);
 }
 * {
