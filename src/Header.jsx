@@ -222,20 +222,17 @@ export default function Header({ catalog, route }) {
             )}
           </div>
           <nav aria-label="منوی اصلی">
-            <a href={catalogLink("housekeeping")}>
-              <Icon name="Sparkles" size={16} /> نظافت منزل
+            <a href={user?.role === "professional" ? "/professional?tab=requests" : "/account?tab=requests"}>
+              <Icon name="ClipboardList" size={16} /> {user?.role === "professional" ? "درخواست‌های مرتبط" : "ثبت درخواست"}
             </a>
-            <a href={catalogLink("appliance-repair")}>
-              <Icon name="Wrench" size={16} /> تعمیر لوازم
-            </a>
-            <a href={catalogLink("plumbing")}>
-              <Icon name="Droplets" size={16} /> لوله‌کشی
-            </a>
-            <a href={catalogLink("painting")}>
-              <Icon name="Hammer" size={16} /> نقاشی و دکوراسیون
-            </a>
+            {user?.role !== "professional" && <a href="/professional">
+              <Icon name="BriefcaseBusiness" size={16} /> متخصص شوید
+            </a>}
             <a href="/help">
               <Icon name="Info" size={16} /> راهنمای سفارش
+            </a>
+            <a href="/about">
+              <Icon name="House" size={16} /> درباره ما
             </a>
           </nav>
           {user?.role !== "professional" && (
