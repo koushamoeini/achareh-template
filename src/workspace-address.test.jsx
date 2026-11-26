@@ -20,6 +20,7 @@ it("uses the selected named address when publishing a customer request", async (
     unit: "۲",
   }));
   let sent;
+  const openPicker = vi.fn();
   vi.stubGlobal(
     "fetch",
     vi.fn((url, options) => {
@@ -44,7 +45,7 @@ it("uses the selected named address when publishing a customer request", async (
           addresses,
           active,
           select: async (a) => setActive(a),
-          openPicker: vi.fn(),
+          openPicker,
           loading: false,
         }}
       >
@@ -59,6 +60,9 @@ it("uses the selected named address when publishing a customer request", async (
     );
   }
   render(<Page />);
+  await interaction.click(screen.getByRole("button", { name: "ویرایش نشانی روی نقشه" }));
+  expect(openPicker).toHaveBeenCalledWith({ edit: addresses[0] });
+  expect(screen.queryByRole("button", { name: "افزودن نشانی روی نقشه" })).toBeNull();
   await interaction.selectOptions(
     screen.getByLabelText("نشانی انجام کار"),
     "2",

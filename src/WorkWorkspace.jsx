@@ -584,7 +584,7 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                 </select>
               </label>
               {activeAddress?.id && <small>{activeAddress.street}، پلاک {activeAddress.plaque}{activeAddress.unit ? `، واحد ${activeAddress.unit}` : ""}</small>}
-              <button type="button" className="text-link request-add-address" onClick={() => openPicker({ mode: "new" })}>افزودن نشانی روی نقشه</button>
+              <button type="button" className="text-link request-add-address" onClick={() => openPicker(activeAddress?.id ? { edit: activeAddress } : { mode: "new" })}>{activeAddress?.id ? "ویرایش نشانی روی نقشه" : "افزودن نشانی روی نقشه"}</button>
               <div className="request-upload"><strong>تصویر مشکل <small>اختیاری</small></strong><p>برای توضیح بهتر، تا ۳ تصویر اضافه کنید.</p>
                 <label className="request-upload-control"><Icon name="Upload" size={20} /><span>انتخاب تصویر</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(e) => {
                   const files = Array.from(e.target.files || []); e.target.value = "";
@@ -592,12 +592,13 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                   setError("");
                   setPhotos((current) => [...current, ...files.map((file) => { const preview = URL.createObjectURL(file); photoUrls.current.add(preview); return { file, preview }; })]);
                 }} /></label>
+                {uploadStatus && <div className="request-upload-progress" role="status"><span>{uploadStatus}</span><progress aria-label={uploadStatus} /></div>}
+                {!!photos.length && !uploadStatus && <small className="request-upload-ready">تصاویر آماده‌اند و هنگام ثبت درخواست ارسال می‌شوند.</small>}
                 {!!photos.length && <div className="request-previews">{photos.map((photo, index) => <div key={photo.preview}><img src={photo.preview} alt={`پیش‌نمایش تصویر ${fa(index + 1)}`} /><button type="button" aria-label={`حذف تصویر ${fa(index + 1)}`} onClick={() => { URL.revokeObjectURL(photo.preview); photoUrls.current.delete(photo.preview); setPhotos((current) => current.filter((item) => item !== photo)); }}>×</button></div>)}</div>}
               </div>
             </div>
           </div>
           <div className="request-compose-footer"><small>عنوان، شهر، شرح و تصاویر برای متخصص‌های مرتبط قابل مشاهده است. شماره تماس و نشانی دقیق را در شرح یا تصویر وارد نکنید.</small><button className="button primary" disabled={busy || !activeAddress?.id}>{busy ? "در حال ثبت درخواست…" : "ثبت درخواست"}</button></div>
-          {uploadStatus && <div className="request-upload-progress" role="status"><span>{uploadStatus}</span><progress aria-label={uploadStatus} /></div>}
         </form>
       ) : (
         <label className="workspace-form">

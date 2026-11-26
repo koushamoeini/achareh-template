@@ -185,3 +185,6 @@
 .request-upload-progress { display:grid; gap:6px; color:var(--brand-ink); }
 .request-upload-progress progress { width:100%; height:8px; accent-color:var(--brand-ink); }
 @media (max-width: 850px) { .request-compose-grid { grid-template-columns:1fr; gap:18px; } .request-compose-footer .button { width:100%; } }
+
+.request-upload-ready { color:var(--brand-ink); }
+.request-upload-progress { padding:12px; border-radius:10px; background:var(--brand-wash); font-size:0.9rem; }

@@ -22,6 +22,7 @@ export function protect(
           imgSrc: [
             "'self'",
             "data:",
+            "blob:",
             "https://tile.openstreetmap.org",
             "https://tiles.openfreemap.org",
           ],

@@ -563,6 +563,7 @@ test("CSRF, request size, MIME type, headers and throttling remain enforced", as
     response.headers.get("content-security-policy"),
     /tile.openstreetmap.org/,
   );
+  assert.match(response.headers.get("content-security-policy"), /img-src[^;]*blob:/);
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-powered-by"), null);
   let last;
