@@ -18,7 +18,7 @@ it("shows the customer's digital specialties when filtering without fictional pr
   );
   expect(container.querySelectorAll(".service-card")).toHaveLength(4);
   expect(screen.getByRole("link", { name: "طراحی سایت" })).toBeTruthy();
-  expect(screen.getAllByText("ثبت درخواست و گفتگو")).toHaveLength(4);
+  expect(screen.getAllByText("ثبت درخواست")).toHaveLength(4);
   expect(container.textContent).not.toContain("۰ تومان");
 });
 it("new specialty detail does not offer payment or unavailable booking", () => {
