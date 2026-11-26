@@ -143,10 +143,11 @@ export default function Account({
       <div className="auth-stage">
         <div className="auth-photo" aria-hidden="true">
           <img
-            src={
-              professional ? "/images/home-workshop.jpg" : "/images/hero.jpg"
-            }
+            src="/images/illustrations/login-v1.webp"
             alt=""
+            width="1024"
+            height="1536"
+            fetchPriority="high"
           />
         </div>
         <section className="auth-card auth-form-panel">
