@@ -148,7 +148,7 @@ export default function Account({
             src={
               professional
                 ? "/images/illustrations/login-v1.webp"
-                : "/images/illustrations/home-v2.webp"
+                : "/images/illustrations/customer-login-v1.webp"
             }
             alt=""
             width="1024"
