@@ -150,13 +150,24 @@ export function Icon({ name, size = 20, ...props }) {
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="خانه‌یار، صفحه اصلی">
-      <img
+      <svg
         className="brand-mark"
-        src="/assets/khaneyar-mark-v2.png"
-        alt=""
+        viewBox="0 0 80 80"
         width="40"
         height="40"
-      />
+        aria-hidden="true"
+      >
+        <rect width="80" height="80" rx="20" fill="var(--brand)" />
+        <path
+          d="M18 47 40 24 62 47"
+          fill="none"
+          stroke="white"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="40" cy="58" r="6" fill="var(--gold)" />
+      </svg>
       <span>خانه‌یار</span>
     </a>
   );

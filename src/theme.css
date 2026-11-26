@@ -18,7 +18,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #e5eaf4;
+  color: #edf6f0;
   --page: #101e19;
   --ink: #edf6f0;
   --muted: #afc4b7;
@@ -215,7 +215,7 @@
 }
 :root[data-theme="dark"] .primary {
   background: var(--gold);
-  color: #141b2b;
+  color: #101e19;
 }
 :root[data-theme="dark"] .primary:hover:not(:disabled) {
   background: var(--gold-hover);
@@ -278,7 +278,7 @@
   background: var(--surface);
 }
 :root[data-theme="dark"] :is(.save-button, .service-tag, .detail-cover > span) {
-  background: #1c2639ed;
+  background: #192e24ed;
   color: #e5edf6;
   border-color: #435062;
 }
@@ -364,7 +364,7 @@
   color: #f0b79f;
 }
 :root[data-theme="dark"] .mobile-bottom-nav {
-  background: #1c2639f5;
+  background: #192e24f5;
   border-color: var(--line);
 }
 :root[data-theme="dark"] .mobile-bottom-nav a {
@@ -374,7 +374,7 @@
   color: var(--accent);
 }
 :root[data-theme="dark"] .address-details-footer {
-  box-shadow: 0 -6px 15px #141b2b80;
+  box-shadow: 0 -6px 15px #101e1980;
 }
 :root[data-theme="dark"] .location-dialog::backdrop {
   background: #04080ec9;

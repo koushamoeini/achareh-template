@@ -175,7 +175,7 @@
 }
 .home-hero-action {
   background: var(--gold);
-  color: #202a3d;
+  color: #fff;
   min-height: 48px;
   font-size: 14px;
   font-weight: 700;
@@ -316,7 +316,7 @@
   min-height: 36px;
   padding-inline: 8px;
   border-radius: 7px;
-  color: var(--brand);
+  color: #fff;
   background: var(--gold);
   font-size: 12px;
   font-weight: 650;
@@ -405,7 +405,7 @@
   border-inline-start: 5px solid var(--gold);
 }
 :root[data-theme="dark"] .home-hero {
-  background: #253453;
+  background: var(--brand);
   border: 1px solid var(--line);
 }
 :root[data-theme="dark"] .home-hero h1 {

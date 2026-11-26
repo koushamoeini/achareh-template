@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "./ui";
 import "./color-preview.css";
 
-const defaults = ["#176b45", "#d94855"];
+const defaults = ["#125638", "#b83241"];
 const key = "khaneyar-color-preview";
 const valid = (value) => /^#[0-9a-f]{6}$/i.test(value);
 
@@ -49,7 +49,7 @@ export default function ColorPreview() {
     );
     root.style.setProperty(
       "--brand-wash",
-      `light-dark(color-mix(in srgb, ${primary} 12%, white), color-mix(in srgb, ${primary} 35%, #141b2b))`,
+      `light-dark(color-mix(in srgb, ${primary} 12%, white), color-mix(in srgb, ${primary} 35%, #101e19))`,
     );
     root.style.setProperty(
       "--gold-hover",
@@ -61,7 +61,7 @@ export default function ColorPreview() {
     );
     root.style.setProperty(
       "--gold-wash",
-      `light-dark(color-mix(in srgb, ${secondary} 16%, white), color-mix(in srgb, ${secondary} 18%, #141b2b))`,
+      `light-dark(color-mix(in srgb, ${secondary} 16%, white), color-mix(in srgb, ${secondary} 18%, #101e19))`,
     );
     root.style.setProperty(
       "--gold-line",
