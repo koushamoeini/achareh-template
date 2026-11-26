@@ -44,7 +44,7 @@ async function documentData(file) {
   }
 }
 
-export function SpecialistDetails({ view, onUpdated }) {
+export function SpecialistDetails({ view, onUpdated, user }) {
   const [profile, setProfile] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -146,6 +146,10 @@ export function SpecialistDetails({ view, onUpdated }) {
                   />
                 </label>
               </div>
+              <label>
+                شماره موبایل حساب
+                <input dir="ltr" value={user?.phone || ""} readOnly />
+              </label>
               <label>
                 سابقه کار (سال)
                 <input

@@ -8,6 +8,8 @@ import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
 import SpecialistWallet from "./SpecialistWallet";
 import { ProfessionalOrders } from "./OrderHistory";
+import { PasswordForm } from "./CustomerPanel";
+import SpecialistRates from "./SpecialistRates";
 
 const tabs = [
   {
@@ -166,15 +168,19 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
         if (view === "wallet") return <SpecialistWallet />;
         if (["details", "documents"].includes(view))
           return (
-            <SpecialistDetails
-              onUpdated={() => setAttempt((value) => value + 1)}
-              key={view}
-              view={view}
-              specialties={catalog.services.filter((s) =>
-                savedSpecialties.includes(s.id),
-              )}
-              loadingSpecialties={loading}
-            />
+            <>
+              <SpecialistDetails
+                onUpdated={() => setAttempt((value) => value + 1)}
+                key={view}
+                view={view}
+                specialties={catalog.services.filter((s) =>
+                  savedSpecialties.includes(s.id),
+                )}
+                loadingSpecialties={loading}
+                user={user}
+              />
+              {view === "details" && <PasswordForm />}
+            </>
           );
         if (view === "requests")
           return <WorkWorkspace catalog={catalog} user={user} />;
@@ -340,6 +346,13 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
               <p className="error error-box" role="alert">
                 {error}
               </p>
+            )}
+            {ready && savedSpecialties.length > 0 && (
+              <SpecialistRates
+                services={catalog.services.filter((s) =>
+                  savedSpecialties.includes(s.id),
+                )}
+              />
             )}
           </div>
         );

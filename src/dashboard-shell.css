@@ -376,6 +376,15 @@ body:has(.dashboard-shell) {
   display: grid;
   gap: 24px;
 }
+.account-password-section {
+  margin-block-start: 32px;
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--line);
+}
+.account-password-section h2 {
+  font-size: 18px;
+  margin: 0 0 18px;
+}
 .wallet-sandbox-note {
   display: flex;
   align-items: flex-start;

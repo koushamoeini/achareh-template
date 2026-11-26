@@ -146,6 +146,17 @@ export function SpecialistCard({ id }) {
       </p>
       {person.bio && <p className="workspace-text">{person.bio}</p>}
       <p>{person.specialties.join("، ")}</p>
+      {person.rates?.length > 0 && (
+        <section>
+          <h4>تعرفه پیشنهادی متخصص</h4>
+          <p>مبلغ نهایی با توافق شما و متخصص تعیین می‌شود.</p>
+          {person.rates.map((r) => (
+            <p key={r.name}>
+              {r.name}: {fa(r.price)} تومان
+            </p>
+          ))}
+        </section>
+      )}
 
       <h4>
         {person.count
@@ -171,6 +182,7 @@ function Conversation({ thread, user, onHire, onDone }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [customerProfile, setCustomerProfile] = useState(null);
   const chatPanel = useRef(null);
   const messageList = useRef(null);
   const followMessages = useRef(true);
@@ -237,6 +249,34 @@ function Conversation({ thread, user, onHire, onDone }) {
       <h3>
         {thread.partner} · {thread.title}
       </h3>
+      {user.role === "professional" && (
+        <div>
+          <button
+            className="text-link"
+            type="button"
+            onClick={async () => {
+              if (customerProfile) {
+                setCustomerProfile(null);
+                return;
+              }
+              try {
+                setCustomerProfile(await api(`${url}/customer-profile`));
+              } catch (e) {
+                setError(e.message);
+              }
+            }}
+          >
+            {" "}
+            {customerProfile ? "بستن پروفایل مشتری" : "مشاهده پروفایل مشتری"}
+          </button>
+          {customerProfile && (
+            <div className="workspace-tile">
+              <strong>{customerProfile.name}</strong>
+              <p>مشتری خانه‌یار</p>
+            </div>
+          )}
+        </div>
+      )}
       {user.role === "professional" &&
         data &&
         !data.accepted &&
@@ -614,7 +654,7 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                   )}
                 {w.status === "completed" &&
                   (w.rating ? (
-                    <p>امتیاز ثبت‌شده: {fa(w.rating)} ★</p>
+                    <p>نظر شما درباره متخصص ثبت شده است.</p>
                   ) : (
                     <ReviewForm
                       onSave={async (data) => {

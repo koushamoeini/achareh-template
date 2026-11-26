@@ -38,13 +38,16 @@ const tabs = [
     icon: "ClipboardList",
     description: "سفارش‌ها، رسیدها و وضعیت پرداخت را ببینید.",
   },
-  {
-    id: "security",
-    label: "تنظیمات امنیتی",
-    icon: "ShieldCheck",
-    description: "رمز عبور حساب خود را به‌روز کنید.",
-  },
 ];
+
+export function PasswordForm() {
+  return (
+    <section className="account-password-section">
+      <h2>تغییر رمز عبور</h2>
+      <AccountForm security />
+    </section>
+  );
+}
 
 function AccountForm({ user, setUser, security }) {
   const [busy, setBusy] = useState(false);
@@ -155,7 +158,7 @@ export default function CustomerPanel({
       title="حساب من"
       path="/account"
       tabs={tabs}
-      tab={params.get("tab")}
+      tab={params.get("tab") === "security" ? "details" : params.get("tab")}
       logout={logout}
     >
       {(view) => {
@@ -174,12 +177,8 @@ export default function CustomerPanel({
         if (view === "history") return <Orders params={params} embedded />;
         return (
           <>
-            <AccountForm
-              key={view}
-              user={user}
-              setUser={setUser}
-              security={view === "security"}
-            />
+            <AccountForm key={view} user={user} setUser={setUser} />
+            <PasswordForm />
             {next !== "/account" && (
               <a className="text-link dashboard-continue" href={next}>
                 ادامه به صفحه درخواستی

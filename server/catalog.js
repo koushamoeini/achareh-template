@@ -38,6 +38,8 @@ export const services = taxonomy.groups.flatMap((group) =>
           "هزینه خدمات و لوازم، پس از مشخص‌شدن جزئیات کار تعیین می‌شود.",
         ],
         ...demo,
+        rating: null,
+        reviews: null,
         id,
         category: group.id,
         subcategory: sub.id,

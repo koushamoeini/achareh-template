@@ -491,6 +491,14 @@
   overflow: hidden;
   background: var(--brand-wash);
 }
+@media (min-width: 761px) {
+  .auth-stage-login {
+    min-height: 640px;
+  }
+  .auth-stage-login .auth-form-panel > p:first-of-type {
+    min-height: 3em;
+  }
+}
 .auth-photo {
   grid-column: 2;
   grid-row: 1;

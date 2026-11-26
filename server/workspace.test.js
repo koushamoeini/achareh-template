@@ -199,7 +199,7 @@ test("both uploaded documents unlock work immediately while identity files stay 
     await visitor.request(`/api/workspace/specialists/${pro.id}`)
   ).json();
   assert.equal(publicProfile.verified, false);
-  assert.equal(publicProfile.rates, undefined);
+  assert.deepEqual(publicProfile.rates, []);
   for (const key of ["nationalId", "phone", "documents", "revision"])
     assert.equal(publicProfile[key], undefined);
 });
@@ -298,6 +298,39 @@ test("requests, private chat and completed-work reviews are scoped to participan
     10000,
   );
   const chat = `/api/workspace/conversations/${conversation}`;
+  assert.equal((await owner.request(`${chat}/customer-profile`)).status, 403);
+  assert.equal((await other.request(`${chat}/customer-profile`)).status, 404);
+  const customerProfile = await (
+    await specialist.request(`${chat}/customer-profile`)
+  ).json();
+  assert.deepEqual(Object.keys(customerProfile), ["name"]);
+  assert.equal(
+    (
+      await specialist.request(
+        "/api/professional/rates",
+        { rates: [{ service: "washer", price: 10000 }] },
+        {},
+        "PUT",
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await specialist.request(
+        "/api/professional/rates",
+        { rates: [{ service: "plumbing", price: 10000 }] },
+        {},
+        "PUT",
+      )
+    ).status,
+    200,
+  );
+  assert.deepEqual(
+    (await (await owner.request(`/api/workspace/specialists/${pro.id}`)).json())
+      .rates,
+    [{ name: "نصب و تعمیر شیر آلات", price: 10000 }],
+  );
   assert.equal((await stranger.request(chat)).status, 404);
   assert.equal((await other.request(chat, { body: "private" })).status, 404);
   const hire = () =>

@@ -38,13 +38,6 @@ export default function ServiceCard({
         </a>
         <p>{s.summary || s.description}</p>
         <div className="service-meta">
-          {s.rating && (
-            <span>
-              <Icon name="Star" size={13} />
-              {s.rating}
-              <small>امتیاز نمونه</small>
-            </span>
-          )}
           <span>{s.duration || "با هماهنگی شما"}</span>
         </div>
         <div className="service-price">

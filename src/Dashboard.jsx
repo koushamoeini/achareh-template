@@ -31,7 +31,7 @@ export default function Dashboard({
         ]
       : [
           ["خدمات من", ["overview", "requests", "history", "reviews"]],
-          ["حساب من", ["details", "addresses", "security"]],
+          ["حساب من", ["details", "addresses"]],
         ];
   async function exit() {
     setLeaving(true);

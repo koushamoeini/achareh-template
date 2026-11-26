@@ -253,6 +253,19 @@ export function installWorkspace(app, db, auth) {
           : null,
     });
   });
+  app.get(
+    "/api/workspace/conversations/:id/customer-profile",
+    auth.professional,
+    (req, res) => {
+      const t = thread.get(req.params.id, req.user.id);
+      if (!t || t.professional !== req.user.id) return missing(res);
+      const customer = db
+        .prepare("SELECT name FROM users WHERE id=? AND role='customer'")
+        .get(t.customer);
+      if (!customer) return missing(res);
+      res.json({ name: customer.name });
+    },
+  );
   app.put(
     "/api/workspace/conversations/:id/accept",
     auth.professional,
@@ -440,6 +453,13 @@ export function installWorkspace(app, db, auth) {
       verified: false,
       specialties: specialties.map(serviceName),
       reviews,
+      rates: db
+        .prepare(
+          "SELECT service,price FROM specialist_rates WHERE user_id=? ORDER BY service",
+        )
+        .all(person.id)
+        .filter((r) => specialties.includes(r.service))
+        .map((r) => ({ name: serviceName(r.service), price: r.price })),
       ...aggregate,
     });
   });

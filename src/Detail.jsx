@@ -82,12 +82,6 @@ export default function Detail({
             <span>
               <Icon name="Clock" size={17} /> زمان تقریبی: {s.duration}
             </span>
-            {s.rating && (
-              <span>
-                <Icon name="Star" size={16} />
-                {s.rating} <small>امتیاز نمایشی</small>
-              </span>
-            )}
             {!s.pricingPending && (
               <span>
                 <Icon name="MapPin" size={17} />

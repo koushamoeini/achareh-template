@@ -57,4 +57,44 @@ export function installProfessional(app, db, auth) {
     save.run(req.user.id, city, JSON.stringify(specialties), Number(accepting));
     res.json({ profile: { city, specialties, accepting } });
   });
+  app.get("/api/professional/rates", auth.professional, (req, res) => {
+    res.json(
+      db
+        .prepare("SELECT service,price FROM specialist_rates WHERE user_id=?")
+        .all(req.user.id),
+    );
+  });
+  app.put("/api/professional/rates", auth.professional, (req, res) => {
+    const { rates } = req.body ?? {};
+    const saved = read.get(req.user.id);
+    const specialties = saved ? JSON.parse(saved.specialties) : [];
+    if (
+      !Array.isArray(rates) ||
+      rates.length > 20 ||
+      new Set(rates.map((r) => r?.service)).size !== rates.length ||
+      !rates.every(
+        (r) =>
+          specialties.includes(r?.service) &&
+          Number.isSafeInteger(r.price) &&
+          r.price >= 1000 &&
+          r.price <= 1000000000,
+      )
+    )
+      return res
+        .status(400)
+        .json({ error: "تعرفه‌های تخصص‌های ثبت‌شده را بررسی کنید." });
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare("DELETE FROM specialist_rates WHERE user_id=?").run(
+        req.user.id,
+      );
+      const add = db.prepare("INSERT INTO specialist_rates VALUES (?,?,?)");
+      for (const r of rates) add.run(req.user.id, r.service, r.price);
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+    res.json({ ok: true });
+  });
 }

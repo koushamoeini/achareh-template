@@ -140,10 +140,16 @@ export default function Account({
   return (
     <div className="container page-content account-page">
       <Breadcrumb items={[["ورود و ثبت‌نام"]]} />
-      <div className="auth-stage">
+      <div
+        className={`auth-stage ${mode === "login" ? "auth-stage-login" : ""}`}
+      >
         <div className="auth-photo" aria-hidden="true">
           <img
-            src="/images/illustrations/login-v1.webp"
+            src={
+              professional
+                ? "/images/illustrations/login-v1.webp"
+                : "/images/illustrations/home-v2.webp"
+            }
             alt=""
             width="1024"
             height="1536"
