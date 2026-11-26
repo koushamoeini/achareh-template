@@ -1,5 +1,6 @@
 import React from "react";
 import { Breadcrumb, Icon } from "./ui";
+import HomeIllustration from "./HomeIllustration";
 const questions = [
   [
     "چطور سفارش ثبت کنم؟",
@@ -112,7 +113,11 @@ export default function Info({ page, id }) {
       </header>
       {guide ? (
         <article className="guide-article">
-          <img src={`/images/${guide.image}.jpg`} alt="" />
+          <div className="guide-article-illustration">
+            <HomeIllustration
+              name={id === "clean" ? "b4" : id === "sofa" ? "b5" : "a10"}
+            />
+          </div>
           <span className="article-category">{guide.category}</span>
           {guide.sections.map(([h, p]) => (
             <section key={h}>

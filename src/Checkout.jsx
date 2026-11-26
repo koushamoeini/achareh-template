@@ -5,6 +5,10 @@ import { useAuth } from "./Auth";
 import { Loading } from "./ui";
 import { useLocation } from "./Location";
 import { parseLocation } from "../shared/location";
+import HomeIllustration, { illustrationFor } from "./HomeIllustration";
+import SpecialtyIllustration, {
+  specialtyArtwork,
+} from "./SpecialtyIllustration";
 import {
   api,
   dayLabel,
@@ -536,7 +540,15 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
         </div>
         <aside className="checkout-receipt">
           <div className="receipt-service">
-            <img src={`/images/${s.image}.jpg`} alt="" />
+            <div className="receipt-service-art">
+              {illustrationFor(s.id) ? (
+                <HomeIllustration name={illustrationFor(s.id)} />
+              ) : specialtyArtwork(s) ? (
+                <SpecialtyIllustration service={s} />
+              ) : (
+                <Icon name={s.icon} size={28} />
+              )}
+            </div>
             <div>
               <strong>{s.name}</strong>
               <span>{city}</span>

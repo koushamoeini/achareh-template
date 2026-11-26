@@ -28,6 +28,7 @@ import "./dashboard-shell.css";
 import "./home-illustrations.css";
 import "./readability.css";
 import "./colorful.css";
+import "./specialty-illustrations.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",

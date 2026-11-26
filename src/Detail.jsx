@@ -3,6 +3,10 @@ import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink } from "./lib";
 import { ServiceRow } from "./Home";
 import { plumbingCopy } from "../shared/seo";
+import HomeIllustration, { illustrationFor } from "./HomeIllustration";
+import SpecialtyIllustration, {
+  specialtyArtwork,
+} from "./SpecialtyIllustration";
 export default function Detail({
   service: s,
   catalog,
@@ -36,8 +40,14 @@ export default function Detail({
       <div className="detail-layout">
         <div className="detail-main">
           <div className="detail-cover">
-            {s.image ? (
-              <img src={`/images/${s.image}.jpg`} alt={s.name} />
+            {illustrationFor(s.id) ? (
+              <div className="specialty-illustration">
+                <div className="specialty-illustration-image">
+                  <HomeIllustration name={illustrationFor(s.id)} />
+                </div>
+              </div>
+            ) : specialtyArtwork(s) ? (
+              <SpecialtyIllustration service={s} />
             ) : (
               <div className={`specialty-art specialty-${s.category}`}>
                 <Icon name={s.icon} size={82} />
@@ -47,23 +57,6 @@ export default function Detail({
               <Icon name={s.icon} size={24} /> {category.name}
             </span>
           </div>
-          {s.photoCredit && (
-            <p className="service-photo-credit">
-              عکس{" "}
-              <bdi>
-                <a href={s.photoCredit.source} title={s.photoCredit.title}>
-                  {s.photoCredit.author}
-                </a>
-              </bdi>
-              {" · "}
-              {s.photoCredit.licenseUrl ? (
-                <a href={s.photoCredit.licenseUrl}>{s.photoCredit.license}</a>
-              ) : (
-                s.photoCredit.license
-              )}
-              {" · تغییر اندازه برای نمایش"}
-            </p>
-          )}
           <div className="detail-heading">
             <div>
               <h1>{s.name}</h1>

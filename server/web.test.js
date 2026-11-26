@@ -88,11 +88,30 @@ test("each retained catalog photo serves its own credited JPEG", async (t) => {
   }
   assert.equal(files.size, 107);
   const html = await (await request("/service/plumbing")).text();
-  assert.match(html, /src="\/images\/services\/plumbing\.jpg"/);
+  assert.match(html, /illustration-a10/);
   assert.match(
     html,
     /property="og:image" content="https:\/\/kmoeini\.ir\/images\/services\/plumbing\.jpg"/,
   );
+});
+test("all specialty artwork sheets are compressed, cacheable and served as WebP", async (t) => {
+  const request = await setup(t);
+  const hashes = new Set();
+  for (let i = 0; i < 53; i++) {
+    const path = `/images/illustrations/catalog-specialty-${String(i).padStart(2, "0")}-v1.webp`;
+    const response = await request(path);
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /image\/webp/);
+    assert.match(response.headers.get("cache-control"), /max-age=604800/);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.ok(bytes.length < 400000, path);
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    hashes.add(createHash("sha256").update(bytes).digest("hex"));
+  }
+  assert.equal(hashes.size, 53);
+  const html = await (await request("/services")).text();
+  assert.match(html, /catalog-specialty-\d\d-v1\.webp/);
+  assert.match(html, /loading="lazy"/);
 });
 test("sitemap uses the fixed domain, excludes private routes; unknown routes really return 404", async (t) => {
   const request = await setup(t);

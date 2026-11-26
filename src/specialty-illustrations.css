@@ -1,0 +1,124 @@
+.specialty-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f6efdf;
+  container-type: size;
+}
+.specialty-illustration-image {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f6efdf;
+}
+@supports (width: 1cqw) {
+  .specialty-illustration-image {
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    max-width: none;
+  }
+}
+.specialty-illustration-image > .home-illustration {
+  width: 100%;
+  height: 100%;
+}
+.service-photo .specialty-illustration-image > img,
+.detail-cover .specialty-illustration-image > img,
+.receipt-service-art .specialty-illustration-image > img {
+  position: absolute;
+  display: block;
+  width: 400%;
+  height: 300%;
+  max-width: none;
+  object-fit: fill;
+}
+.receipt-service-art {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f6efdf;
+}
+.receipt-service .receipt-service-art .home-illustration {
+  margin: 0;
+}
+.guide-article-illustration {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 310px;
+  overflow: hidden;
+  margin: 25px 0;
+  border-radius: 12px;
+  background: #f6efdf;
+}
+.guide-article-illustration > .home-illustration {
+  width: 310px;
+  height: 310px;
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .guide-article-illustration {
+    height: 220px;
+    margin: 20px 0;
+  }
+  .guide-article-illustration > .home-illustration {
+    width: 220px;
+    height: 220px;
+  }
+}
+.art-cell-0 > img {
+  left: 0;
+  top: 0;
+}
+.art-cell-1 > img {
+  left: -100%;
+  top: 0;
+}
+.art-cell-2 > img {
+  left: -200%;
+  top: 0;
+}
+.art-cell-3 > img {
+  left: -300%;
+  top: 0;
+}
+.art-cell-4 > img {
+  left: 0;
+  top: -100%;
+}
+.art-cell-5 > img {
+  left: -100%;
+  top: -100%;
+}
+.art-cell-6 > img {
+  left: -200%;
+  top: -100%;
+}
+.art-cell-7 > img {
+  left: -300%;
+  top: -100%;
+}
+.art-cell-8 > img {
+  left: 0;
+  top: -200%;
+}
+.art-cell-9 > img {
+  left: -100%;
+  top: -200%;
+}
+.art-cell-10 > img {
+  left: -200%;
+  top: -200%;
+}
+.art-cell-11 > img {
+  left: -300%;
+  top: -200%;
+}

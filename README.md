@@ -22,6 +22,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 
 ## What works
 
+All 646 catalog specialties have individual green-and-red illustrations. Existing homepage illustrations are retained; the rest are grouped into 53 compressed WebP sheets with a separate slot for each service. Catalog cards lazy-load and cache only the sheets they use; service detail and guide pages use the same visual language.
+
 Customers can save named map-picked addresses, edit the reverse-geocoded description, and select one when publishing a service request. The request stores a snapshot of the selected address and derives its city on the server. Exact address details stay private from specialists until both participants accept; older requests without an address remain accessible.
 
 Customer and specialist accounts now open on a dedicated responsive dashboard with grouped right navigation, real account summaries, recent requests and quick actions. Specialists submit their national ID at registration and upload both national-card and birth-certificate images before accessing work, specialties and their wallet. Both uploads unlock access immediately; manual approval is disabled. Receiving files does **not** claim that a person's identity has been independently verified. Uploaded files and national IDs remain encrypted and private.
