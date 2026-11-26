@@ -197,6 +197,8 @@ export function seoFor(
         : "noindex,follow",
     status,
     schema: { "@context": "https://schema.org", "@graph": schema },
-    image: `${origin}/images/${item?.image || "home-workshop"}.jpg`,
+    image: item?.image
+      ? `${origin}/images/${item.image}.jpg`
+      : `${origin}/images/illustrations/social-preview-v1.jpg`,
   };
 }
