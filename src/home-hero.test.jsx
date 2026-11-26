@@ -39,7 +39,7 @@ it("rotates through four service banners every five seconds and pauses on intera
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
     expect(
-      container.querySelectorAll(".hero-image img:not([hidden])"),
+      container.querySelectorAll(".hero-image > :not([hidden])"),
     ).toHaveLength(1);
   }
   expect(

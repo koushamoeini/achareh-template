@@ -7,6 +7,7 @@ import { useAuth } from "./Auth";
 import { useLocation } from "./Location";
 import SponsoredAds from "./SponsoredAds";
 import HomeHero from "./HomeHero";
+import HomeIllustration from "./HomeIllustration";
 export function ServiceRow({
   title,
   subtitle,
@@ -56,6 +57,7 @@ export function ServiceRow({
             service={s}
             favorites={favorites}
             toggleFavorite={toggleFavorite}
+            homeIllustrations
           />
         ))}
       </div>
@@ -230,11 +232,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           </div>
           <div className="guide-grid">
             <a href="/guide/clean">
-              <img
-                src="/images/cleaning.jpg"
-                alt="لوازم نظافت"
-                loading="lazy"
-              />
+              <HomeIllustration name="b4" />
               <div>
                 <span>راهنمای نظافت</span>
                 <h3>برای نظافت منزل چند ساعت زمان لازم است؟</h3>
@@ -244,11 +242,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
               </div>
             </a>
             <a href="/guide/sofa">
-              <img
-                src="/images/sofa.jpg"
-                alt="مبل پارچه‌ای در اتاق نشیمن"
-                loading="lazy"
-              />
+              <HomeIllustration name="b5" />
               <div>
                 <span>نگهداری وسایل خانه</span>
                 <h3>قبل از آمدن مبل‌شویی چه کارهایی انجام بدهیم؟</h3>
@@ -258,11 +252,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
               </div>
             </a>
             <a href="/account?tab=requests">
-              <img
-                src="/images/plumbing.jpg"
-                alt="تعمیرات شیرآلات"
-                loading="lazy"
-              />
+              <HomeIllustration name="a10" />
               <div>
                 <span>درخواست خدمت</span>
                 <h3>مسئله‌تان را مطرح کنید و با متخصص گفتگو کنید</h3>

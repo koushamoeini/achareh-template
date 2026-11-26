@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "./ui";
 import { catalogLink } from "./lib";
+import HomeIllustration from "./HomeIllustration";
 
 const slides = [
   {
@@ -8,28 +9,28 @@ const slides = [
     action: "مشاهده همه خدمات",
     category: "all",
     image: "repair",
-    alt: "بررسی و تعمیر تابلو برق توسط متخصص",
+    alt: "تصویر متخصص و مشتری در خانه",
   },
   {
     title: "نظافت خانه را بسپارید",
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
-    alt: "نظافت سطوح خانه با دستکش و دستمال",
+    alt: "تصویر نظافت منزل",
   },
   {
     title: "رنگ تازه برای خانه",
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    alt: "رنگ‌آمیزی دیوار با غلتک",
+    alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
     title: "تعمیر لپ‌تاپ و کامپیوتر",
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
-    alt: "قطعات داخلی لپ‌تاپ هنگام تعمیر",
+    alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];
 
@@ -98,18 +99,32 @@ export default function HomeHero() {
         </div>
       </div>
       <div className="hero-image">
-        {slides.map((item, index) => (
-          <img
-            key={item.image}
-            src={`/images/banners/${item.image}.jpg`}
-            alt={item.alt}
-            hidden={index !== active}
-            fetchPriority={index === 0 ? "high" : "low"}
-            loading={index === 0 ? "eager" : "lazy"}
-            width="1200"
-            height="900"
-          />
-        ))}
+        {slides.map((item, index) =>
+          index === 0 ? (
+            <img
+              key={item.image}
+              src="/images/illustrations/home-v1.png"
+              alt={item.alt}
+              hidden={index !== active}
+              fetchPriority={index === 0 ? "high" : "low"}
+              loading={index === 0 ? "eager" : "lazy"}
+              width="1200"
+              height="900"
+            />
+          ) : (
+            <div
+              key={item.image}
+              className="hero-illustration"
+              hidden={index !== active}
+              role="img"
+              aria-label={item.alt}
+            >
+              <HomeIllustration
+                name={index === 1 ? "b4" : index === 2 ? "b6" : "b7"}
+              />
+            </div>
+          ),
+        )}
       </div>
     </section>
   );

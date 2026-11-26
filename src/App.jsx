@@ -25,6 +25,7 @@ import "./workspace.css";
 import "./dashboard.css";
 import "./pages.css";
 import "./dashboard-shell.css";
+import "./home-illustrations.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",
