@@ -103,13 +103,15 @@ export default function HomeHero() {
           index === 0 ? (
             <img
               key={item.image}
-              src="/images/illustrations/home-v1.png"
+              src="/images/illustrations/home-v2.webp"
+              srcSet="/images/illustrations/home-v2-768.webp 768w, /images/illustrations/home-v2-1200.webp 1200w, /images/illustrations/home-v2.webp 1752w"
+              sizes="(max-width: 760px) 100vw, 50vw"
               alt={item.alt}
               hidden={index !== active}
               fetchPriority={index === 0 ? "high" : "low"}
               loading={index === 0 ? "eager" : "lazy"}
-              width="1200"
-              height="900"
+              width="1752"
+              height="897"
             />
           ) : (
             <div

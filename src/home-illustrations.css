@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background-image: url("/images/illustrations/services-v1.png");
+  background-image: url("/images/illustrations/services-v2.webp");
   background-repeat: no-repeat;
   background-size: 400% 300%;
   background-color: #f6efdf;
@@ -51,7 +51,7 @@
 .illustration-b5,
 .illustration-b6,
 .illustration-b7 {
-  background-image: url("/images/illustrations/everyday-v1.png");
+  background-image: url("/images/illustrations/everyday-v2.webp");
   background-size: 400% 200%;
 }
 .illustration-b0 {
