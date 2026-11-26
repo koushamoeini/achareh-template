@@ -34,6 +34,11 @@ export function installWorkspace(app, db, auth) {
   );
   CREATE INDEX IF NOT EXISTS workspace_messages ON work_messages(thread,id);
   CREATE INDEX IF NOT EXISTS workspace_customers ON work_requests(customer,created);
+  CREATE TABLE IF NOT EXISTS work_request_addresses (
+    work TEXT PRIMARY KEY REFERENCES work_requests(id), title TEXT NOT NULL, city TEXT NOT NULL,
+    latitude REAL NOT NULL, longitude REAL NOT NULL, street TEXT NOT NULL,
+    plaque TEXT NOT NULL, unit TEXT NOT NULL, postal_code TEXT NOT NULL
+  );
   CREATE INDEX IF NOT EXISTS workspace_specialists ON work_conversations(professional,created);
   CREATE TABLE IF NOT EXISTS work_reviews (
     work TEXT PRIMARY KEY REFERENCES work_requests(id), professional TEXT NOT NULL REFERENCES users(id),
@@ -100,19 +105,44 @@ export function installWorkspace(app, db, auth) {
       requests: (role === "customer"
         ? feed.all(id)
         : board.all(city, city, id)
-      ).map(withService),
+      ).map((w) => ({
+        ...withService(w),
+        ...(role === "customer"
+          ? {
+              address:
+                db
+                  .prepare(
+                    "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM work_request_addresses WHERE work=?",
+                  )
+                  .get(w.id) || null,
+            }
+          : {}),
+      })),
       threads: conversationList.all(id, id),
     });
   });
   app.post("/api/workspace/requests", customerRole, (req, res) => {
-    const { service, title, description, city } = req.body ?? {};
+    const { service, title, description, addressId } = req.body ?? {};
+    const address =
+      typeof addressId === "string"
+        ? db
+            .prepare(
+              "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code FROM saved_addresses WHERE id=? AND user_id=?",
+            )
+            .get(addressId, req.user.id)
+        : null;
     if (
       !known.has(service) ||
-      !cities.includes(city) ||
+      !address ||
+      !cities.includes(address.city) ||
       !text(title, 4, 100) ||
       !text(description, 10, 1500)
     )
-      return fail(res, 400, "عنوان، شرح، خدمت و شهر را بررسی کنید.");
+      return fail(
+        res,
+        400,
+        "عنوان، شرح، خدمت و نشانی ذخیره‌شده را بررسی کنید.",
+      );
     const count = db
       .prepare(
         "SELECT COUNT(*) AS n FROM work_requests WHERE customer=? AND status IN ('open','awaiting_acceptance','hired','awaiting_confirmation')",
@@ -121,17 +151,37 @@ export function installWorkspace(app, db, auth) {
     if (count >= 10)
       return fail(res, 409, "ابتدا یکی از درخواست‌های فعال را ببندید.");
     const id = randomUUID();
-    db.prepare(
-      "INSERT INTO work_requests (id,customer,service,title,description,city,created) VALUES (?,?,?,?,?,?,?)",
-    ).run(
-      id,
-      req.user.id,
-      service,
-      title.trim(),
-      description.trim(),
-      city,
-      now(),
-    );
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare(
+        "INSERT INTO work_requests (id,customer,service,title,description,city,created) VALUES (?,?,?,?,?,?,?)",
+      ).run(
+        id,
+        req.user.id,
+        service,
+        title.trim(),
+        description.trim(),
+        address.city,
+        now(),
+      );
+      db.prepare(
+        "INSERT INTO work_request_addresses VALUES (?,?,?,?,?,?,?,?,?)",
+      ).run(
+        id,
+        address.title,
+        address.city,
+        address.latitude,
+        address.longitude,
+        address.street,
+        address.plaque,
+        address.unit,
+        address.postal_code,
+      );
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
     res.status(201).json({ id });
   });
   app.post(
@@ -233,6 +283,17 @@ export function installWorkspace(app, db, auth) {
       writable: canMessage(t),
       accepted: Boolean(t.accepted),
       customerAccepted: t.selected === t.id && t.status !== "open",
+      address:
+        req.user.id === t.customer ||
+        (t.accepted &&
+          t.selected === t.id &&
+          ["hired", "awaiting_confirmation", "completed"].includes(t.status))
+          ? db
+              .prepare(
+                "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM work_request_addresses WHERE work=?",
+              )
+              .get(t.work) || null
+          : null,
       professionalPhone:
         t.accepted && req.user.id === t.customer
           ? db.prepare("SELECT phone FROM users WHERE id=?").get(t.professional)

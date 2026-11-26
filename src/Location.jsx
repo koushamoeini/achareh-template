@@ -683,6 +683,14 @@ function AddressEditor({ seed, close }) {
           )}
           <div className="form-group">
             <label htmlFor="location-title">عنوان نشانی</label>
+            <input
+              id="location-title"
+              required
+              maxLength={40}
+              value={fields.title}
+              onChange={(e) => setFields({ ...fields, title: e.target.value })}
+              placeholder="مثلاً گاندی، ونک یا ولیعصر"
+            />
             <div className="address-title-options">
               {["منزل", "محل کار", "سایر"].map((title) => (
                 <button
@@ -697,7 +705,7 @@ function AddressEditor({ seed, close }) {
             </div>
           </div>
           <div className="form-group">
-            <label htmlFor="location-street">نشانی کامل</label>
+            <label htmlFor="location-street">شرح نشانی</label>
             <textarea
               id="location-street"
               required

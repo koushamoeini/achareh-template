@@ -218,12 +218,44 @@ test("requests, private chat and completed-work reviews are scoped to participan
   approveSpecialist(db, otherUser.id);
   assert.equal((await saveSpecialties(specialist)).status, 200);
   assert.equal((await saveSpecialties(other)).status, 200);
+  const address = await (
+    await owner.request("/api/addresses", {
+      ...testAddress,
+      city: "تهران",
+      title: "ولیعصر",
+    })
+  ).json();
+  const otherAddress = await (
+    await stranger.request("/api/addresses", {
+      ...testAddress,
+      city: "تهران",
+      title: "ونک",
+    })
+  ).json();
   const entry = {
     service: "plumbing",
-    city: "تهران",
+    addressId: address.id,
     title: "لوله‌کشی آشپزخانه",
     description: "اتصال زیر سینک نیاز به بررسی دارد.",
   };
+  assert.equal(
+    (
+      await owner.request("/api/workspace/requests", {
+        ...entry,
+        addressId: otherAddress.id,
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await owner.request("/api/workspace/requests", {
+        ...entry,
+        addressId: "",
+      })
+    ).status,
+    400,
+  );
   assert.equal(
     (await specialist.request("/api/workspace/requests", entry)).status,
     403,
@@ -231,6 +263,27 @@ test("requests, private chat and completed-work reviews are scoped to participan
   const post = await owner.request("/api/workspace/requests", entry);
   assert.equal(post.status, 201);
   const { id } = await post.json();
+  assert.equal(
+    (await (await owner.request("/api/workspace")).json()).requests[0].address
+      .title,
+    "ولیعصر",
+  );
+  assert.equal(
+    (
+      await owner.request(
+        `/api/addresses/${address.id}`,
+        { ...testAddress, city: "تهران", title: "گاندی" },
+        {},
+        "PATCH",
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await (await owner.request("/api/workspace")).json()).requests[0].address
+      .title,
+    "ولیعصر",
+  );
   const path = `/api/workspace/requests/${id}`;
   db.prepare("UPDATE professional_profiles SET city=? WHERE user_id=?").run(
     "کرج",
@@ -251,12 +304,24 @@ test("requests, private chat and completed-work reviews are scoped to participan
   const board = await (await specialist.request("/api/workspace")).json();
   assert.equal(board.requests[0].id, id);
   assert.equal(board.requests[0].customer, undefined);
+  assert.equal(board.requests[0].address, undefined);
   const irrelevant = await owner.request("/api/workspace/requests", {
     ...entry,
     service: "washer",
     title: "تعمیر لباسشویی منزل",
   });
   const irrelevantId = (await irrelevant.json()).id;
+  assert.equal(
+    (await owner.request(`/api/addresses/${address.id}`, {}, {}, "DELETE"))
+      .status,
+    200,
+  );
+  assert.equal(
+    (await (await owner.request("/api/workspace")).json()).requests.find(
+      (w) => w.id === id,
+    ).address.title,
+    "ولیعصر",
+  );
   assert.ok(
     !(await (await specialist.request("/api/workspace")).json()).requests.some(
       (w) => w.id === irrelevantId,
@@ -298,6 +363,7 @@ test("requests, private chat and completed-work reviews are scoped to participan
     10000,
   );
   const chat = `/api/workspace/conversations/${conversation}`;
+  assert.equal((await (await specialist.request(chat)).json()).address, null);
   assert.equal((await owner.request(`${chat}/customer-profile`)).status, 403);
   assert.equal((await other.request(`${chat}/customer-profile`)).status, 404);
   const customerProfile = await (
@@ -352,6 +418,10 @@ test("requests, private chat and completed-work reviews are scoped to participan
   assert.equal(disclosed.contacts, null);
   assert.equal((await hire()).status, 200);
   const contacts = (await (await owner.request(chat)).json()).contacts;
+  assert.equal(
+    (await (await specialist.request(chat)).json()).address.title,
+    "ولیعصر",
+  );
   assert.equal(contacts.professional, pro.phone);
   assert.equal(
     (await (await specialist.request(chat)).json()).contacts.customer,

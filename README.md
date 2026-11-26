@@ -22,6 +22,8 @@ Production serves the bundle and API at **http://127.0.0.1:3001**. The server bi
 
 ## What works
 
+Customers can save named map-picked addresses, edit the reverse-geocoded description, and select one when publishing a service request. The request stores a snapshot of the selected address and derives its city on the server. Exact address details stay private from specialists until both participants accept; older requests without an address remain accessible.
+
 Customer and specialist accounts now open on a dedicated responsive dashboard with grouped right navigation, real account summaries, recent requests and quick actions. Specialists submit their national ID at registration and upload both national-card and birth-certificate images before accessing work, specialties and their wallet. Both uploads unlock access immediately; manual approval is disabled. Receiving files does **not** claim that a person's identity has been independently verified. Uploaded files and national IDs remain encrypted and private.
 
 The specialist **کیف پول** tab shows a persistent sandbox balance and the latest 50 payment attempts. Top-ups accept integer amounts from 10,000 to 5,000,000 toman and use the existing Zarinpal sandbox adapter. The stored amount and gateway verification control credits, each payment credits once, and failed/cancelled payments add nothing. Funds are for testing, with no withdrawals. Starting a new matching conversation costs 10,000 sandbox toman once, after an explicit confirmation. The dashboard counts refer to the request/chat marketplace; legacy reservation records remain in order history.

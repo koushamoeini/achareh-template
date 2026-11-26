@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api, fa } from "./lib";
 import { Icon } from "./ui";
 import { ServicePicker } from "./SpecialistProfile";
+import { useLocation } from "./Location";
 
 const statusNames = {
   open: "باز",
@@ -326,6 +327,16 @@ function Conversation({ thread, user, onHire, onDone }) {
           </a>
         </div>
       )}
+      {data?.address && (
+        <div className="workspace-contacts">
+          <h4>نشانی درخواست</h4>
+          <p>
+            {data.address.title} · {data.address.city}، {data.address.street}،
+            پلاک {data.address.plaque}
+            {data.address.unit ? `، واحد ${data.address.unit}` : ""}
+          </p>
+        </div>
+      )}
       {data && !data.contacts && (
         <p className="muted">
           پس از تأیید متخصص، شماره او برای مشتری نمایش داده می‌شود.
@@ -449,6 +460,13 @@ function Conversation({ thread, user, onHire, onDone }) {
 
 export default function WorkWorkspace({ catalog, user, initialService }) {
   const customer = user.role === "customer";
+  const {
+    addresses,
+    active: activeAddress,
+    openPicker,
+    select: selectAddress,
+    loading: addressesLoading,
+  } = useLocation();
   const [state, setState] = useState(null);
   const [active, setActive] = useState("");
   const [city, setCity] = useState("");
@@ -521,14 +539,43 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
               initialService={initialService}
             />
           </div>
-          <label>
-            شهر
-            <select name="city">
-              {catalog.cities.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
+          <div className="workspace-form">
+            <label>
+              نشانی انجام کار
+              <select
+                name="addressId"
+                value={activeAddress?.id || ""}
+                required
+                disabled={busy || addressesLoading}
+                onChange={(e) => {
+                  const selected = addresses.find(
+                    (a) => a.id === e.target.value,
+                  );
+                  if (selected) act(() => selectAddress(selected));
+                }}
+              >
+                <option value="">انتخاب نشانی</option>
+                {addresses.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.title} · {a.city}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {activeAddress?.id && (
+              <small>
+                {activeAddress.street}، پلاک {activeAddress.plaque}
+                {activeAddress.unit ? `، واحد ${activeAddress.unit}` : ""}
+              </small>
+            )}
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => openPicker({ mode: "new" })}
+            >
+              افزودن نشانی روی نقشه
+            </button>
+          </div>
           <label>
             شرح کار
             <textarea
@@ -543,7 +590,10 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
             عنوان، شهر و شرح برای متخصص‌ها قابل مشاهده است. شماره تماس یا نشانی
             دقیق را در شرح وارد نکنید.
           </small>
-          <button className="button primary" disabled={busy}>
+          <button
+            className="button primary"
+            disabled={busy || !activeAddress?.id}
+          >
             انتشار درخواست
           </button>
         </form>
@@ -585,6 +635,14 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                   {w.serviceName} · {w.city} · {statusNames[w.status]}
                 </small>
                 <p className="workspace-text">{w.description}</p>
+                {customer && w.address && (
+                  <p className="workspace-address">
+                    <Icon name="MapPin" size={16} /> {w.address.title} ·{" "}
+                    {w.address.city}، {w.address.street}، پلاک{" "}
+                    {w.address.plaque}
+                    {w.address.unit ? `، واحد ${w.address.unit}` : ""}
+                  </p>
+                )}
                 {!customer && (
                   <button
                     className="button secondary"
