@@ -1,3 +1,4 @@
+import express from "express";
 import { randomUUID } from "node:crypto";
 import { services, serviceName } from "./catalog.js";
 import { cities } from "./pricing.js";
@@ -23,6 +24,11 @@ export function installWorkspace(app, db, auth) {
     title TEXT NOT NULL, description TEXT NOT NULL, city TEXT NOT NULL, created TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'open', selected TEXT
   );
+  CREATE TABLE IF NOT EXISTS work_request_images (
+    id TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work_requests(id),
+    mime TEXT NOT NULL, contents BLOB NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS workspace_request_images ON work_request_images(work);
   CREATE TABLE IF NOT EXISTS work_conversations (
     id TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work_requests(id),
     professional TEXT NOT NULL REFERENCES professional_profiles(user_id), created TEXT NOT NULL,
@@ -86,6 +92,7 @@ export function installWorkspace(app, db, auth) {
   const withService = (w) => ({
     ...w,
     serviceName: serviceName(w.service) || w.service,
+    images: db.prepare("SELECT id FROM work_request_images WHERE work=? ORDER BY rowid").all(w.id),
   });
   const reviewData = (body) =>
     Number.isInteger(body?.rating) &&
@@ -121,8 +128,27 @@ export function installWorkspace(app, db, auth) {
       threads: conversationList.all(id, id),
     });
   });
-  app.post("/api/workspace/requests", customerRole, (req, res) => {
-    const { service, title, description, addressId } = req.body ?? {};
+  app.get("/api/workspace/requests/:id/images/:imageId", signedIn, (req, res) => {
+    const w = request.get(req.params.id);
+    if (!w) return missing(res);
+    const eligible = req.user.role === "customer" ? w.customer === req.user.id :
+      !!db.prepare(`SELECT 1 FROM work_conversations WHERE work=? AND professional=?`).get(w.id, req.user.id) ||
+      (w.status === "open" && !!db.prepare(`SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=? AND s.value=?`).get(req.user.id, w.city, w.service));
+    if (!eligible) return missing(res);
+    const image = db.prepare("SELECT mime,contents FROM work_request_images WHERE id=? AND work=?").get(req.params.imageId, w.id);
+    if (!image) return missing(res);
+    res.set("Content-Type", image.mime).set("X-Content-Type-Options", "nosniff").send(image.contents);
+  });
+  app.post("/api/workspace/requests", customerRole, express.json({ limit: "2mb" }), (req, res) => {
+    const { service, title, description, addressId, images = [] } = req.body ?? {};
+    if (!Array.isArray(images) || images.length > 3) return fail(res, 400, "حداکثر سه تصویر مجاز است.");
+    const imageBuffers = [];
+    for (const image of images) {
+      if (typeof image !== "string" || image.length > 253332 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return fail(res, 400, "تصویر نامعتبر است.");
+      const bytes = Buffer.from(image, "base64");
+      if (bytes.length > 189999 || bytes.toString("base64") !== image || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[bytes.length-2] !== 0xff || bytes[bytes.length-1] !== 0xd9) return fail(res, 400, "تصویر نامعتبر است.");
+      imageBuffers.push(bytes);
+    }
     const address =
       typeof addressId === "string"
         ? db
@@ -177,6 +203,8 @@ export function installWorkspace(app, db, auth) {
         address.unit,
         address.postal_code,
       );
+      const addImage = db.prepare("INSERT INTO work_request_images (id,work,mime,contents) VALUES (?,?,?,?)");
+      for (const bytes of imageBuffers) addImage.run(randomUUID(), id, "image/jpeg", bytes);
       db.exec("COMMIT");
     } catch (e) {
       db.exec("ROLLBACK");

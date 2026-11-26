@@ -260,9 +260,18 @@ test("requests, private chat and completed-work reviews are scoped to participan
     (await specialist.request("/api/workspace/requests", entry)).status,
     403,
   );
-  const post = await owner.request("/api/workspace/requests", entry);
+  assert.equal((await owner.request("/api/workspace/requests", { ...entry, images: ["PHN2Zz4="] })).status, 400);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM work_requests").get().n, 0);
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
+  const post = await owner.request("/api/workspace/requests", { ...entry, images: [jpeg] });
   assert.equal(post.status, 201);
   const { id } = await post.json();
+  const imageId = (await (await owner.request("/api/workspace")).json()).requests[0].images[0].id;
+  const imagePath = `/api/workspace/requests/${id}/images/${imageId}`;
+  assert.equal((await owner.request(imagePath)).status, 200);
+  assert.equal((await specialist.request(imagePath)).status, 200);
+  assert.equal((await stranger.request(imagePath)).status, 404);
+  assert.equal((await client().request(imagePath)).status, 401);
   assert.equal(
     (await (await owner.request("/api/workspace")).json()).requests[0].address
       .title,
@@ -293,6 +302,7 @@ test("requests, private chat and completed-work reviews are scoped to participan
     (await (await specialist.request("/api/workspace")).json()).requests.length,
     0,
   );
+  assert.equal((await specialist.request(imagePath)).status, 404);
   assert.equal(
     (await specialist.request(`${path}/conversation`, {})).status,
     409,

@@ -76,7 +76,7 @@ it("uses the selected named address when publishing a customer request", async (
     "لوله آشپزخانه دچار نشتی شده است.",
   );
   await interaction.click(
-    screen.getByRole("button", { name: "انتشار درخواست" }),
+    screen.getByRole("button", { name: "ثبت درخواست" }),
   );
   await waitFor(() => expect(sent?.addressId).toBe("2"));
   expect(sent.city).toBeUndefined();

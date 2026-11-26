@@ -72,9 +72,6 @@ export default function Detail({
             </button>
           </div>
           <div className="detail-facts">
-            <span>
-              <Icon name="Clock" size={17} /> زمان تقریبی: {s.duration}
-            </span>
             {!s.pricingPending && (
               <span>
                 <Icon name="MapPin" size={17} />

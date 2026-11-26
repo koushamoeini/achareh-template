@@ -39,11 +39,8 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
           {s.name}
         </a>
         <p>{s.summary || s.description}</p>
-        <div className="service-meta">
-          <span>{s.duration || "با هماهنگی شما"}</span>
-        </div>
         <div className="service-price">
-          <span>ثبت درخواست و گفتگو</span>
+          <span>ثبت درخواست</span>
           <a href={servicePath(s.id)} aria-label={`جزئیات ${s.name}`}>
             <Icon name="ArrowLeft" size={19} />
           </a>

@@ -58,8 +58,9 @@ export function createApp(
   });
   const parseJson = express.json({ limit: "12kb" });
   app.use((req, res, next) =>
-    req.method === "PUT" &&
-    /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)
+    (req.method === "PUT" &&
+    /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)) ||
+    (req.method === "POST" && req.path === "/api/workspace/requests")
       ? next()
       : parseJson(req, res, next),
   );
