@@ -1,0 +1,158 @@
+/* Shared typography and brand accents across the public pages and dashboards. */
+.marketplace-header .main-nav > nav a,
+.marketplace-header .category-trigger {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.marketplace-header .main-nav > nav a {
+  color: var(--ink);
+}
+.marketplace-header .main-nav > nav a:hover,
+.marketplace-header .main-nav > nav a:focus-visible {
+  color: var(--brand-ink);
+}
+.marketplace-header .header-address-copy strong {
+  font-size: 14px;
+}
+.marketplace-header .header-address-copy small {
+  font-size: 13px;
+}
+.marketplace-header .mega-categories > button,
+.marketplace-header .mega-service-links > a {
+  font-size: 14px;
+}
+
+.page-content .breadcrumb {
+  font-size: 14px;
+}
+.page-content :is(.page-title, .detail-heading) p,
+.info-page .page-lead {
+  font-size: 15px;
+  color: var(--muted);
+}
+.info-page .page-title {
+  border-color: var(--line);
+}
+.info-page .page-title h1 {
+  color: var(--brand-ink);
+}
+.info-page :is(.prose, .guide-article) {
+  border-color: var(--line);
+  background: var(--panel, #fff);
+}
+.info-page :is(.prose, .guide-article) h2 {
+  color: var(--brand-ink);
+  font-size: 19px;
+}
+.info-page :is(.prose, .guide-article) p {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 2.1;
+}
+.info-page .article-category {
+  color: var(--gold-ink);
+  font-size: 14px;
+}
+.info-page .faq-list {
+  display: grid;
+  gap: 12px;
+  border: 0;
+}
+.info-page .faq-list details {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: var(--panel, #fff);
+}
+.info-page .faq-list summary {
+  color: var(--brand-ink);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.info-page .faq-list summary svg {
+  color: var(--gold-ink);
+  flex-shrink: 0;
+}
+.info-page .faq-list p {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 2.1;
+}
+
+.home-page .section-heading p,
+.home-page .service-card-content > p,
+.home-page .service-meta,
+.home-page .service-price,
+.home-page .category-shortcuts small,
+.home-page .guide-grid small,
+.home-page .guide-grid > a > div > span {
+  font-size: 13px;
+}
+.home-page .service-name,
+.home-page .guide-grid h3 {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.home-page .category-shortcuts strong {
+  font-size: 14px;
+}
+.home-page .guide-grid > a > div > span {
+  color: var(--gold-ink);
+}
+.home-page .service-price {
+  color: var(--brand-ink);
+}
+.site-footer .footer-grid > div > a,
+.site-footer .footer-about p,
+.site-footer .footer-payment p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+.site-footer h3 {
+  color: var(--brand-ink);
+}
+.site-footer .footer-grid a:hover {
+  color: var(--gold-ink);
+}
+.dashboard-shell {
+  background: var(--page);
+}
+.dashboard-shell .dashboard-nav-group > p,
+.dashboard-shell .dashboard-nav a,
+.dashboard-shell .dashboard-quick-link,
+.dashboard-shell .dashboard-metric span:not(.dashboard-metric-icon) {
+  font-size: 14px;
+}
+.dashboard-shell
+  :is(
+    .workspace-form label,
+    .workspace-tile p,
+    .dashboard-document-card,
+    .dashboard-document-label
+  ) {
+  font-size: 15px;
+  line-height: 1.8;
+}
+.dashboard-shell :is(.dashboard-document-icon, .dashboard-metric-icon) {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+
+@media (max-width: 760px) {
+  .marketplace-header .mega-categories > button,
+  .marketplace-header .mega-service-links > a {
+    font-size: 13px;
+  }
+  .page-content .breadcrumb {
+    font-size: 13px;
+  }
+  .info-page .faq-list details {
+    padding: 15px;
+  }
+  .info-page .faq-list summary {
+    font-size: 15px;
+  }
+  .home-page .service-name,
+  .home-page .guide-grid h3 {
+    font-size: 14px;
+  }
+}
