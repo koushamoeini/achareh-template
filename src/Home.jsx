@@ -2,9 +2,6 @@ import React from "react";
 import { Icon } from "./ui";
 import { catalogLink, fa } from "./lib";
 import ServiceCard from "./ServiceCard";
-import NearbyServices from "./NearbyServices";
-import { useAuth } from "./Auth";
-import { useLocation } from "./Location";
 import SponsoredAds from "./SponsoredAds";
 import HomeHero from "./HomeHero";
 import HomeIllustration from "./HomeIllustration";
@@ -164,8 +161,6 @@ function CategoryRail({ categories, services }) {
   );
 }
 export default function Home({ catalog, favorites, toggleFavorite }) {
-  const { user } = useAuth();
-  const { active } = useLocation();
   const shared = { favorites, toggleFavorite };
   const featuredSpecialties = [
     "woodwork",
@@ -190,9 +185,6 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           categories={catalog.categories}
           services={catalog.services}
         />
-        {user?.role !== "professional" && active && (
-          <NearbyServices {...shared} />
-        )}
         {featuredSpecialties.length > 0 && (
           <ServiceRow
             title="از تعمیر موبایل تا بازسازی"

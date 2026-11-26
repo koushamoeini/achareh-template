@@ -1,0 +1,115 @@
+/* Brand-tinted surfaces retain contrast in both themes and follow the color tester. */
+.home-page .home-hero {
+  background: linear-gradient(
+    135deg,
+    var(--brand),
+    color-mix(in srgb, var(--brand) 75%, #081e14)
+  );
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+.home-page .category-carousel {
+  background: linear-gradient(
+    115deg,
+    var(--brand),
+    color-mix(in srgb, var(--brand) 76%, var(--gold))
+  );
+}
+.home-page .home-category-section .category-shortcuts > a:nth-child(3n + 1) {
+  background: color-mix(in srgb, var(--brand) 10%, var(--panel, #fff));
+}
+.home-page .home-category-section .category-shortcuts > a:nth-child(3n + 2) {
+  background: color-mix(in srgb, var(--gold) 11%, var(--panel, #fff));
+}
+.home-page .home-category-section .category-shortcuts > a:nth-child(3n) {
+  background: color-mix(in srgb, var(--gold) 7%, var(--brand-wash));
+}
+.home-page
+  .home-category-section
+  .category-shortcuts
+  > a:nth-child(3n + 2)
+  .shortcut-icon {
+  color: var(--gold-ink);
+  background: var(--gold-wash);
+}
+.home-page .home-category-section .category-shortcuts > a:hover {
+  background: var(--gold-wash);
+}
+.home-page .section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-ink);
+}
+.home-page .section-heading h2::before {
+  content: "";
+  width: 5px;
+  height: 23px;
+  border-radius: 8px;
+  background: var(--gold);
+  flex: 0 0 auto;
+}
+.home-page .service-card,
+.home-page .guide-grid > a {
+  border-color: color-mix(in srgb, var(--brand) 18%, var(--line));
+  border-radius: 12px;
+  background: var(--panel, #fff);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--brand) 7%, transparent);
+}
+.home-page .service-card:nth-child(even) {
+  border-color: color-mix(in srgb, var(--gold) 20%, var(--line));
+}
+.home-page .service-card:hover,
+.home-page .guide-grid > a:hover {
+  border-color: var(--gold);
+  box-shadow: 0 9px 24px color-mix(in srgb, var(--brand) 15%, transparent);
+}
+.home-page .service-card-content > p {
+  color: var(--muted);
+}
+.home-page .service-price {
+  border-color: var(--line);
+}
+.home-page .service-price > a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.home-page .service-card:nth-child(even) .service-price > a {
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+}
+.home-page .save-button.is-saved {
+  color: var(--gold-ink) !important;
+}
+.home-page .guide-grid > a > div:not(.guide-image) {
+  background: color-mix(in srgb, var(--brand) 4%, var(--panel, #fff));
+}
+.home-page .guide-grid > a:nth-child(2) > div:not(.guide-image) {
+  background: color-mix(in srgb, var(--gold) 5%, var(--panel, #fff));
+}
+.home-page .guide-grid > a > div > span {
+  color: var(--gold-ink);
+}
+.home-page .service-promises {
+  padding: 20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--brand) 7%, var(--panel, #fff));
+}
+.home-page .service-promises > div:nth-child(even) svg {
+  color: var(--gold-ink);
+}
+.site-footer {
+  border-block-start: 4px solid var(--brand);
+}
+.dashboard-shell .dashboard-metric:nth-child(even) .dashboard-metric-icon {
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+}
+.info-page .faq-list details[open] {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: color-mix(in srgb, var(--brand) 6%, var(--panel, #fff));
+}
