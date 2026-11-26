@@ -258,6 +258,21 @@ function AppShell({
               <span className="footer-demo">
                 پروژه نمونه‌کار؛ خدمات و پرداخت آزمایشی
               </span>
+              <div className="footer-social" aria-label="شبکه‌های اجتماعی">
+                <h3>همراه ما باشید</h3>
+                <div className="footer-social-list">
+                  <span aria-label="بله، به‌زودی">
+                    <Icon name="MessageCircle" size={18} /> بله
+                  </span>
+                  <span aria-label="اینستاگرام، به‌زودی">
+                    <Icon name="Camera" size={18} /> اینستاگرام
+                  </span>
+                  <span aria-label="ایکس، به‌زودی">
+                    <strong aria-hidden="true">𝕏</strong> ایکس
+                  </span>
+                </div>
+                <small>لینک شبکه‌های اجتماعی به‌زودی اضافه می‌شود.</small>
+              </div>
             </div>
             <div>
               <h3>خانه‌یار</h3>

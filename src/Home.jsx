@@ -232,7 +232,9 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           </div>
           <div className="guide-grid">
             <a href="/guide/clean">
-              <HomeIllustration name="b4" />
+              <div className="guide-image">
+                <HomeIllustration name="b4" />
+              </div>
               <div>
                 <span>راهنمای نظافت</span>
                 <h3>برای نظافت منزل چند ساعت زمان لازم است؟</h3>
@@ -242,7 +244,9 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
               </div>
             </a>
             <a href="/guide/sofa">
-              <HomeIllustration name="b5" />
+              <div className="guide-image">
+                <HomeIllustration name="b5" />
+              </div>
               <div>
                 <span>نگهداری وسایل خانه</span>
                 <h3>قبل از آمدن مبل‌شویی چه کارهایی انجام بدهیم؟</h3>
@@ -252,7 +256,9 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
               </div>
             </a>
             <a href="/account?tab=requests">
-              <HomeIllustration name="a10" />
+              <div className="guide-image">
+                <HomeIllustration name="a10" />
+              </div>
               <div>
                 <span>درخواست خدمت</span>
                 <h3>مسئله‌تان را مطرح کنید و با متخصص گفتگو کنید</h3>
