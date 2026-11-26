@@ -96,15 +96,18 @@ it("header flow confirms map, edits suggested address and saves the account defa
   );
   await user.click(screen.getByText("انتخاب نشانی"));
   await user.click(screen.getByText("تأیید موقعیت و ادامه"));
-  expect((await screen.findByLabelText("نشانی کامل")).value).toBe(
+  expect((await screen.findByLabelText("شرح نشانی")).value).toBe(
     address.street,
   );
-  await user.type(screen.getByLabelText("نشانی کامل"), "، کوچه دوم");
+  await user.clear(screen.getByLabelText("عنوان نشانی"));
+  await user.type(screen.getByLabelText("عنوان نشانی"), "ولیعصر");
+  await user.type(screen.getByLabelText("شرح نشانی"), "، کوچه دوم");
   await user.type(screen.getByLabelText("پلاک"), "۱۲");
   await user.type(screen.getByLabelText("واحد (اختیاری)"), "۳");
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(saved.latitude).toBe(35.7);
+  expect(saved.title).toBe("ولیعصر");
   expect(saved.street).toContain("کوچه دوم");
   expect(saved.plaque).toBe("12");
   expect(
@@ -133,7 +136,7 @@ it("reverse failure still permits manual guest address and does not save it to a
   await user.click(screen.getByText("انتخاب نشانی"));
   await user.click(screen.getByText("تأیید موقعیت و ادامه"));
   await screen.findByText(/نشانی پیشنهادی دریافت نشد/);
-  await user.type(screen.getByLabelText("نشانی کامل"), address.street);
+  await user.type(screen.getByLabelText("شرح نشانی"), address.street);
   await user.type(screen.getByLabelText("پلاک"), "۱۲");
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
