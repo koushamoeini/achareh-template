@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, backup } from "node:sqlite";
 import { randomBytes, scryptSync } from "node:crypto";
 
 // Explicitly invoked sample data only; no existing records are modified.
@@ -11,6 +11,8 @@ if (!databasePath || !password || password.length < 12) {
 }
 const db = new DatabaseSync(databasePath);
 db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000");
+if (process.env.KHANEYAR_DEMO_BACKUP)
+  await backup(db, process.env.KHANEYAR_DEMO_BACKUP);
 const now = new Date().toISOString();
 const people = [
   ["customer-1", "مشتری آزمایشی یک", "09000004101", "customer"],
