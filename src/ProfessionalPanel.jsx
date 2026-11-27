@@ -197,6 +197,17 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
               <form className="workspace-form" onSubmit={submit}>
                 <fieldset disabled={busy}>
                   <div className="work-preferences">
+                    <div className="work-coverage-heading">
+                      <span className="work-coverage-icon" aria-hidden="true">
+                        <Icon name="MapPin" size={21} />
+                      </span>
+                      <div>
+                        <h3>محدوده فعالیت</h3>
+                        <p>
+                          شهر و مناطقی که در آن‌ها کار می‌کنید را انتخاب کنید.
+                        </p>
+                      </div>
+                    </div>
                     <div className="work-field">
                       <label htmlFor="work-city">شهر فعالیت</label>
                       <select
@@ -213,11 +224,33 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                     </div>
                   </div>
                   <div className="work-field work-area-selection">
-                    <strong>مناطق فعالیت در {profile.city}</strong>
-                    <p>
-                      درخواست‌های همان شهر و مناطق انتخاب‌شده برای شما نمایش
-                      داده می‌شوند.
-                    </p>
+                    <div className="work-area-heading">
+                      <div>
+                        <strong>مناطق فعالیت در {profile.city}</strong>
+                        <p>
+                          درخواست‌های مرتبط با مناطق انتخاب‌شده را دریافت
+                          می‌کنید.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="work-area-toggle"
+                        onClick={() => {
+                          const areas = cityDistricts[profile.city] || [];
+                          update({
+                            areas:
+                              profile.areas?.length === areas.length
+                                ? []
+                                : [...areas],
+                          });
+                        }}
+                      >
+                        {profile.areas?.length ===
+                        (cityDistricts[profile.city] || []).length
+                          ? "حذف انتخاب‌ها"
+                          : "انتخاب همه"}
+                      </button>
+                    </div>
                     <div className="work-area-options">
                       {(cityDistricts[profile.city] || []).map((area) => (
                         <label key={area}>
@@ -233,8 +266,11 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                                     ),
                               })
                             }
-                          />{" "}
-                          {area}
+                          />
+                          <span className="work-area-check" aria-hidden="true">
+                            <Icon name="Check" size={13} />
+                          </span>
+                          <span>{area}</span>
                         </label>
                       ))}
                     </div>
@@ -243,6 +279,15 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                         حداقل یک منطقه انتخاب کنید تا درخواست دریافت کنید.
                       </small>
                     )}
+                  </div>
+                  <div className="work-specialties-heading">
+                    <div>
+                      <h3>تخصص‌های من</h3>
+                      <p>خدماتی که می‌توانید انجام دهید را انتخاب کنید.</p>
+                    </div>
+                    <span>
+                      {fa(profile.specialties.length)} از ۲۰ انتخاب شده
+                    </span>
                   </div>
                   <div className="work-picker">
                     <section

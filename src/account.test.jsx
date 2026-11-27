@@ -108,6 +108,10 @@ it("lets a specialist filter the catalog and save a private work profile", async
   );
   await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");
   await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
+  await interaction.click(screen.getByRole("button", { name: "انتخاب همه" }));
+  expect(screen.getByRole("checkbox", { name: "منطقه 1" }).checked).toBe(true);
+  await interaction.click(screen.getByRole("button", { name: "حذف انتخاب‌ها" }));
+  expect(screen.getByRole("checkbox", { name: "منطقه 1" }).checked).toBe(false);
   await interaction.click(screen.getByRole("checkbox", { name: "منطقه 1" }));
   expect(
     screen.queryByRole("checkbox", { name: "برای پذیرش کار آماده‌ام" }),

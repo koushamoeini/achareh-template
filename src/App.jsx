@@ -29,6 +29,7 @@ import "./home-illustrations.css";
 import "./readability.css";
 import "./colorful.css";
 import "./specialty-illustrations.css";
+import "./interface-polish.css";
 function AppShell({
   initialCatalog = null,
   initialRoute = "/",

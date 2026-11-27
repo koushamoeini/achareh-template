@@ -1,0 +1,226 @@
+/* Shared page and dashboard details use the same brand and theme tokens. */
+.dashboard-shell {
+  background: var(--page);
+}
+:is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+  :is(.button, .text-link):focus-visible,
+:is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+  :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+:is(.marketplace-header, .site-footer) :is(a, button):focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+:is(.page-content, .dashboard-shell, .home-page, .marketplace-header) .button {
+  border-radius: 9px;
+  line-height: 1.5;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+:is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+  :is(h1, h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+:is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+  :is(
+    .catalog-sidebar,
+    .checkout-panel,
+    .order-card,
+    .account-panel,
+    .dashboard-panel
+  ) {
+  border-color: var(--line);
+}
+.page-content .breadcrumb {
+  flex-wrap: wrap;
+}
+.page-content .page-title,
+.dashboard-heading {
+  min-width: 0;
+}
+.dashboard-panel {
+  min-width: 0;
+}
+
+/* The specialist's city, coverage, and skills belong to one work profile. */
+.dashboard-specialties > .workspace-form {
+  gap: 20px;
+}
+.dashboard-specialties .work-preferences {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-block-end: 20px;
+}
+.work-coverage-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.work-coverage-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.work-coverage-heading h3,
+.work-specialties-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.work-coverage-heading p,
+.work-specialties-heading p,
+.work-area-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.work-preferences .work-field {
+  width: min(100%, 260px);
+  max-width: none;
+}
+.dashboard-specialties .work-area-selection {
+  gap: 10px;
+  margin-block: 20px 0;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.work-area-heading,
+.work-specialties-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.work-area-heading strong {
+  font-size: 14px;
+}
+.work-area-toggle {
+  flex: none;
+  min-height: 36px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.work-area-toggle:hover {
+  background: var(--brand-wash);
+}
+.work-area-toggle:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+.dashboard-specialties .work-area-options {
+  gap: 8px;
+  margin: 0;
+}
+.dashboard-specialties .work-area-options label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel, #fff);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.dashboard-specialties .work-area-options label:has(input:checked) {
+  border-color: var(--brand-ink);
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  font-weight: 650;
+}
+.dashboard-specialties .work-area-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.work-area-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  color: transparent;
+}
+.work-area-options input:checked + .work-area-check {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+.work-area-options input:focus-visible + .work-area-check {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+.dashboard-specialties .work-area-selection > small {
+  color: var(--muted);
+}
+.work-specialties-heading {
+  margin-block: 26px 0;
+}
+.work-specialties-heading > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.dashboard-specialties .work-picker {
+  padding-block-start: 14px;
+}
+.dashboard-specialties .work-browser {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel, #fff);
+}
+.dashboard-specialties .work-selection {
+  border-radius: 12px;
+  padding: 16px;
+}
+@media (max-width: 600px) {
+  .dashboard-specialties .work-preferences {
+    align-items: stretch;
+  }
+  .work-preferences .work-field {
+    width: 100%;
+  }
+  .work-area-heading {
+    align-items: center;
+  }
+  .dashboard-specialties .work-browser {
+    padding: 10px;
+  }
+  :is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+    .button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
+    .button {
+    transition: none;
+  }
+}
