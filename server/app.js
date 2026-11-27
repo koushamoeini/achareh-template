@@ -1,3 +1,4 @@
+import { validDistrict } from "../shared/districts.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -59,7 +60,7 @@ export function createApp(
   const parseJson = express.json({ limit: "12kb" });
   app.use((req, res, next) =>
     (req.method === "PUT" &&
-    /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)) ||
+      /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)) ||
     (req.method === "POST" && req.path === "/api/workspace/requests")
       ? next()
       : parseJson(req, res, next),
@@ -252,7 +253,7 @@ export function createApp(
     res.json(
       db
         .prepare(
-          "SELECT id,title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM saved_addresses WHERE user_id=? ORDER BY rowid DESC",
+          "SELECT id,title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode,(SELECT district FROM user_address_districts WHERE address_id=saved_addresses.id) AS district FROM saved_addresses WHERE user_id=? ORDER BY rowid DESC",
         )
         .all(req.user.id),
     ),
@@ -264,6 +265,8 @@ export function createApp(
     } catch (e) {
       return res.status(400).json({ error: e.message });
     }
+    if (req.body.district && !validDistrict(address.city, req.body.district))
+      return res.status(400).json({ error: "منطقه شهر را بررسی کنید." });
     const count = db
       .prepare("SELECT COUNT(*) AS n FROM saved_addresses WHERE user_id=?")
       .get(req.user.id).n;
@@ -289,7 +292,14 @@ export function createApp(
       address.unit,
       address.postalCode,
     );
-    res.status(201).json({ id, title, ...address });
+    if (req.body.district)
+      db.prepare("INSERT INTO user_address_districts VALUES (?,?)").run(
+        id,
+        req.body.district,
+      );
+    res
+      .status(201)
+      .json({ id, title, ...address, district: req.body.district || null });
   });
   app.delete("/api/addresses/:id", auth.customer, (req, res) => {
     const result = db

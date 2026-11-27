@@ -8,6 +8,7 @@ import React, {
 import { useAuth } from "./Auth";
 import { api, readSaved, writeSaved } from "./lib";
 import { cityCenters, parseLocation } from "../shared/location";
+import { cityDistricts } from "../shared/districts";
 import { Icon } from "./ui";
 import MapPicker from "./MapPicker";
 const fallback = {
@@ -524,6 +525,7 @@ function AddressEditor({ seed, close }) {
     ),
     [fields, setFields] = useState({
       title: seed?.title || "منزل",
+      district: seed?.district || "",
       street: seed?.street || "",
       plaque: seed?.plaque || "",
       unit: seed?.unit || "",
@@ -577,6 +579,7 @@ function AddressEditor({ seed, close }) {
       const data = {
         ...parseLocation({ city, ...fields, ...point }),
         title: fields.title,
+        district: fields.district,
         ...(seed?.id ? { id: seed.id } : {}),
       };
       setBusy(true);
@@ -617,7 +620,7 @@ function AddressEditor({ seed, close }) {
               setCity(e.target.value);
               setPoint(null);
               setSuggestion("");
-              setFields((old) => ({ ...old, street: "" }));
+              setFields((old) => ({ ...old, street: "", district: "" }));
             }}
           >
             {Object.keys(cityCenters).map((c) => (
@@ -703,6 +706,28 @@ function AddressEditor({ seed, close }) {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="form-group">
+            <label htmlFor="location-district">منطقه شهرداری {city}</label>
+            <select
+              id="location-district"
+              required
+              value={fields.district}
+              onChange={(e) =>
+                setFields({ ...fields, district: e.target.value })
+              }
+            >
+              <option value="">انتخاب منطقه</option>
+              {(cityDistricts[city] || []).map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+            <small>
+              منطقه را بر اساس نشانی انتخاب کنید؛ از روی نقشه به‌طور خودکار
+              تعیین نمی‌شود.
+            </small>
           </div>
           <div className="form-group">
             <label htmlFor="location-street">شرح نشانی</label>

@@ -3,6 +3,7 @@ import { api, fa } from "./lib";
 import { Icon } from "./ui";
 import { ServicePicker } from "./SpecialistProfile";
 import { useLocation } from "./Location";
+import { cityDistricts } from "../shared/districts";
 
 async function prepareRequestImage(file) {
   const bitmap = await createImageBitmap(file);
@@ -21,14 +22,58 @@ async function prepareRequestImage(file) {
       if (data && data.length <= 253332) return data;
     }
     throw new Error("حجم تصویر زیاد است؛ تصویر کوچک‌تری انتخاب کنید.");
-  } finally { bitmap.close(); }
+  } finally {
+    bitmap.close();
+  }
+}
+
+function LegacyRequestDistrict({ work, busy, onSave }) {
+  const [district, setDistrict] = useState("");
+  return (
+    <div className="workspace-form">
+      <label>
+        منطقه این درخواست را انتخاب کنید تا متخصص‌های مرتبط آن را ببینند
+        <select value={district} onChange={(e) => setDistrict(e.target.value)}>
+          <option value="">انتخاب منطقه {work.city}</option>
+          {(cityDistricts[work.city] || []).map((area) => (
+            <option key={area} value={area}>
+              {area}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="button secondary"
+        disabled={busy || !district}
+        onClick={() => onSave(district)}
+      >
+        ثبت منطقه
+      </button>
+    </div>
+  );
 }
 
 function RequestImages({ work }) {
   if (!work.images?.length) return null;
-  return <div className="request-images" aria-label="تصاویر درخواست">
-    {work.images.map((image, index) => <a key={image.id} href={`/api/workspace/requests/${work.id}/images/${image.id}`} target="_blank" rel="noreferrer"><img src={`/api/workspace/requests/${work.id}/images/${image.id}`} alt={`تصویر ${fa(index + 1)} درخواست ${work.title}`} loading="lazy" /></a>)}
-  </div>;
+  return (
+    <div className="request-images" aria-label="تصاویر درخواست">
+      {work.images.map((image, index) => (
+        <a
+          key={image.id}
+          href={`/api/workspace/requests/${work.id}/images/${image.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <img
+            src={`/api/workspace/requests/${work.id}/images/${image.id}`}
+            alt={`تصویر ${fa(index + 1)} درخواست ${work.title}`}
+            loading="lazy"
+          />
+        </a>
+      ))}
+    </div>
+  );
 }
 
 const statusNames = {
@@ -502,8 +547,15 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
   const [formVersion, resetForm] = useState(0);
   const [photos, setPhotos] = useState([]);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [district, setDistrict] = useState("");
+  useEffect(() => {
+    setDistrict(activeAddress?.district || "");
+  }, [activeAddress?.id, activeAddress?.district]);
   const photoUrls = useRef(new Set());
-  useEffect(() => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  useEffect(
+    () => () => photoUrls.current.forEach((url) => URL.revokeObjectURL(url)),
+    [],
+  );
   const load = useCallback(
     async (signal) => {
       const data = await api(
@@ -556,60 +608,243 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
             act(async () => {
               try {
                 if (photos.length) setUploadStatus("در حال آماده‌سازی تصاویر…");
-                values.images = await Promise.all(photos.map((photo) => prepareRequestImage(photo.file)));
+                values.images = await Promise.all(
+                  photos.map((photo) => prepareRequestImage(photo.file)),
+                );
                 setUploadStatus("در حال ثبت درخواست و ارسال تصاویر…");
                 await write("/workspace/requests", "POST", values);
-                photos.forEach((photo) => { URL.revokeObjectURL(photo.preview); photoUrls.current.delete(photo.preview); });
+                photos.forEach((photo) => {
+                  URL.revokeObjectURL(photo.preview);
+                  photoUrls.current.delete(photo.preview);
+                });
                 setPhotos([]);
                 resetForm((v) => v + 1);
-              } finally { setUploadStatus(""); }
+              } finally {
+                setUploadStatus("");
+              }
             });
           }}
         >
-          <div className="request-compose-heading"><span className="request-compose-icon"><Icon name="ClipboardList" size={22} /></span><div><h3>انتشار درخواست جدید</h3><p>خدمت و مشکل خود را توضیح دهید تا متخصص‌های مرتبط آن را ببینند.</p></div></div>
+          <div className="request-compose-heading">
+            <span className="request-compose-icon">
+              <Icon name="ClipboardList" size={22} />
+            </span>
+            <div>
+              <h3>انتشار درخواست جدید</h3>
+              <p>
+                خدمت و مشکل خود را توضیح دهید تا متخصص‌های مرتبط آن را ببینند.
+              </p>
+            </div>
+          </div>
           <div className="request-compose-grid">
             <div className="request-compose-fields">
-              <label>عنوان کار<input name="title" placeholder="مثلاً تعمیر یخچال" minLength={4} maxLength={100} required /></label>
-              <div className="workspace-pair"><ServicePicker services={catalog.services} initialService={initialService} /></div>
-              <label>شرح کار<textarea name="description" placeholder="مشکل و جزئیاتی که متخصص باید بداند را بنویسید" minLength={10} maxLength={1500} rows={5} required /></label>
+              <label>
+                عنوان کار
+                <input
+                  name="title"
+                  placeholder="مثلاً تعمیر یخچال"
+                  minLength={4}
+                  maxLength={100}
+                  required
+                />
+              </label>
+              <div className="workspace-pair">
+                <ServicePicker
+                  services={catalog.services}
+                  categories={catalog.categories}
+                  initialService={initialService}
+                />
+              </div>
+              <label>
+                شرح کار
+                <textarea
+                  name="description"
+                  placeholder="مشکل و جزئیاتی که متخصص باید بداند را بنویسید"
+                  minLength={10}
+                  maxLength={1500}
+                  rows={5}
+                  required
+                />
+              </label>
             </div>
             <div className="request-compose-fields request-compose-side">
-              <label>نشانی انجام کار
-                <select name="addressId" value={activeAddress?.id || ""} required disabled={busy || addressesLoading} onChange={(e) => {
-                  const selected = addresses.find((a) => a.id === e.target.value);
-                  if (selected) act(() => selectAddress(selected));
-                }}>
+              <label>
+                نشانی انجام کار
+                <select
+                  name="addressId"
+                  value={activeAddress?.id || ""}
+                  required
+                  disabled={busy || addressesLoading}
+                  onChange={(e) => {
+                    const selected = addresses.find(
+                      (a) => a.id === e.target.value,
+                    );
+                    if (selected) act(() => selectAddress(selected));
+                  }}
+                >
                   <option value="">انتخاب نشانی</option>
-                  {addresses.map((a) => <option key={a.id} value={a.id}>{a.title} · {a.city}</option>)}
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.title} · {a.city}
+                    </option>
+                  ))}
                 </select>
               </label>
-              {activeAddress?.id && <small>{activeAddress.street}، پلاک {activeAddress.plaque}{activeAddress.unit ? `، واحد ${activeAddress.unit}` : ""}</small>}
-              <button type="button" className="text-link request-add-address" onClick={() => openPicker(activeAddress?.id ? { edit: activeAddress } : { mode: "new" })}>{activeAddress?.id ? "ویرایش نشانی روی نقشه" : "افزودن نشانی روی نقشه"}</button>
-              <div className="request-upload"><strong>تصویر مشکل <small>اختیاری</small></strong><p>برای توضیح بهتر، تا ۳ تصویر اضافه کنید.</p>
-                <label className="request-upload-control"><Icon name="Upload" size={20} /><span>انتخاب تصویر</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(e) => {
-                  const files = Array.from(e.target.files || []); e.target.value = "";
-                  if (photos.length + files.length > 3 || files.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 10 * 1024 * 1024)) { setError("حداکثر ۳ تصویر JPG، PNG یا WebP تا حجم ۱۰ مگابایت انتخاب کنید."); return; }
-                  setError("");
-                  setPhotos((current) => [...current, ...files.map((file) => { const preview = URL.createObjectURL(file); photoUrls.current.add(preview); return { file, preview }; })]);
-                }} /></label>
-                {uploadStatus && <div className="request-upload-progress" role="status"><span>{uploadStatus}</span><progress aria-label={uploadStatus} /></div>}
-                {!!photos.length && !uploadStatus && <small className="request-upload-ready">تصاویر آماده‌اند و هنگام ثبت درخواست ارسال می‌شوند.</small>}
-                {!!photos.length && <div className="request-previews">{photos.map((photo, index) => <div key={photo.preview}><img src={photo.preview} alt={`پیش‌نمایش تصویر ${fa(index + 1)}`} /><button type="button" aria-label={`حذف تصویر ${fa(index + 1)}`} onClick={() => { URL.revokeObjectURL(photo.preview); photoUrls.current.delete(photo.preview); setPhotos((current) => current.filter((item) => item !== photo)); }}>×</button></div>)}</div>}
+              {activeAddress?.id && (
+                <label>
+                  منطقه شهرداری {activeAddress.city}
+                  <select
+                    name="district"
+                    required
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                  >
+                    <option value="">انتخاب منطقه</option>
+                    {(cityDistricts[activeAddress.city] || []).map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                  </select>
+                  <small>
+                    منطقه نشانی را بررسی کنید؛ بر اساس موقعیت نقشه به‌طور خودکار
+                    تعیین نمی‌شود.
+                  </small>
+                </label>
+              )}
+              {activeAddress?.id && (
+                <small>
+                  {activeAddress.street}، پلاک {activeAddress.plaque}
+                  {activeAddress.unit ? `، واحد ${activeAddress.unit}` : ""}
+                </small>
+              )}
+              <button
+                type="button"
+                className="text-link request-add-address"
+                onClick={() =>
+                  openPicker(
+                    activeAddress?.id
+                      ? { edit: activeAddress }
+                      : { mode: "new" },
+                  )
+                }
+              >
+                {activeAddress?.id
+                  ? "ویرایش نشانی روی نقشه"
+                  : "افزودن نشانی روی نقشه"}
+              </button>
+              <div className="request-upload">
+                <strong>
+                  تصویر مشکل <small>اختیاری</small>
+                </strong>
+                <p>برای توضیح بهتر، تا ۳ تصویر اضافه کنید.</p>
+                <label className="request-upload-control">
+                  <Icon name="Upload" size={20} />
+                  <span>انتخاب تصویر</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={busy}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      e.target.value = "";
+                      if (
+                        photos.length + files.length > 3 ||
+                        files.some(
+                          (f) =>
+                            !["image/jpeg", "image/png", "image/webp"].includes(
+                              f.type,
+                            ) || f.size > 10 * 1024 * 1024,
+                        )
+                      ) {
+                        setError(
+                          "حداکثر ۳ تصویر JPG، PNG یا WebP تا حجم ۱۰ مگابایت انتخاب کنید.",
+                        );
+                        return;
+                      }
+                      setError("");
+                      setPhotos((current) => [
+                        ...current,
+                        ...files.map((file) => {
+                          const preview = URL.createObjectURL(file);
+                          photoUrls.current.add(preview);
+                          return { file, preview };
+                        }),
+                      ]);
+                    }}
+                  />
+                </label>
+                {uploadStatus && (
+                  <div className="request-upload-progress" role="status">
+                    <span>{uploadStatus}</span>
+                    <progress aria-label={uploadStatus} />
+                  </div>
+                )}
+                {!!photos.length && !uploadStatus && (
+                  <small className="request-upload-ready">
+                    تصاویر آماده‌اند و هنگام ثبت درخواست ارسال می‌شوند.
+                  </small>
+                )}
+                {!!photos.length && (
+                  <div className="request-previews">
+                    {photos.map((photo, index) => (
+                      <div key={photo.preview}>
+                        <img
+                          src={photo.preview}
+                          alt={`پیش‌نمایش تصویر ${fa(index + 1)}`}
+                        />
+                        <button
+                          type="button"
+                          aria-label={`حذف تصویر ${fa(index + 1)}`}
+                          onClick={() => {
+                            URL.revokeObjectURL(photo.preview);
+                            photoUrls.current.delete(photo.preview);
+                            setPhotos((current) =>
+                              current.filter((item) => item !== photo),
+                            );
+                          }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-          <div className="request-compose-footer"><small>عنوان، شهر، شرح و تصاویر برای متخصص‌های مرتبط قابل مشاهده است. شماره تماس و نشانی دقیق را در شرح یا تصویر وارد نکنید.</small><button className="button primary" disabled={busy || !activeAddress?.id}>{busy ? "در حال ثبت درخواست…" : "ثبت درخواست"}</button></div>
+          <div className="request-compose-footer">
+            <small>
+              عنوان، شهر، شرح و تصاویر برای متخصص‌های مرتبط قابل مشاهده است.
+              شماره تماس و نشانی دقیق را در شرح یا تصویر وارد نکنید.
+            </small>
+            <button
+              className="button primary"
+              disabled={busy || !activeAddress?.id}
+            >
+              {busy ? "در حال ثبت درخواست…" : "ثبت درخواست"}
+            </button>
+          </div>
         </form>
       ) : (
-        <label className="workspace-form">
-          شهر
-          <select value={city} onChange={(e) => setCity(e.target.value)}>
-            <option value="">شهر فعالیت من</option>
-            {catalog.cities.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+        <>
+          <label className="workspace-form">
+            شهر
+            <select value={city} onChange={(e) => setCity(e.target.value)}>
+              <option value="">شهر فعالیت من</option>
+              {catalog.cities.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <p>
+            فقط درخواست‌های مطابق تخصص، شهر و مناطق کاری شما نمایش داده می‌شوند.{" "}
+            <a className="text-link" href="/professional?tab=specialties">
+              تنظیم مناطق و تخصص‌ها
+            </a>
+          </p>
+        </>
       )}
       {error && (
         <p className="error" role="alert">
@@ -635,10 +870,25 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
               <article className="workspace-tile" key={w.id}>
                 <h4>{w.title}</h4>
                 <small>
-                  {w.serviceName} · {w.city} · {statusNames[w.status]}
+                  {w.serviceName} · {w.city}
+                  {w.district ? ` · ${w.district}` : ""} ·{" "}
+                  {statusNames[w.status]}
                 </small>
                 <p className="workspace-text">{w.description}</p>
                 <RequestImages work={w} />
+                {customer && w.status === "open" && !w.district && (
+                  <LegacyRequestDistrict
+                    work={w}
+                    busy={busy}
+                    onSave={(area) =>
+                      act(() =>
+                        write(`/workspace/requests/${w.id}/district`, "PUT", {
+                          district: area,
+                        }),
+                      )
+                    }
+                  />
+                )}
                 {customer && w.address && (
                   <p className="workspace-address">
                     <Icon name="MapPin" size={16} /> {w.address.title} ·{" "}

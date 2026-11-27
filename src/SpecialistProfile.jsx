@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { api, digits, normalize } from "./lib";
+﻿import React, { useEffect, useState } from "react";
+import { api, digits } from "./lib";
 import { Icon } from "./ui";
 
 const docTypes = [
@@ -287,21 +287,64 @@ export function SpecialistDetails({ view, onUpdated, user }) {
   );
 }
 
-export function ServicePicker({ services, initialService = "" }) {
-  const [query, setQuery] = useState("");
-  const [id, setId] = useState(initialService);
-  const results = services
-    .filter((s) => normalize(s.name).includes(normalize(query)))
-    .slice(0, 30);
+export function ServicePicker({
+  services,
+  categories = [],
+  initialService = "",
+}) {
+  const initial = services.find((s) => s.id === initialService);
+  const [group, setGroup] = useState(initial?.category || "");
+  const [subgroup, setSubgroup] = useState(initial?.subcategory || "");
+  const [id, setId] = useState(initial?.id || "");
+  const selectedGroup = categories.find((c) => c.id === group);
+  const results = services.filter(
+    (s) => s.category === group && s.subcategory === subgroup,
+  );
   return (
     <>
       <label>
-        جست‌وجوی خدمت
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        گروه خدمات
+        <select
+          aria-label="گروه خدمات"
+          value={group}
+          required
+          onChange={(e) => {
+            setGroup(e.target.value);
+            setSubgroup("");
+            setId("");
+          }}
+        >
+          <option value="">انتخاب گروه</option>
+          {categories
+            .filter((c) => c.id !== "all")
+            .map((c) => (
+              <option value={c.id} key={c.id}>
+                {c.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label>
+        زیرگروه خدمات
+        <select
+          aria-label="زیرگروه خدمات"
+          value={subgroup}
+          required
+          disabled={!group}
+          onChange={(e) => {
+            setSubgroup(e.target.value);
+            setId("");
+          }}
+        >
+          <option value="">انتخاب زیرگروه</option>
+          {(selectedGroup?.subcategories || [])
+            .filter((s) => s.count > 0)
+            .map((s) => (
+              <option value={s.id} key={s.id}>
+                {s.name}
+              </option>
+            ))}
+        </select>
       </label>
       <label>
         خدمت
@@ -309,14 +352,10 @@ export function ServicePicker({ services, initialService = "" }) {
           name="service"
           required
           value={id}
+          disabled={!subgroup}
           onChange={(e) => setId(e.target.value)}
         >
           <option value="">انتخاب خدمت</option>
-          {id && !results.some((s) => s.id === id) && (
-            <option value={id}>
-              {services.find((s) => s.id === id)?.name}
-            </option>
-          )}
           {results.map((s) => (
             <option value={s.id} key={s.id}>
               {s.name}

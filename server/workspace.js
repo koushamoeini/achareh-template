@@ -1,3 +1,4 @@
+import { validDistrict } from "../shared/districts.js";
 import express from "express";
 import { randomUUID } from "node:crypto";
 import { services, serviceName } from "./catalog.js";
@@ -29,6 +30,7 @@ export function installWorkspace(app, db, auth) {
     mime TEXT NOT NULL, contents BLOB NOT NULL
   );
   CREATE INDEX IF NOT EXISTS workspace_request_images ON work_request_images(work);
+  CREATE TABLE IF NOT EXISTS work_request_districts (work TEXT PRIMARY KEY REFERENCES work_requests(id),district TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS work_conversations (
     id TEXT PRIMARY KEY, work TEXT NOT NULL REFERENCES work_requests(id),
     professional TEXT NOT NULL REFERENCES professional_profiles(user_id), created TEXT NOT NULL,
@@ -84,15 +86,18 @@ export function installWorkspace(app, db, auth) {
     ORDER BY COALESCE((SELECT m.created FROM work_messages m WHERE m.thread=t.id ORDER BY m.id DESC LIMIT 1),t.created) DESC LIMIT 100`);
   const feed =
     db.prepare(`SELECT w.id,w.service,w.title,w.description,w.city,w.created,w.status,w.selected,
+    (SELECT district FROM work_request_districts d WHERE d.work=w.id) AS district,
     (SELECT rating FROM work_reviews v WHERE v.work=w.id) AS rating
     FROM work_requests w WHERE w.customer=? ORDER BY w.created DESC LIMIT 100`);
   const board =
-    db.prepare(`SELECT id,service,title,description,city,created,status FROM work_requests
-    WHERE status='open' AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) ORDER BY created DESC LIMIT 100`);
+    db.prepare(`SELECT id,service,title,description,city,created,status, (SELECT district FROM work_request_districts d WHERE d.work=work_requests.id) AS district FROM work_requests
+    WHERE status='open' AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) AND EXISTS (SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=work_requests.city AND a.district=d.district WHERE d.work=work_requests.id AND a.user_id=?) ORDER BY created DESC LIMIT 100`);
   const withService = (w) => ({
     ...w,
     serviceName: serviceName(w.service) || w.service,
-    images: db.prepare("SELECT id FROM work_request_images WHERE work=? ORDER BY rowid").all(w.id),
+    images: db
+      .prepare("SELECT id FROM work_request_images WHERE work=? ORDER BY rowid")
+      .all(w.id),
   });
   const reviewData = (body) =>
     Number.isInteger(body?.rating) &&
@@ -111,7 +116,7 @@ export function installWorkspace(app, db, auth) {
     res.json({
       requests: (role === "customer"
         ? feed.all(id)
-        : board.all(city, city, id)
+        : board.all(city, city, id, id)
       ).map((w) => ({
         ...withService(w),
         ...(role === "customer"
@@ -128,89 +133,173 @@ export function installWorkspace(app, db, auth) {
       threads: conversationList.all(id, id),
     });
   });
-  app.get("/api/workspace/requests/:id/images/:imageId", signedIn, (req, res) => {
-    const w = request.get(req.params.id);
-    if (!w) return missing(res);
-    const eligible = req.user.role === "customer" ? w.customer === req.user.id :
-      !!db.prepare(`SELECT 1 FROM work_conversations WHERE work=? AND professional=?`).get(w.id, req.user.id) ||
-      (w.status === "open" && !!db.prepare(`SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=? AND s.value=?`).get(req.user.id, w.city, w.service));
-    if (!eligible) return missing(res);
-    const image = db.prepare("SELECT mime,contents FROM work_request_images WHERE id=? AND work=?").get(req.params.imageId, w.id);
-    if (!image) return missing(res);
-    res.set("Content-Type", image.mime).set("X-Content-Type-Options", "nosniff").send(image.contents);
-  });
-  app.post("/api/workspace/requests", customerRole, express.json({ limit: "2mb" }), (req, res) => {
-    const { service, title, description, addressId, images = [] } = req.body ?? {};
-    if (!Array.isArray(images) || images.length > 3) return fail(res, 400, "حداکثر سه تصویر مجاز است.");
-    const imageBuffers = [];
-    for (const image of images) {
-      if (typeof image !== "string" || image.length > 253332 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return fail(res, 400, "تصویر نامعتبر است.");
-      const bytes = Buffer.from(image, "base64");
-      if (bytes.length > 189999 || bytes.toString("base64") !== image || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[bytes.length-2] !== 0xff || bytes[bytes.length-1] !== 0xd9) return fail(res, 400, "تصویر نامعتبر است.");
-      imageBuffers.push(bytes);
-    }
-    const address =
-      typeof addressId === "string"
-        ? db
-            .prepare(
-              "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code FROM saved_addresses WHERE id=? AND user_id=?",
-            )
-            .get(addressId, req.user.id)
-        : null;
-    if (
-      !known.has(service) ||
-      !address ||
-      !cities.includes(address.city) ||
-      !text(title, 4, 100) ||
-      !text(description, 10, 1500)
-    )
-      return fail(
-        res,
-        400,
-        "عنوان، شرح، خدمت و نشانی ذخیره‌شده را بررسی کنید.",
-      );
-    const count = db
-      .prepare(
-        "SELECT COUNT(*) AS n FROM work_requests WHERE customer=? AND status IN ('open','awaiting_acceptance','hired','awaiting_confirmation')",
-      )
-      .get(req.user.id).n;
-    if (count >= 10)
-      return fail(res, 409, "ابتدا یکی از درخواست‌های فعال را ببندید.");
-    const id = randomUUID();
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      db.prepare(
-        "INSERT INTO work_requests (id,customer,service,title,description,city,created) VALUES (?,?,?,?,?,?,?)",
-      ).run(
-        id,
-        req.user.id,
+  app.get(
+    "/api/workspace/requests/:id/images/:imageId",
+    signedIn,
+    (req, res) => {
+      const w = request.get(req.params.id);
+      if (!w) return missing(res);
+      const matchesArea = !!db
+        .prepare(
+          "SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=? AND a.district=d.district WHERE d.work=? AND a.user_id=?",
+        )
+        .get(w.city, w.id, req.user.id);
+      const eligible =
+        req.user.role === "customer"
+          ? w.customer === req.user.id
+          : !!db
+              .prepare(
+                `SELECT 1 FROM work_conversations WHERE work=? AND professional=?`,
+              )
+              .get(w.id, req.user.id) ||
+            (w.status === "open" &&
+              matchesArea &&
+              !!db
+                .prepare(
+                  `SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=? AND s.value=?`,
+                )
+                .get(req.user.id, w.city, w.service));
+      if (!eligible) return missing(res);
+      const image = db
+        .prepare(
+          "SELECT mime,contents FROM work_request_images WHERE id=? AND work=?",
+        )
+        .get(req.params.imageId, w.id);
+      if (!image) return missing(res);
+      res
+        .set("Content-Type", image.mime)
+        .set("X-Content-Type-Options", "nosniff")
+        .send(image.contents);
+    },
+  );
+  app.post(
+    "/api/workspace/requests",
+    customerRole,
+    express.json({ limit: "2mb" }),
+    (req, res) => {
+      const {
         service,
-        title.trim(),
-        description.trim(),
-        address.city,
-        now(),
-      );
-      db.prepare(
-        "INSERT INTO work_request_addresses VALUES (?,?,?,?,?,?,?,?,?)",
-      ).run(
-        id,
-        address.title,
-        address.city,
-        address.latitude,
-        address.longitude,
-        address.street,
-        address.plaque,
-        address.unit,
-        address.postal_code,
-      );
-      const addImage = db.prepare("INSERT INTO work_request_images (id,work,mime,contents) VALUES (?,?,?,?)");
-      for (const bytes of imageBuffers) addImage.run(randomUUID(), id, "image/jpeg", bytes);
-      db.exec("COMMIT");
-    } catch (e) {
-      db.exec("ROLLBACK");
-      throw e;
-    }
-    res.status(201).json({ id });
+        title,
+        description,
+        addressId,
+        images = [],
+      } = req.body ?? {};
+      const district = req.body?.district;
+      if (!Array.isArray(images) || images.length > 3)
+        return fail(res, 400, "حداکثر سه تصویر مجاز است.");
+      const imageBuffers = [];
+      for (const image of images) {
+        if (
+          typeof image !== "string" ||
+          image.length > 253332 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(image)
+        )
+          return fail(res, 400, "تصویر نامعتبر است.");
+        const bytes = Buffer.from(image, "base64");
+        if (
+          bytes.length > 189999 ||
+          bytes.toString("base64") !== image ||
+          bytes.length < 4 ||
+          bytes[0] !== 0xff ||
+          bytes[1] !== 0xd8 ||
+          bytes[bytes.length - 2] !== 0xff ||
+          bytes[bytes.length - 1] !== 0xd9
+        )
+          return fail(res, 400, "تصویر نامعتبر است.");
+        imageBuffers.push(bytes);
+      }
+      const address =
+        typeof addressId === "string"
+          ? db
+              .prepare(
+                "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code FROM saved_addresses WHERE id=? AND user_id=?",
+              )
+              .get(addressId, req.user.id)
+          : null;
+      if (
+        !known.has(service) ||
+        !address ||
+        !cities.includes(address.city) ||
+        !validDistrict(address.city, district) ||
+        !text(title, 4, 100) ||
+        !text(description, 10, 1500)
+      )
+        return fail(
+          res,
+          400,
+          "عنوان، شرح، خدمت و نشانی ذخیره‌شده را بررسی کنید.",
+        );
+      const count = db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM work_requests WHERE customer=? AND status IN ('open','awaiting_acceptance','hired','awaiting_confirmation')",
+        )
+        .get(req.user.id).n;
+      if (count >= 10)
+        return fail(res, 409, "ابتدا یکی از درخواست‌های فعال را ببندید.");
+      const id = randomUUID();
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        db.prepare(
+          "INSERT INTO work_requests (id,customer,service,title,description,city,created) VALUES (?,?,?,?,?,?,?)",
+        ).run(
+          id,
+          req.user.id,
+          service,
+          title.trim(),
+          description.trim(),
+          address.city,
+          now(),
+        );
+        db.prepare(
+          "INSERT INTO work_request_addresses VALUES (?,?,?,?,?,?,?,?,?)",
+        ).run(
+          id,
+          address.title,
+          address.city,
+          address.latitude,
+          address.longitude,
+          address.street,
+          address.plaque,
+          address.unit,
+          address.postal_code,
+        );
+        db.prepare("INSERT INTO work_request_districts VALUES (?,?)").run(
+          id,
+          district,
+        );
+        db.prepare(
+          "INSERT INTO user_address_districts VALUES (?,?) ON CONFLICT(address_id) DO UPDATE SET district=excluded.district",
+        ).run(addressId, district);
+        const addImage = db.prepare(
+          "INSERT INTO work_request_images (id,work,mime,contents) VALUES (?,?,?,?)",
+        );
+        for (const bytes of imageBuffers)
+          addImage.run(randomUUID(), id, "image/jpeg", bytes);
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+      res.status(201).json({ id });
+    },
+  );
+  app.put("/api/workspace/requests/:id/district", customerRole, (req, res) => {
+    const work = request.get(req.params.id);
+    if (!work || work.customer !== req.user.id) return missing(res);
+    if (
+      work.status !== "open" ||
+      db
+        .prepare("SELECT 1 FROM work_request_districts WHERE work=?")
+        .get(work.id)
+    )
+      return fail(res, 409, "منطقه این درخواست قابل تغییر نیست.");
+    if (!validDistrict(work.city, req.body?.district))
+      return fail(res, 400, "منطقه شهر را بررسی کنید.");
+    db.prepare("INSERT INTO work_request_districts VALUES (?,?)").run(
+      work.id,
+      req.body.district,
+    );
+    res.json({ ok: true });
   });
   app.post(
     "/api/workspace/requests/:id/conversation",
@@ -232,6 +321,11 @@ export function installWorkspace(app, db, auth) {
           return res.json(already);
         }
         if (
+          !db
+            .prepare(
+              "SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=? AND a.district=d.district WHERE d.work=? AND a.user_id=?",
+            )
+            .get(w.city, w.id, req.user.id) ||
           !db
             .prepare(
               "SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=? AND p.city=?",

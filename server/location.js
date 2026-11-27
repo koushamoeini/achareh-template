@@ -1,6 +1,7 @@
 import { rateLimit } from "express-rate-limit";
 import { categories, services } from "./catalog.js";
 import { validPoint, parseLocation } from "../shared/location.js";
+import { validDistrict } from "../shared/districts.js";
 export function distanceKm(aLat, aLng, bLat, bLng) {
   const rad = (x) => (x * Math.PI) / 180,
     dLat = rad(bLat - aLat),
@@ -107,13 +108,14 @@ export function installLocation(
   auth,
   { geocoder = createReverseGeocoder() } = {},
 ) {
-  db.exec(`CREATE TABLE IF NOT EXISTS user_location_preferences (user_id TEXT PRIMARY KEY REFERENCES users(id),address_id TEXT REFERENCES saved_addresses(id) ON DELETE SET NULL);
+  db.exec(`CREATE TABLE IF NOT EXISTS user_address_districts (address_id TEXT PRIMARY KEY REFERENCES saved_addresses(id) ON DELETE CASCADE,district TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS user_location_preferences (user_id TEXT PRIMARY KEY REFERENCES users(id),address_id TEXT REFERENCES saved_addresses(id) ON DELETE SET NULL);
  CREATE TABLE IF NOT EXISTS service_providers (id TEXT PRIMARY KEY,name TEXT NOT NULL,city TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,coverage_km REAL NOT NULL CHECK(coverage_km>0),active INTEGER NOT NULL DEFAULT 1);
  CREATE TABLE IF NOT EXISTS provider_services (provider_id TEXT REFERENCES service_providers(id),service_id TEXT NOT NULL,PRIMARY KEY(provider_id,service_id));`);
   const readAddress = (id, userId) =>
     db
       .prepare(
-        "SELECT id,title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM saved_addresses WHERE id=? AND user_id=?",
+        "SELECT id,title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode,(SELECT district FROM user_address_districts WHERE address_id=saved_addresses.id) AS district FROM saved_addresses WHERE id=? AND user_id=?",
       )
       .get(id, userId) || null;
   const limit = rateLimit({
@@ -169,14 +171,16 @@ export function installLocation(
     res.json({ address });
   });
   app.patch("/api/addresses/:id", auth.customer, (req, res) => {
-    if (!readAddress(req.params.id, req.user.id))
-      return res.status(404).json({ error: "نشانی پیدا نشد." });
+    const previous = readAddress(req.params.id, req.user.id);
+    if (!previous) return res.status(404).json({ error: "نشانی پیدا نشد." });
     let a;
     try {
       a = parseLocation(req.body);
     } catch (e) {
       return res.status(400).json({ error: e.message });
     }
+    if (req.body.district && !validDistrict(a.city, req.body.district))
+      return res.status(400).json({ error: "منطقه شهر را بررسی کنید." });
     const title =
       typeof req.body.title === "string"
         ? req.body.title.trim().slice(0, 40)
@@ -195,6 +199,14 @@ export function installLocation(
       req.params.id,
       req.user.id,
     );
+    if (req.body.district)
+      db.prepare(
+        "INSERT INTO user_address_districts VALUES (?,?) ON CONFLICT(address_id) DO UPDATE SET district=excluded.district",
+      ).run(req.params.id, req.body.district);
+    else if (req.body.district !== undefined || previous.city !== a.city)
+      db.prepare("DELETE FROM user_address_districts WHERE address_id=?").run(
+        req.params.id,
+      );
     res.json(readAddress(req.params.id, req.user.id));
   });
   app.post("/api/location/nearby", (req, res) => {

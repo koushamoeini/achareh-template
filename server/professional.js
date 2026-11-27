@@ -1,5 +1,6 @@
 import { services } from "./catalog.js";
 import { cities } from "./pricing.js";
+import { validDistrict } from "../shared/districts.js";
 
 const knownServices = new Set(services.map((service) => service.id));
 
@@ -10,6 +11,16 @@ export function installProfessional(app, db, auth) {
     specialties TEXT NOT NULL,
     accepting INTEGER NOT NULL CHECK(accepting IN (0,1))
   )`);
+  db.exec(
+    `CREATE TABLE IF NOT EXISTS professional_work_areas (user_id TEXT NOT NULL REFERENCES users(id), city TEXT NOT NULL, district TEXT NOT NULL, PRIMARY KEY(user_id,city,district));`,
+  );
+  const areasFor = (id, city) =>
+    db
+      .prepare(
+        "SELECT district FROM professional_work_areas WHERE user_id=? AND city=? ORDER BY district",
+      )
+      .all(id, city)
+      .map((r) => r.district);
   const read = db.prepare(
     "SELECT city,specialties,accepting FROM professional_profiles WHERE user_id=?",
   );
@@ -25,6 +36,7 @@ export function installProfessional(app, db, auth) {
             city: row.city,
             specialties: JSON.parse(row.specialties),
             accepting: !!row.accepting,
+            areas: areasFor(req.user.id, row.city),
           }
         : null,
       verification:
@@ -36,7 +48,7 @@ export function installProfessional(app, db, auth) {
     });
   });
   app.put("/api/professional/profile", auth.professional, (req, res) => {
-    const { city, specialties, accepting } = req.body ?? {};
+    const { city, specialties, accepting, areas } = req.body ?? {};
     const existing = read.get(req.user.id);
     const previous = existing ? JSON.parse(existing.specialties) : [];
     if (
@@ -48,14 +60,47 @@ export function installProfessional(app, db, auth) {
       !specialties.every(
         (id) => knownServices.has(id) || previous.includes(id),
       ) ||
-      typeof accepting !== "boolean"
+      typeof accepting !== "boolean" ||
+      (areas !== undefined &&
+        (!Array.isArray(areas) ||
+          areas.length > 30 ||
+          new Set(areas).size !== areas.length ||
+          !areas.every((a) => validDistrict(city, a))))
     ) {
       return res
         .status(400)
         .json({ error: "شهر و یک تا ۲۰ تخصص معتبر انتخاب کنید." });
     }
-    save.run(req.user.id, city, JSON.stringify(specialties), Number(accepting));
-    res.json({ profile: { city, specialties, accepting } });
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      save.run(
+        req.user.id,
+        city,
+        JSON.stringify(specialties),
+        Number(accepting),
+      );
+      if (areas !== undefined || (existing && existing.city !== city)) {
+        db.prepare("DELETE FROM professional_work_areas WHERE user_id=?").run(
+          req.user.id,
+        );
+        const add = db.prepare(
+          "INSERT INTO professional_work_areas VALUES (?,?,?)",
+        );
+        for (const area of areas || []) add.run(req.user.id, city, area);
+      }
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+    res.json({
+      profile: {
+        city,
+        specialties,
+        accepting,
+        areas: areasFor(req.user.id, city),
+      },
+    });
   });
   app.get("/api/professional/rates", auth.professional, (req, res) => {
     res.json(

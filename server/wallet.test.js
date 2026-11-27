@@ -173,6 +173,11 @@ test("dashboard summaries are scoped to the signed-in user and specialist's city
     "تهران",
     JSON.stringify(["plumbing"]),
   );
+  db.prepare("INSERT INTO professional_work_areas VALUES (?,?,?)").run(
+    pro.id,
+    "تهران",
+    "منطقه 1",
+  );
   const insert = db.prepare(
     "INSERT INTO work_requests (id,customer,service,title,description,city,created,status) VALUES (?,?,?,?,?,?,?,?)",
   );
@@ -192,6 +197,17 @@ test("dashboard summaries are scoped to the signed-in user and specialist's city
       city,
       new Date().toISOString(),
       status,
+    );
+  for (const id of [
+    "mine-open",
+    "else-open",
+    "else-city",
+    "else-service",
+    "mine-completed",
+  ])
+    db.prepare("INSERT INTO work_request_districts VALUES (?,?)").run(
+      id,
+      "منطقه 1",
     );
   const mine = await (await customer.request("/api/dashboard")).json();
   assert.equal(mine.open, 1);

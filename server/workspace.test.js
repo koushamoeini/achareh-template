@@ -115,6 +115,7 @@ const saveSpecialties = (browser) =>
     city: "تهران",
     specialties: ["plumbing"],
     accepting: true,
+    areas: ["منطقه 1"],
   });
 
 test("both uploaded documents unlock work immediately while identity files stay private", async (t) => {
@@ -235,6 +236,7 @@ test("requests, private chat and completed-work reviews are scoped to participan
   const entry = {
     service: "plumbing",
     addressId: address.id,
+    district: "منطقه 1",
     title: "لوله‌کشی آشپزخانه",
     description: "اتصال زیر سینک نیاز به بررسی دارد.",
   };
@@ -260,14 +262,82 @@ test("requests, private chat and completed-work reviews are scoped to participan
     (await specialist.request("/api/workspace/requests", entry)).status,
     403,
   );
-  assert.equal((await owner.request("/api/workspace/requests", { ...entry, images: ["PHN2Zz4="] })).status, 400);
-  assert.equal(db.prepare("SELECT count(*) AS n FROM work_requests").get().n, 0);
+  assert.equal(
+    (
+      await owner.request("/api/workspace/requests", {
+        ...entry,
+        district: "منطقه 99",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await owner.request("/api/workspace/requests", { ...entry, district: "" }))
+      .status,
+    400,
+  );
+  assert.equal(
+    (
+      await owner.request("/api/workspace/requests", {
+        ...entry,
+        images: ["PHN2Zz4="],
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    db.prepare("SELECT count(*) AS n FROM work_requests").get().n,
+    0,
+  );
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
-  const post = await owner.request("/api/workspace/requests", { ...entry, images: [jpeg] });
+  const post = await owner.request("/api/workspace/requests", {
+    ...entry,
+    images: [jpeg],
+  });
   assert.equal(post.status, 201);
   const { id } = await post.json();
-  const imageId = (await (await owner.request("/api/workspace")).json()).requests[0].images[0].id;
+  // Older open requests have no district until their owner supplies one.
+  db.prepare("DELETE FROM work_request_districts WHERE work=?").run(id);
+  const districtPath = `/api/workspace/requests/${id}/district`;
+  assert.equal(
+    (await put(stranger, districtPath, { district: "منطقه 1" })).status,
+    404,
+  );
+  assert.equal(
+    (await put(owner, districtPath, { district: "منطقه 99" })).status,
+    400,
+  );
+  assert.equal(
+    (await put(owner, districtPath, { district: "منطقه 1" })).status,
+    200,
+  );
+  assert.equal(
+    (await put(owner, districtPath, { district: "منطقه 2" })).status,
+    409,
+  );
+  assert.equal(
+    (await (await owner.request("/api/addresses")).json())[0].district,
+    "منطقه 1",
+  );
+  const imageId = (await (await owner.request("/api/workspace")).json())
+    .requests[0].images[0].id;
   const imagePath = `/api/workspace/requests/${id}/images/${imageId}`;
+  db.prepare(
+    "UPDATE professional_work_areas SET district=? WHERE user_id=?",
+  ).run("منطقه 2", pro.id);
+  assert.equal(
+    (await (await specialist.request("/api/workspace")).json()).requests.length,
+    0,
+  );
+  assert.equal((await specialist.request(imagePath)).status, 404);
+  assert.equal(
+    (await specialist.request(`/api/workspace/requests/${id}/conversation`, {}))
+      .status,
+    409,
+  );
+  db.prepare(
+    "UPDATE professional_work_areas SET district=? WHERE user_id=?",
+  ).run("منطقه 1", pro.id);
   assert.equal((await owner.request(imagePath)).status, 200);
   assert.equal((await specialist.request(imagePath)).status, 200);
   assert.equal((await stranger.request(imagePath)).status, 404);

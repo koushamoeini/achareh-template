@@ -108,6 +108,7 @@ it("lets a specialist filter the catalog and save a private work profile", async
   );
   await interaction.type(screen.getByLabelText("جست‌وجوی تخصص"), "طراحی سایت");
   await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
+  await interaction.click(screen.getByRole("checkbox", { name: "منطقه 1" }));
   expect(
     screen.queryByRole("checkbox", { name: "برای پذیرش کار آماده‌ام" }),
   ).toBeNull();
@@ -119,6 +120,7 @@ it("lets a specialist filter the catalog and save a private work profile", async
     city: "تهران",
     specialties: [services.find((service) => service.name === "طراحی سایت").id],
     accepting: true,
+    areas: ["منطقه 1"],
   });
 });
 it("keeps specialist document uploads and work history in separate dashboard views", async () => {

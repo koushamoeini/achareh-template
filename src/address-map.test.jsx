@@ -130,6 +130,10 @@ it.each([false, true])(
     await user.click(confirm);
     act(() => engine.current.invalidateSize());
     await act(async () => finishReverse());
+    await user.selectOptions(
+      await screen.findByLabelText("منطقه شهرداری تهران"),
+      "منطقه 1",
+    );
     await user.type(await screen.findByLabelText("پلاک"), "۱۲");
     await user.click(
       screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }),

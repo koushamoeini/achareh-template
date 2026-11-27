@@ -15,6 +15,7 @@ it("uses the selected named address when publishing a customer request", async (
     id: String(i),
     title,
     city: "تهران",
+    district: "منطقه 1",
     street: "خیابان نمونه",
     plaque: String(i + 1),
     unit: "۲",
@@ -53,16 +54,34 @@ it("uses the selected named address when publishing a customer request", async (
           user={{ id: "customer", role: "customer" }}
           catalog={{
             cities: ["تهران"],
-            services: [{ id: "plumbing", name: "لوله کشی" }],
+            categories: [
+              {
+                id: "building",
+                name: "ساختمان",
+                subcategories: [{ id: "pipes", name: "لوله‌کشی", count: 1 }],
+              },
+            ],
+            services: [
+              {
+                id: "plumbing",
+                name: "لوله کشی",
+                category: "building",
+                subcategory: "pipes",
+              },
+            ],
           }}
         />
       </LocationContext.Provider>
     );
   }
   render(<Page />);
-  await interaction.click(screen.getByRole("button", { name: "ویرایش نشانی روی نقشه" }));
+  await interaction.click(
+    screen.getByRole("button", { name: "ویرایش نشانی روی نقشه" }),
+  );
   expect(openPicker).toHaveBeenCalledWith({ edit: addresses[0] });
-  expect(screen.queryByRole("button", { name: "افزودن نشانی روی نقشه" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "افزودن نشانی روی نقشه" }),
+  ).toBeNull();
   await interaction.selectOptions(
     screen.getByLabelText("نشانی انجام کار"),
     "2",
@@ -74,14 +93,21 @@ it("uses the selected named address when publishing a customer request", async (
     screen.getByLabelText("عنوان کار"),
     "تعمیر لوله آشپزخانه",
   );
+  await interaction.selectOptions(
+    screen.getByLabelText("گروه خدمات"),
+    "building",
+  );
+  await interaction.selectOptions(
+    screen.getByLabelText("زیرگروه خدمات"),
+    "pipes",
+  );
   await interaction.selectOptions(screen.getByLabelText("خدمت"), "plumbing");
   await interaction.type(
     screen.getByLabelText("شرح کار"),
     "لوله آشپزخانه دچار نشتی شده است.",
   );
-  await interaction.click(
-    screen.getByRole("button", { name: "ثبت درخواست" }),
-  );
+  await interaction.click(screen.getByRole("button", { name: "ثبت درخواست" }));
   await waitFor(() => expect(sent?.addressId).toBe("2"));
   expect(sent.city).toBeUndefined();
+  expect(sent.district).toBe("منطقه 1");
 });

@@ -1,3 +1,4 @@
+import { cityDistricts } from "../shared/districts";
 import React, { useEffect, useState } from "react";
 import { api, fa, normalize } from "./lib";
 import { Icon } from "./ui";
@@ -68,6 +69,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
   const [profile, setProfile] = useState({
     city: catalog.cities[0],
     specialties: [],
+    areas: [],
     accepting: true,
   });
   const [category, setCategory] = useState("all");
@@ -89,7 +91,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
       .then(({ profile: saved, verification: state }) => {
         if (controller.signal.aborted) return;
         if (saved) {
-          setProfile(saved);
+          setProfile({ ...saved, areas: saved.areas || [] });
           setSavedSpecialties(saved.specialties);
         }
         setReady(true);
@@ -200,13 +202,47 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                       <select
                         id="work-city"
                         value={profile.city}
-                        onChange={(e) => update({ city: e.target.value })}
+                        onChange={(e) =>
+                          update({ city: e.target.value, areas: [] })
+                        }
                       >
                         {catalog.cities.map((city) => (
                           <option key={city}>{city}</option>
                         ))}
                       </select>
                     </div>
+                  </div>
+                  <div className="work-field work-area-selection">
+                    <strong>مناطق فعالیت در {profile.city}</strong>
+                    <p>
+                      درخواست‌های همان شهر و مناطق انتخاب‌شده برای شما نمایش
+                      داده می‌شوند.
+                    </p>
+                    <div className="work-area-options">
+                      {(cityDistricts[profile.city] || []).map((area) => (
+                        <label key={area}>
+                          <input
+                            type="checkbox"
+                            checked={(profile.areas || []).includes(area)}
+                            onChange={(e) =>
+                              update({
+                                areas: e.target.checked
+                                  ? [...(profile.areas || []), area]
+                                  : (profile.areas || []).filter(
+                                      (value) => value !== area,
+                                    ),
+                              })
+                            }
+                          />{" "}
+                          {area}
+                        </label>
+                      ))}
+                    </div>
+                    {!(profile.areas || []).length && (
+                      <small>
+                        حداقل یک منطقه انتخاب کنید تا درخواست دریافت کنید.
+                      </small>
+                    )}
                   </div>
                   <div className="work-picker">
                     <section
@@ -324,7 +360,9 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                 </fieldset>
                 <button
                   className="button primary"
-                  disabled={busy || !selected.length}
+                  disabled={
+                    busy || !selected.length || !(profile.areas || []).length
+                  }
                 >
                   {busy ? "در حال ذخیره…" : "ذخیره پروفایل"}
                 </button>

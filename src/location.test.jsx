@@ -102,6 +102,10 @@ it("header flow confirms map, edits suggested address and saves the account defa
   await user.clear(screen.getByLabelText("عنوان نشانی"));
   await user.type(screen.getByLabelText("عنوان نشانی"), "ولیعصر");
   await user.type(screen.getByLabelText("شرح نشانی"), "، کوچه دوم");
+  await user.selectOptions(
+    screen.getByLabelText("منطقه شهرداری تهران"),
+    "منطقه 1",
+  );
   await user.type(screen.getByLabelText("پلاک"), "۱۲");
   await user.type(screen.getByLabelText("واحد (اختیاری)"), "۳");
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
@@ -137,6 +141,10 @@ it("reverse failure still permits manual guest address and does not save it to a
   await user.click(screen.getByText("تأیید موقعیت و ادامه"));
   await screen.findByText(/نشانی پیشنهادی دریافت نشد/);
   await user.type(screen.getByLabelText("شرح نشانی"), address.street);
+  await user.selectOptions(
+    screen.getByLabelText("منطقه شهرداری تهران"),
+    "منطقه 1",
+  );
   await user.type(screen.getByLabelText("پلاک"), "۱۲");
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

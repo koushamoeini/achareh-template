@@ -298,7 +298,12 @@ test("professional accounts manage their own profile apart from customer orders 
     password: "long-test-password",
     role: "professional",
   };
-  const profile = { city: "تهران", specialties: ["plumbing"], accepting: true };
+  const profile = {
+    city: "تهران",
+    specialties: ["plumbing"],
+    accepting: true,
+    areas: ["منطقه 1"],
+  };
   const route = "/api/professional/profile";
   assert.equal((await guest.request(route)).status, 401);
   assert.equal(
@@ -563,7 +568,10 @@ test("CSRF, request size, MIME type, headers and throttling remain enforced", as
     response.headers.get("content-security-policy"),
     /tile.openstreetmap.org/,
   );
-  assert.match(response.headers.get("content-security-policy"), /img-src[^;]*blob:/);
+  assert.match(
+    response.headers.get("content-security-policy"),
+    /img-src[^;]*blob:/,
+  );
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-powered-by"), null);
   let last;
