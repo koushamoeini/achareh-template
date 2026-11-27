@@ -54,7 +54,7 @@ export function ServiceRow({
             service={s}
             favorites={favorites}
             toggleFavorite={toggleFavorite}
-            homeIllustrations
+            homePhotography
           />
         ))}
       </div>

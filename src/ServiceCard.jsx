@@ -1,16 +1,18 @@
-﻿import React from "react";
+import React from "react";
 import { Icon } from "./ui";
 import { servicePath } from "../shared/service-routes";
 import HomeIllustration, { illustrationFor } from "./HomeIllustration";
 import SpecialtyIllustration, {
   specialtyArtwork,
 } from "./SpecialtyIllustration";
-export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
+export default function ServiceCard({ service: s, favorites, toggleFavorite, homePhotography = false }) {
   return (
     <article className="service-card">
       <div className="service-photo">
         <a href={servicePath(s.id)} tabIndex={-1} aria-hidden="true">
-          {illustrationFor(s.id) ? (
+          {homePhotography && s.image ? (
+            <img src={`/images/${s.image}.jpg`} alt="" loading="lazy" decoding="async" />
+          ) : illustrationFor(s.id) ? (
             <div className="specialty-illustration">
               <div className="specialty-illustration-image">
                 <HomeIllustration name={illustrationFor(s.id)} />

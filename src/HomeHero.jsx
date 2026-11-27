@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "./ui";
 import { catalogLink } from "./lib";
-import HomeIllustration from "./HomeIllustration";
 
 const slides = [
   {
@@ -9,6 +8,7 @@ const slides = [
     action: "مشاهده همه خدمات",
     category: "all",
     image: "repair",
+    src: "/images/home-hero-editorial-v1.webp",
     alt: "تصویر متخصص و مشتری در خانه",
   },
   {
@@ -16,6 +16,7 @@ const slides = [
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
+    src: "/images/services/home-clean.jpg",
     alt: "تصویر نظافت منزل",
   },
   {
@@ -23,6 +24,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
+    src: "/images/services/decor-61a95b9e73.jpg",
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
@@ -30,6 +32,7 @@ const slides = [
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
+    src: "/images/computer.jpg",
     alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];
@@ -99,34 +102,11 @@ export default function HomeHero() {
         </div>
       </div>
       <div className="hero-image">
-        {slides.map((item, index) =>
-          index === 0 ? (
-            <img
-              key={item.image}
-              src="/images/illustrations/home-v2.webp"
-              srcSet="/images/illustrations/home-v2-768.webp 768w, /images/illustrations/home-v2-1200.webp 1200w, /images/illustrations/home-v2.webp 1752w"
-              sizes="(max-width: 760px) 100vw, 50vw"
-              alt={item.alt}
-              hidden={index !== active}
-              fetchPriority={index === 0 ? "high" : "low"}
-              loading={index === 0 ? "eager" : "lazy"}
-              width="1752"
-              height="897"
-            />
-          ) : (
-            <div
-              key={item.image}
-              className="hero-illustration"
-              hidden={index !== active}
-              role="img"
-              aria-label={item.alt}
-            >
-              <HomeIllustration
-                name={index === 1 ? "b4" : index === 2 ? "b6" : "b7"}
-              />
-            </div>
-          ),
-        )}
+        {slides.map((item, index) => (
+          <img key={item.image} src={item.src} alt={item.alt} hidden={index !== active}
+            fetchPriority={index === 0 ? "high" : "low"} loading={index === 0 ? "eager" : "lazy"}
+            decoding="async" width="1200" height="800" />
+        ))}
       </div>
     </section>
   );
