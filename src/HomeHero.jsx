@@ -16,7 +16,7 @@ const slides = [
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
-    src: "/images/home-services-v2/banner-cleaning-unique-v1.webp",
+    src: "/images/home-services-v2/hero-clean-v2.webp",
     alt: "تصویر نظافت منزل",
   },
   {
@@ -24,7 +24,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    src: "/images/home-services-v2/banner-painting-unique-v1.webp",
+    src: "/images/home-services-v2/hero-paint-v2.webp",
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
@@ -32,7 +32,7 @@ const slides = [
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
-    src: "/images/home-services-v2/banner-computer-unique-v1.webp",
+    src: "/images/home-services-v2/hero-computer-v2.webp",
     alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];
@@ -78,6 +78,9 @@ export default function HomeHero() {
       }}
     >
       <div className="home-hero-copy">
+        <div className="home-hero-kicker">
+          <span aria-hidden="true" /> خانه‌یار، کنار شما
+        </div>
         <h1 id="home-title">{slide.title}</h1>
         <a
           className="button home-hero-action"
@@ -111,8 +114,8 @@ export default function HomeHero() {
             fetchPriority={index === 0 ? "high" : "low"}
             loading={index === 0 ? "eager" : "lazy"}
             decoding="async"
-            width="1200"
-            height="800"
+            width={index === 0 ? 1200 : 900}
+            height={index === 0 ? 675 : 900}
           />
         ))}
       </div>

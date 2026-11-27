@@ -1,11 +1,103 @@
 /* Brand-tinted surfaces retain contrast in both themes and follow the color tester. */
 .home-page .home-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 320px);
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  min-height: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--brand) 15%, var(--line));
   background: linear-gradient(
-    135deg,
-    var(--brand),
-    color-mix(in srgb, var(--brand) 75%, #081e14)
+    110deg,
+    var(--panel, #fff),
+    color-mix(in srgb, var(--brand) 7%, var(--panel, #fff))
   );
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--brand) 18%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--brand) 7%, transparent);
+}
+.home-page .home-hero-copy {
+  padding: 12px clamp(8px, 2vw, 28px);
+  color: var(--ink);
+}
+.home-page .home-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.home-page .home-hero-kicker span {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.home-page .home-hero-slider .home-hero-copy h1 {
+  margin: 14px 0 20px;
+  color: var(--ink);
+  font-size: clamp(25px, 2.4vw, 39px);
+  line-height: 1.45;
+}
+.home-page .home-hero-action {
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.home-page .hero-image {
+  position: relative;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: var(--brand-wash);
+}
+.home-page .hero-image img {
+  position: absolute;
+  inset: 0;
+}
+.home-page .hero-controls {
+  margin-top: 14px;
+}
+.home-page .hero-dots button {
+  min-width: 27px;
+  min-height: 30px;
+}
+.home-page .hero-dots button > span {
+  background: color-mix(in srgb, var(--brand-ink) 28%, transparent);
+}
+.home-page .hero-dots button[aria-pressed="true"] > span {
+  background: var(--gold);
+}
+@media (max-width: 760px) {
+  .home-page .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 34%);
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .home-page .home-hero-copy {
+    padding: 5px 6px;
+  }
+  .home-page .home-hero-slider .home-hero-copy h1 {
+    margin: 9px 0 12px;
+    font-size: clamp(19px, 5vw, 27px);
+    line-height: 1.5;
+  }
+  .home-page .home-hero-kicker {
+    font-size: 11px;
+  }
+  .home-page .home-hero-action {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .home-page .hero-image {
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .home-page .hero-controls {
+    margin-top: 7px;
+  }
 }
 .home-page .category-carousel {
   background: linear-gradient(
