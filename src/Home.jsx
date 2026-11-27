@@ -263,7 +263,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             <a href="/account?tab=requests">
               <div className="guide-image">
                 <img
-                  src={homePhotoPath("plumbing")}
+                  src={homePhotoPath("plumbing-finished-v3")}
                   alt=""
                   loading="lazy"
                   decoding="async"

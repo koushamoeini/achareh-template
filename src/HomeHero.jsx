@@ -8,8 +8,8 @@ const slides = [
     action: "مشاهده همه خدمات",
     category: "all",
     image: "repair",
-    src: "/images/home-services-v2/hero.webp",
-    alt: "تصویر متخصص و مشتری در خانه",
+    src: "/images/home-services-v2/hero-finished-v3.webp",
+    alt: "نمونه تعمیر شیر آب آشپزخانه",
   },
   {
     title: "نظافت خانه را بسپارید",
@@ -24,7 +24,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    src: "/images/home-services-v2/house-painting.webp",
+    src: "/images/home-services-v2/house-painting-finished-v3.webp",
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
