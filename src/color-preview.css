@@ -8,15 +8,29 @@
 .color-preview-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 8px 14px;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--ink);
   background: var(--panel, #fff);
   box-shadow: 0 3px 14px #0002;
   font-weight: 700;
+}
+.color-preview-toggle > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 761px) {
+  .marketplace-header .header-account,
+  .dashboard-topbar-tools {
+    padding-inline-end: 44px;
+  }
 }
 .color-preview-panel {
   width: min(280px, calc(100vw - 24px));
@@ -69,15 +83,18 @@
   margin-top: 10px;
   line-height: 1.7;
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .color-preview {
     top: auto;
-    bottom: 78px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
     left: 10px;
   }
   .color-preview-panel {
     position: absolute;
     bottom: 50px;
     left: 0;
+    max-height: max(120px, calc(100dvh - 150px - env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

@@ -82,11 +82,13 @@ export default function ColorPreview() {
       <button
         className="color-preview-toggle"
         type="button"
+        aria-label="آزمایش رنگ سایت"
+        title="آزمایش رنگ سایت"
         aria-expanded={open}
         aria-controls="color-preview-panel"
         onClick={() => setOpen(!open)}
       >
-        <Icon name="SlidersHorizontal" size={18} /> آزمایش رنگ
+        <Icon name="SlidersHorizontal" size={18} /> <span>آزمایش رنگ</span>
       </button>
       {open && (
         <div id="color-preview-panel" className="color-preview-panel">

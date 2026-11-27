@@ -44,6 +44,13 @@
 .dashboard-panel {
   min-width: 0;
 }
+#main-content,
+.home-page,
+.page-content,
+.dashboard-content,
+.catalog-results {
+  min-width: 0;
+}
 
 /* The specialist's city, coverage, and skills belong to one work profile. */
 .dashboard-specialties > .workspace-form {
@@ -216,6 +223,91 @@
   :is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
     .button {
     min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .marketplace-header .header-account :is(.orders-link, .theme-toggle) {
+    width: 40px;
+    min-width: 40px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .marketplace-header .header-account .login-link {
+    min-height: 44px;
+  }
+  .marketplace-header .header-search input,
+  .page-content
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="color"]
+      ),
+      select,
+      textarea
+    ),
+  .dashboard-shell
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="color"]
+      ),
+      select,
+      textarea
+    ),
+  .location-dialog
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="file"],
+        [type="color"]
+      ),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
+  .mobile-bottom-nav a {
+    min-width: 0;
+  }
+  .mobile-bottom-nav a span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dashboard-specialties .work-area-options label {
+    min-height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .marketplace-header .header-account .login-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .marketplace-header .header-account .login-link {
+    min-width: 40px;
+    justify-content: center;
+  }
+  .dashboard-topbar {
+    padding-inline: 12px;
+  }
+  .dashboard-topbar-tools {
+    gap: 6px;
+  }
+  .dashboard-site-link {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .dashboard-content {
+    padding-inline: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
