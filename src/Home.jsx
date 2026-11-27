@@ -246,7 +246,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             <a href="/guide/sofa">
               <div className="guide-image">
                 <img
-                  src={homePhotoPath("sofa-cleaning")}
+                  src={homePhotoPath("sofa-cleaning-modest-v1")}
                   alt=""
                   loading="lazy"
                   decoding="async"
