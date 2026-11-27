@@ -544,6 +544,8 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
   const [city, setCity] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmRequest, setConfirmRequest] = useState("");
+  const [conversationError, setConversationError] = useState("");
   const [formVersion, resetForm] = useState(0);
   const [photos, setPhotos] = useState([]);
   const [uploadStatus, setUploadStatus] = useState("");
@@ -596,6 +598,28 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
   const status = (id, action, conversation) =>
     write(`/workspace/requests/${id}/status`, "PUT", { action, conversation });
   const activeThread = state?.threads.find((t) => t.id === active);
+  async function startConversation(work) {
+    if (busy) return;
+    setBusy(true);
+    setConversationError("");
+    try {
+      const { id } = await write(
+        `/workspace/requests/${work.id}/conversation`,
+        "POST",
+      );
+      setConfirmRequest("");
+      setActive(id);
+      try {
+        await load();
+      } catch {
+        setError("گفتگو ایجاد شد؛ برای نمایش آن صفحه را دوباره بارگذاری کنید.");
+      }
+    } catch (e) {
+      setConversationError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <div className="workspace-section">
       {customer ? (
@@ -866,121 +890,196 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                 : "کارهای در انتظار مرتبط با تخصص من"}
             </h3>
             {!state.requests.length && <p>درخواستی برای نمایش وجود ندارد.</p>}
-            {state.requests.map((w) => (
-              <article className="workspace-tile" key={w.id}>
-                <h4>{w.title}</h4>
-                <small>
-                  {w.serviceName} · {w.city}
-                  {w.district ? ` · ${w.district}` : ""} ·{" "}
-                  {statusNames[w.status]}
-                </small>
-                <p className="workspace-text">{w.description}</p>
-                <RequestImages work={w} />
-                {customer && w.status === "open" && !w.district && (
-                  <LegacyRequestDistrict
-                    work={w}
-                    busy={busy}
-                    onSave={(area) =>
-                      act(() =>
-                        write(`/workspace/requests/${w.id}/district`, "PUT", {
-                          district: area,
-                        }),
-                      )
+            {state.requests.map((w) =>
+              !customer ? (
+                <details
+                  className="workspace-tile specialist-request"
+                  key={w.id}
+                  onToggle={(event) => {
+                    if (!event.currentTarget.open && confirmRequest === w.id) {
+                      setConfirmRequest("");
+                      setConversationError("");
                     }
-                  />
-                )}
-                {customer && w.address && (
-                  <p className="workspace-address">
-                    <Icon name="MapPin" size={16} /> {w.address.title} ·{" "}
-                    {w.address.city}، {w.address.street}، پلاک{" "}
-                    {w.address.plaque}
-                    {w.address.unit ? `، واحد ${w.address.unit}` : ""}
-                  </p>
-                )}
-                {!customer && (
-                  <button
-                    className="button secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      act(async () => {
-                        const existing = state.threads.find(
-                          (thread) => thread.work === w.id,
-                        );
-                        if (
-                          !existing &&
-                          !window.confirm(
-                            "برای شروع گفتگو، ۱۰٬۰۰۰ تومان از کیف پول آزمایشی شما کسر می‌شود. ادامه می‌دهید؟",
+                  }}
+                >
+                  <summary>
+                    <span className="specialist-request-heading">
+                      <strong>{w.title}</strong>
+                      <small>
+                        {w.serviceName} · {w.city}
+                        {w.district ? ` · ${w.district}` : ""}
+                      </small>
+                    </span>
+                    <span className="specialist-request-view">
+                      مشاهده جزئیات <Icon name="ChevronDown" size={17} />
+                    </span>
+                  </summary>
+                  <div className="specialist-request-details">
+                    <strong>شرح درخواست</strong>
+                    <p className="workspace-text">{w.description}</p>
+                    <RequestImages work={w} />
+                    {state.threads.some((thread) => thread.work === w.id) ? (
+                      <button
+                        type="button"
+                        className="button secondary"
+                        onClick={() =>
+                          setActive(
+                            state.threads.find((thread) => thread.work === w.id)
+                              .id,
                           )
+                        }
+                      >
+                        ادامه گفتگو
+                      </button>
+                    ) : confirmRequest === w.id ? (
+                      <div
+                        className="conversation-confirm"
+                        role="group"
+                        aria-label="تأیید هزینه شروع گفتگو"
+                      >
+                        <strong>تأیید شروع گفتگو</strong>
+                        <p>
+                          با تأیید شما، ۱۰٬۰۰۰ تومان از کیف پولتان کسر می‌شود و
+                          می‌توانید با مشتری گفتگو کنید. برای این درخواست فقط یک
+                          بار هزینه پرداخت می‌کنید.
+                        </p>
+                        {conversationError && (
+                          <p className="error" role="alert">
+                            {conversationError}
+                          </p>
+                        )}
+                        {conversationError.includes("موجودی کیف پول") && (
+                          <a
+                            className="text-link"
+                            href="/professional?tab=wallet"
+                          >
+                            شارژ کیف پول
+                          </a>
+                        )}
+                        <div className="workspace-actions">
+                          <button
+                            type="button"
+                            className="button primary"
+                            disabled={busy}
+                            onClick={() => startConversation(w)}
+                          >
+                            {busy ? "در حال شروع گفتگو…" : "تأیید و شروع گفتگو"}
+                          </button>
+                          <button
+                            type="button"
+                            className="button secondary"
+                            disabled={busy}
+                            onClick={() => {
+                              setConfirmRequest("");
+                              setConversationError("");
+                            }}
+                          >
+                            انصراف
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="button primary"
+                        disabled={busy}
+                        onClick={() => {
+                          setConversationError("");
+                          setConfirmRequest(w.id);
+                        }}
+                      >
+                        ارسال پیام
+                      </button>
+                    )}
+                  </div>
+                </details>
+              ) : (
+                <article className="workspace-tile" key={w.id}>
+                  <h4>{w.title}</h4>
+                  <small>
+                    {w.serviceName} · {w.city}
+                    {w.district ? ` · ${w.district}` : ""} ·{" "}
+                    {statusNames[w.status]}
+                  </small>
+                  <p className="workspace-text">{w.description}</p>
+                  <RequestImages work={w} />
+                  {customer && w.status === "open" && !w.district && (
+                    <LegacyRequestDistrict
+                      work={w}
+                      busy={busy}
+                      onSave={(area) =>
+                        act(() =>
+                          write(`/workspace/requests/${w.id}/district`, "PUT", {
+                            district: area,
+                          }),
                         )
-                          return;
-                        const { id } = await write(
-                          `/workspace/requests/${w.id}/conversation`,
-                          "POST",
-                        );
-                        setActive(id);
-                      })
-                    }
-                  >
-                    {state.threads.some((thread) => thread.work === w.id)
-                      ? "ادامه گفتگو"
-                      : "شروع گفتگو · ۱۰٬۰۰۰ تومان"}
-                  </button>
-                )}
-                {customer &&
-                  [
-                    "open",
-                    "awaiting_acceptance",
-                    "hired",
-                    "awaiting_confirmation",
-                  ].includes(w.status) && (
-                    <div className="workspace-actions">
-                      {w.status === "awaiting_confirmation" && (
+                      }
+                    />
+                  )}
+                  {customer && w.address && (
+                    <p className="workspace-address">
+                      <Icon name="MapPin" size={16} /> {w.address.title} ·{" "}
+                      {w.address.city}، {w.address.street}، پلاک{" "}
+                      {w.address.plaque}
+                      {w.address.unit ? `، واحد ${w.address.unit}` : ""}
+                    </p>
+                  )}
+                  {customer &&
+                    [
+                      "open",
+                      "awaiting_acceptance",
+                      "hired",
+                      "awaiting_confirmation",
+                    ].includes(w.status) && (
+                      <div className="workspace-actions">
+                        {w.status === "awaiting_confirmation" && (
+                          <button
+                            className="button primary"
+                            disabled={busy}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "این کار توسط متخصص انتخاب‌شده انجام شده است؟",
+                                )
+                              )
+                                act(() => status(w.id, "complete"));
+                            }}
+                          >
+                            تأیید انجام کار
+                          </button>
+                        )}
                         <button
-                          className="button primary"
+                          className="button secondary"
                           disabled={busy}
                           onClick={() => {
                             if (
-                              window.confirm(
-                                "این کار توسط متخصص انتخاب‌شده انجام شده است؟",
-                              )
+                              window.confirm("درخواست و گفتگوهای آن بسته شوند؟")
                             )
-                              act(() => status(w.id, "complete"));
+                              act(() => status(w.id, "cancel"));
                           }}
                         >
-                          تأیید انجام کار
+                          بستن درخواست
                         </button>
-                      )}
-                      <button
-                        className="button secondary"
-                        disabled={busy}
-                        onClick={() => {
-                          if (
-                            window.confirm("درخواست و گفتگوهای آن بسته شوند؟")
-                          )
-                            act(() => status(w.id, "cancel"));
+                      </div>
+                    )}
+                  {w.status === "completed" &&
+                    (w.rating ? (
+                      <p>نظر شما درباره متخصص ثبت شده است.</p>
+                    ) : (
+                      <ReviewForm
+                        onSave={async (data) => {
+                          await write(
+                            `/workspace/requests/${w.id}/review`,
+                            "POST",
+                            data,
+                          );
+                          await load();
                         }}
-                      >
-                        بستن درخواست
-                      </button>
-                    </div>
-                  )}
-                {w.status === "completed" &&
-                  (w.rating ? (
-                    <p>نظر شما درباره متخصص ثبت شده است.</p>
-                  ) : (
-                    <ReviewForm
-                      onSave={async (data) => {
-                        await write(
-                          `/workspace/requests/${w.id}/review`,
-                          "POST",
-                          data,
-                        );
-                        await load();
-                      }}
-                    />
-                  ))}
-              </article>
-            ))}
+                      />
+                    ))}
+                </article>
+              ),
+            )}
           </section>
           <section className="workspace-section">
             <h3>گفتگوها</h3>
