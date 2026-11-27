@@ -1,6 +1,6 @@
 // Homepage-only editorial images. Other catalog pages keep their own artwork.
 const homeServicePhotos = {
-  "decor-ee3c2a7e15": "patina-modest-v1",
+  "decor-ee3c2a7e15": "patina-object-v4",
   "decor-ca049b87cc": "plaster-finished-v3",
   "mobile-8d7b4694db": "mobile-software-finished-v3",
   "computer-29bb6477df": "computer-repair",
@@ -12,7 +12,7 @@ const homeServicePhotos = {
   "doors-3da84b80c4": "welding",
   heating: "boiler",
   plumbing: "plumbing-finished-v3",
-  electric: "electrical-modest-v1",
+  electric: "electric-object-v4",
   washer: "washing-machine",
   lights: "lighting",
 };

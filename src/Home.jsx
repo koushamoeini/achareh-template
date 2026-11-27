@@ -230,7 +230,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             <a href="/guide/clean">
               <div className="guide-image">
                 <img
-                  src={homePhotoPath("home-cleaning")}
+                  src={homePhotoPath("guide-cleaning-object-v4")}
                   alt=""
                   loading="lazy"
                   decoding="async"
@@ -247,7 +247,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             <a href="/guide/sofa">
               <div className="guide-image">
                 <img
-                  src={homePhotoPath("sofa-cleaning-modest-v1")}
+                  src={homePhotoPath("guide-sofa-object-v4")}
                   alt=""
                   loading="lazy"
                   decoding="async"

@@ -12,7 +12,7 @@ it("uses the new service-specific photo only for the homepage card", () => {
   const props = { service, favorites: [], toggleFavorite: () => {} };
   const { container, rerender } = render(<ServiceCard {...props} homePhotography />);
   expect(container.querySelector(".service-photo img").getAttribute("src"))
-    .toBe("/images/home-services-v2/patina-modest-v1.webp");
+    .toBe("/images/home-services-v2/patina-object-v4.webp");
   rerender(<ServiceCard {...props} />);
   expect(container.querySelector(".illustration-a0")).toBeTruthy();
 });
