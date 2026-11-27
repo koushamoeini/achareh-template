@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { Icon } from "./ui";
 import { servicePath } from "../shared/service-routes";
 import HomeIllustration, { illustrationFor } from "./HomeIllustration";
@@ -38,7 +38,7 @@ export default function ServiceCard({ service: s, favorites, toggleFavorite }) {
         <a href={servicePath(s.id)} className="service-name">
           {s.name}
         </a>
-        <p>{s.summary || s.description}</p>
+        <p aria-hidden="true" />
         <div className="service-price">
           <span>ثبت درخواست</span>
           <a href={servicePath(s.id)} aria-label={`جزئیات ${s.name}`}>
