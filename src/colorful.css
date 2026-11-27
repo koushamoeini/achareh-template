@@ -1,8 +1,10 @@
 /* Brand-tinted surfaces retain contrast in both themes and follow the color tester. */
 .home-page .home-hero {
-  grid-template-columns: minmax(0, 1fr) minmax(190px, 320px);
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
   align-items: center;
-  gap: clamp(20px, 4vw, 60px);
+  gap: clamp(20px, 3vw, 36px);
   min-height: 0;
   padding: clamp(16px, 2vw, 24px);
   border: 1px solid color-mix(in srgb, var(--brand) 15%, var(--line));
@@ -14,7 +16,7 @@
   box-shadow: 0 8px 28px color-mix(in srgb, var(--brand) 7%, transparent);
 }
 .home-page .home-hero-copy {
-  padding: 12px clamp(8px, 2vw, 28px);
+  padding: 12px clamp(12px, 2vw, 28px);
   color: var(--ink);
 }
 .home-page .home-hero-kicker {
@@ -47,7 +49,7 @@
 .home-page .hero-image {
   position: relative;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   border-radius: 12px;
   background: var(--brand-wash);
 }
@@ -70,6 +72,7 @@
 }
 @media (max-width: 760px) {
   .home-page .home-hero {
+    width: 100%;
     grid-template-columns: minmax(0, 1fr) minmax(110px, 34%);
     gap: 10px;
     padding: 12px;
