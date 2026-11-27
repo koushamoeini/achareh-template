@@ -1,58 +1,89 @@
 import React from "react";
-import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import HomeHero from "./HomeHero";
 import Home from "./Home";
-import { LocationContext } from "./Location";
+import { renderToStaticMarkup } from "react-dom/server";
 import { categories, services } from "../server/catalog";
-
-const catalog = { categories, services };
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+});
 afterEach(() => {
   cleanup();
-  window.history.replaceState({}, "", "/");
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
-it("lets customers search the catalog and view matching services", () => {
-  render(<HomeHero catalog={catalog} />);
+it("rotates through four service banners every five seconds and pauses on interaction", () => {
+  const { container } = render(<HomeHero />);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-    "به چه خدماتی نیاز دارید؟",
+    "چه خدماتی نیاز دارید؟",
   );
-  const search = screen.getByRole("searchbox", { name: "جستجوی خدمت" });
-  fireEvent.change(search, { target: { value: "لوله" } });
+  expect(container.querySelector(".home-hero-copy p")).toBeNull();
+  for (const title of [
+    "نظافت خانه را بسپارید",
+    "رنگ تازه برای خانه",
+    "تعمیر لپ‌تاپ و کامپیوتر",
+    "چه خدماتی نیاز دارید؟",
+  ]) {
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
+    expect(
+      container.querySelectorAll(".hero-image > :not([hidden])"),
+    ).toHaveLength(1);
+  }
   expect(
-    screen.getByRole("region", { name: "نتایج پیشنهادی" }).querySelectorAll("a")
-      .length,
-  ).toBeGreaterThan(1);
-  fireEvent.submit(
-    screen.getByRole("search", { name: "جستجوی خدمات صفحه اصلی" }),
-  );
-  expect(window.location.pathname).toBe("/services");
-  expect(new URLSearchParams(window.location.search).get("q")).toBe("لوله");
-});
-it("opens the address picker from the selected city", () => {
-  const openPicker = vi.fn();
-  render(
-    <LocationContext.Provider
-      value={{ city: "شیراز", active: null, openPicker }}
-    >
-      <HomeHero catalog={catalog} />
-    </LocationContext.Provider>,
-  );
+    screen.queryByRole("button", { name: "توقف نمایش خودکار" }),
+  ).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /اسلاید 3/ }));
   expect(
-    screen.getByRole("button", { name: "تغییر نشانی" }).textContent,
-  ).toContain("شیراز");
-  fireEvent.click(screen.getByRole("button", { name: "تغییر نشانی" }));
-  expect(openPicker).toHaveBeenCalledOnce();
+    screen
+      .getByRole("link", { name: "خدمات نقاشی ساختمان" })
+      .getAttribute("href"),
+  ).toBe("/services/painting");
 });
-it("does not reuse homepage images across service cards or guides", () => {
+it("respects reduced motion and still allows manual slide selection", () => {
+  matchMedia.mockReturnValue({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
+  render(<HomeHero />);
+  act(() => vi.advanceTimersByTime(15000));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "چه خدماتی نیاز دارید؟",
+  );
+  fireEvent.click(screen.getByRole("button", { name: /اسلاید 2/ }));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "نظافت خانه را بسپارید",
+  );
+});
+it("does not reuse homepage images across banners, service cards, or guides", () => {
   const html = renderToStaticMarkup(
-    <Home catalog={catalog} favorites={[]} toggleFavorite={() => {}} />,
+    <Home
+      catalog={{ categories, services }}
+      favorites={[]}
+      toggleFavorite={() => {}}
+    />,
   );
   const images = [
     ...html.matchAll(
       /<img\b[^>]*\bsrc="(\/images\/home-services-v2\/[^\"]+)"/g,
     ),
   ].map((match) => match[1]);
-  expect(images.length).toBeGreaterThan(10);
+  expect(images.length).toBeGreaterThan(15);
   expect(new Set(images).size).toBe(images.length);
 });

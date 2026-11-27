@@ -1,105 +1,123 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Icon } from "./ui";
-import { catalogLink, navigate, normalize } from "./lib";
-import { servicePath } from "../shared/service-routes";
-import { useLocation } from "./Location";
-import { useAuth } from "./Auth";
+import { catalogLink } from "./lib";
 
-export default function HomeHero({ catalog }) {
-  const [query, setQuery] = useState("");
+const slides = [
+  {
+    title: "چه خدماتی نیاز دارید؟",
+    action: "مشاهده همه خدمات",
+    category: "all",
+    image: "repair",
+    src: "/images/home-services-v2/hero-finished-v3.webp",
+    alt: "نمونه تعمیر شیر آب آشپزخانه",
+  },
+  {
+    title: "نظافت خانه را بسپارید",
+    action: "خدمات نظافت",
+    category: "cleaning",
+    image: "cleaning",
+    src: "/images/home-services-v2/hero-clean-v2.webp",
+    alt: "تصویر نظافت منزل",
+  },
+  {
+    title: "رنگ تازه برای خانه",
+    action: "خدمات نقاشی ساختمان",
+    category: "painting",
+    image: "painting",
+    src: "/images/home-services-v2/hero-paint-v2.webp",
+    alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
+  },
+  {
+    title: "تعمیر لپ‌تاپ و کامپیوتر",
+    action: "خدمات کامپیوتر",
+    category: "computer-repair",
+    image: "computer",
+    src: "/images/home-services-v2/hero-computer-v2.webp",
+    alt: "تصویر تعمیر لپ‌تاپ",
+  },
+];
+
+export default function HomeHero() {
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const { city, active, openPicker } = useLocation();
-  const { user } = useAuth();
-  const matches = query.trim()
-    ? (catalog?.services || [])
-        .filter((service) =>
-          normalize(`${service.name} ${service.summary || ""}`).includes(
-            normalize(query),
-          ),
-        )
-        .slice(0, 6)
-    : [];
-  function submit(event) {
-    event.preventDefault();
-    setFocused(false);
-    navigate(catalogLink("all", query.trim()));
-  }
+  const [reduced, setReduced] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(Boolean(preference?.matches));
+    const visibility = () => setHidden(document.hidden);
+    change();
+    visibility();
+    preference?.addEventListener("change", change);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      preference?.removeEventListener("change", change);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
+  useEffect(() => {
+    if (hovered || focused || reduced || hidden) return;
+    const timer = setInterval(
+      () => setActive((value) => (value + 1) % slides.length),
+      5000,
+    );
+    return () => clearInterval(timer);
+  }, [hovered, focused, reduced, hidden, active]);
+  const slide = slides[active];
   return (
-    <section className="home-search-hero" aria-labelledby="home-title">
-      <div className="home-search-content">
-        <h1 id="home-title">به چه خدماتی نیاز دارید؟</h1>
-        <div
-          className="home-search-box"
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget))
-              setFocused(false);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setFocused(false);
-          }}
-        >
-          <form
-            role="search"
-            aria-label="جستجوی خدمات صفحه اصلی"
-            onSubmit={submit}
-          >
-            <Icon name="Search" size={21} />
-            <input
-              aria-label="جستجوی خدمت"
-              placeholder="مثلاً لوله‌کشی، نظافت یا تعمیرات"
-              type="search"
-              value={query}
-              autoComplete="off"
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setFocused(true);
-              }}
-              onFocus={() => setFocused(true)}
-            />
-            {user?.role !== "professional" && (
-              <button
-                className="home-search-location"
-                type="button"
-                aria-label="تغییر نشانی"
-                onClick={() => openPicker()}
-              >
-                <Icon name="MapPin" size={17} />
-                <span>{active?.city || city || "تهران"}</span>
-              </button>
-            )}
-            <button className="home-search-submit" type="submit">
-              جستجو
-            </button>
-          </form>
-          {focused && query.trim() && (
-            <div
-              className="home-search-results"
-              role="region"
-              aria-label="نتایج پیشنهادی"
-            >
-              {matches.length ? (
-                matches.map((service) => (
-                  <a key={service.id} href={servicePath(service.id)}>
-                    <Icon name="Search" size={16} />
-                    <span>{service.name}</span>
-                    <Icon name="ChevronLeft" size={15} />
-                  </a>
-                ))
-              ) : (
-                <p>خدمتی پیدا نشد؛ عبارت دیگری را امتحان کنید.</p>
-              )}
-              <a
-                className="home-search-all"
-                href={catalogLink("all", query.trim())}
-              >
-                دیدن همه نتایج <Icon name="ArrowLeft" size={16} />
-              </a>
-            </div>
-          )}
+    <section
+      className="home-hero home-hero-slider"
+      aria-label="خدمات پیشنهادی"
+      aria-roledescription="نمایش اسلاید"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
+      <div className="home-hero-copy">
+        <div className="home-hero-kicker">
+          <span aria-hidden="true" /> خانه‌یار، کنار شما
         </div>
-        <a className="home-search-browse" href={catalogLink()}>
-          مشاهده همه خدمات <Icon name="ArrowLeft" size={16} />
+        <h1 id="home-title">{slide.title}</h1>
+        <a
+          className="button home-hero-action"
+          href={catalogLink(slide.category)}
+        >
+          {slide.action} <Icon name="ArrowLeft" size={19} />
         </a>
+        <div className="hero-controls">
+          <div className="hero-dots" aria-label="انتخاب اسلاید">
+            {slides.map((item, index) => (
+              <button
+                key={item.image}
+                type="button"
+                aria-label={`اسلاید ${index + 1}: ${item.title}`}
+                aria-pressed={active === index}
+                onClick={() => setActive(index)}
+              >
+                <span />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="hero-image">
+        {slides.map((item, index) => (
+          <img
+            key={item.image}
+            src={item.src}
+            alt={item.alt}
+            hidden={index !== active}
+            fetchPriority={index === 0 ? "high" : "low"}
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding="async"
+            width={index === 0 ? 1200 : 900}
+            height={index === 0 ? 675 : 900}
+          />
+        ))}
       </div>
     </section>
   );
