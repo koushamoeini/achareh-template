@@ -180,7 +180,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
   return (
     <>
       <div className="container home-page">
-        <HomeHero />
+        <HomeHero catalog={catalog} />
         <SponsoredAds />
         <CategoryRail
           categories={catalog.categories}
