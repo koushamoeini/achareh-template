@@ -8,7 +8,7 @@ const slides = [
     action: "مشاهده همه خدمات",
     category: "all",
     image: "repair",
-    src: "/images/home-hero-editorial-v1.webp",
+    src: "/images/home-services-v2/hero.webp",
     alt: "تصویر متخصص و مشتری در خانه",
   },
   {
@@ -16,7 +16,7 @@ const slides = [
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
-    src: "/images/services/home-clean.jpg",
+    src: "/images/home-services-v2/home-cleaning.webp",
     alt: "تصویر نظافت منزل",
   },
   {
@@ -24,7 +24,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    src: "/images/services/decor-61a95b9e73.jpg",
+    src: "/images/home-services-v2/house-painting.webp",
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
@@ -32,7 +32,7 @@ const slides = [
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
-    src: "/images/computer.jpg",
+    src: "/images/home-services-v2/computer-repair.webp",
     alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];
@@ -103,9 +103,17 @@ export default function HomeHero() {
       </div>
       <div className="hero-image">
         {slides.map((item, index) => (
-          <img key={item.image} src={item.src} alt={item.alt} hidden={index !== active}
-            fetchPriority={index === 0 ? "high" : "low"} loading={index === 0 ? "eager" : "lazy"}
-            decoding="async" width="1200" height="800" />
+          <img
+            key={item.image}
+            src={item.src}
+            alt={item.alt}
+            hidden={index !== active}
+            fetchPriority={index === 0 ? "high" : "low"}
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding="async"
+            width="1200"
+            height="800"
+          />
         ))}
       </div>
     </section>

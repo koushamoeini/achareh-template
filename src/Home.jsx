@@ -4,7 +4,7 @@ import { catalogLink, fa } from "./lib";
 import ServiceCard from "./ServiceCard";
 import SponsoredAds from "./SponsoredAds";
 import HomeHero from "./HomeHero";
-import HomeIllustration from "./HomeIllustration";
+import { homePhotoFor, homePhotoPath } from "./home-service-photos";
 export function ServiceRow({
   title,
   subtitle,
@@ -172,7 +172,8 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
   ]
     .map((category) =>
       catalog.services.find(
-        (service) => service.subcategory === category && service.image,
+        (service) =>
+          service.subcategory === category && homePhotoFor(service.id),
       ),
     )
     .filter(Boolean);
@@ -197,7 +198,9 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           title="خدمات خانه"
           services={catalog.services
             .filter(
-              (s) => s.image && ["building", "cleaning"].includes(s.category),
+              (s) =>
+                homePhotoFor(s.id) &&
+                ["building", "cleaning"].includes(s.category),
             )
             .slice(0, 6)}
           link={catalogLink()}
@@ -225,7 +228,12 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           <div className="guide-grid">
             <a href="/guide/clean">
               <div className="guide-image">
-                <HomeIllustration name="b4" />
+                <img
+                  src={homePhotoPath("home-cleaning")}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div>
                 <span>راهنمای نظافت</span>
@@ -237,7 +245,12 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             </a>
             <a href="/guide/sofa">
               <div className="guide-image">
-                <HomeIllustration name="b5" />
+                <img
+                  src={homePhotoPath("sofa-cleaning")}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div>
                 <span>نگهداری وسایل خانه</span>
@@ -249,7 +262,12 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             </a>
             <a href="/account?tab=requests">
               <div className="guide-image">
-                <HomeIllustration name="a10" />
+                <img
+                  src={homePhotoPath("plumbing")}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div>
                 <span>درخواست خدمت</span>

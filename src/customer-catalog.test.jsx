@@ -3,9 +3,19 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import Detail from "./Detail";
 import Catalog from "./Catalog";
+import ServiceCard from "./ServiceCard";
 import { categories, services } from "../server/catalog";
 const catalog = { categories, services };
 afterEach(cleanup);
+it("uses the new service-specific photo only for the homepage card", () => {
+  const service = services.find((s) => s.id === "decor-ee3c2a7e15");
+  const props = { service, favorites: [], toggleFavorite: () => {} };
+  const { container, rerender } = render(<ServiceCard {...props} homePhotography />);
+  expect(container.querySelector(".service-photo img").getAttribute("src"))
+    .toBe("/images/home-services-v2/patina.webp");
+  rerender(<ServiceCard {...props} />);
+  expect(container.querySelector(".illustration-a0")).toBeTruthy();
+});
 it("shows the customer's digital specialties when filtering without fictional prices", () => {
   const { container } = render(
     <Catalog
