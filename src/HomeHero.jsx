@@ -16,7 +16,7 @@ const slides = [
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
-    src: "/images/home-services-v2/home-cleaning.webp",
+    src: "/images/home-services-v2/banner-cleaning-unique-v1.webp",
     alt: "تصویر نظافت منزل",
   },
   {
@@ -24,7 +24,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    src: "/images/home-services-v2/house-painting-finished-v3.webp",
+    src: "/images/home-services-v2/banner-painting-unique-v1.webp",
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
@@ -32,7 +32,7 @@ const slides = [
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
-    src: "/images/home-services-v2/computer-repair.webp",
+    src: "/images/home-services-v2/banner-computer-unique-v1.webp",
     alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];

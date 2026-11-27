@@ -8,6 +8,9 @@ import {
   screen,
 } from "@testing-library/react";
 import HomeHero from "./HomeHero";
+import Home from "./Home";
+import { renderToStaticMarkup } from "react-dom/server";
+import { categories, services } from "../server/catalog";
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal(
@@ -67,4 +70,20 @@ it("respects reduced motion and still allows manual slide selection", () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
     "نظافت خانه را بسپارید",
   );
+});
+it("does not reuse homepage images across banners, service cards, or guides", () => {
+  const html = renderToStaticMarkup(
+    <Home
+      catalog={{ categories, services }}
+      favorites={[]}
+      toggleFavorite={() => {}}
+    />,
+  );
+  const images = [
+    ...html.matchAll(
+      /<img\b[^>]*\bsrc="(\/images\/home-services-v2\/[^\"]+)"/g,
+    ),
+  ].map((match) => match[1]);
+  expect(images.length).toBeGreaterThan(15);
+  expect(new Set(images).size).toBe(images.length);
 });

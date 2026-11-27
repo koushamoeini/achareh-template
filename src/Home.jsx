@@ -200,6 +200,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             .filter(
               (s) =>
                 homePhotoFor(s.id) &&
+                !featuredSpecialties.some((featured) => featured.id === s.id) &&
                 ["building", "cleaning"].includes(s.category),
             )
             .slice(0, 6)}
@@ -263,7 +264,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             <a href="/account?tab=requests">
               <div className="guide-image">
                 <img
-                  src={homePhotoPath("plumbing-finished-v3")}
+                  src={homePhotoPath("guide-plumbing-unique-v1")}
                   alt=""
                   loading="lazy"
                   decoding="async"
