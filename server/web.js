@@ -134,7 +134,12 @@ export function attachWeb(
         );
       res
         .status(meta.status)
-        .set("Cache-Control", "no-cache")
+        .set(
+          "Cache-Control",
+          /^\/(admin|support)(\/|$)/.test(req.path)
+            ? "private, no-store"
+            : "no-cache",
+        )
         .set("X-Robots-Tag", meta.robots)
         .type("html")
         .send(html);

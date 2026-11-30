@@ -135,7 +135,13 @@ A compact marketplace layout with service-first navigation, terracotta accents, 
 
 ## SEO and security
 
-Production SSR, real service URLs, canonical links, Open Graph tags, Service/Breadcrumb JSON-LD, sitemap, robots rules, proper 404s and private-page noindex are implemented. The plumbing page includes specific content for تعمیر لوله‌کشی and رفع نشتی آب. The production origin is **https://kmoeini.ir**; preview is noindex until `SEO_INDEXABLE=true` is explicitly configured.
+Production SSR, real service URLs, canonical links, Open Graph tags, Service/Breadcrumb JSON-LD, sitemap, robots rules, proper 404s and private-page noindex are implemented. Plumbing, building painting, refrigerator repair and patina pages have service-specific guidance. Set `SITE_URL` to the public origin and `SEO_INDEXABLE=true` on the production site. Preview deployments stay noindex.
+
+## Staff access and tickets
+
+Customers and specialists can open and follow tickets at `/support`. Staff reply and manage open and closed tickets at `/admin/support`. Admins use `/admin` for the homepage announcement, campaigns, order assignments and the support inbox.
+
+Use a registered customer account dedicated to each staff member. From the running site's project directory, grant admin access with `npm run admin -- grant <mobile>` or support access with `npm run admin -- grant-support <mobile>`. Revoke access with `revoke` or `revoke-support`. These grants are checked on each API request.
 
 Helmet, nonce-based CSP, same-origin JSON writes, request throttling, body limits, session isolation/expiry/logout and server-side payment verification are tested. These changes are hardening, not a security certification or ranking guarantee.
 

@@ -11,13 +11,23 @@ export const plumbingCopy = [
   "تعمیر لوله‌کشی، رفع نشتی آب و تعمیر شیرآلات از کارهایی است که بهتر است بعد از مشخص‌شدن محل خرابی و نوع اتصال قیمت‌گذاری شود. در این خدمت، بررسی لوله‌های در دسترس، اتصالات زیر سینک، شیرآلات و نشتی‌های قابل مشاهده انجام می‌شود.",
   "برای ثبت درخواست لوله‌کش، محل نشتی، نوع ساختمان و دسترسی به لوله را در توضیحات سفارش بنویسید. اگر کار به تعویض قطعه، تخریب دیوار یا بازسازی نیاز داشته باشد، این موارد خارج از اجرت پایه هستند و باید پیش از شروع هماهنگ شوند.",
 ];
+export const serviceGuidance = {
+  "decor-61a95b9e73":
+    "برای درخواست نقاشی ساختمان، متراژ تقریبی، تعداد اتاق‌ها و بخش‌هایی را که باید رنگ شوند مشخص کنید. اگر دیوار نم، ترک یا رنگ پوسته‌شده دارد، عکس آن را ضمیمه کنید تا متخصص بتواند درباره زیرسازی و نوع رنگ راهنمایی کند. برای سقف، در و چهارچوب هم جداگانه بنویسید که آیا به رنگ نیاز دارند.",
+  "repair-6550e66903":
+    "در درخواست تعمیر یخچال، برند، مدل و نشانه خرابی را بنویسید. مثلاً مشخص کنید که فقط یخچال گرم شده یا فریزر هم سرد نمی‌کند، صدای غیرعادی می‌شنوید یا روی نمایشگر کد خطا می‌بینید. عکس برچسب مدل یا کد خطا به متخصص کمک می‌کند پیش از مراجعه درباره قطعه و مراحل بررسی راهنمایی کند.",
+  "decor-ee3c2a7e15":
+    "پتینه کاری برای ایجاد جلوه‌های بافت‌دار یا چندرنگ روی دیوار و سطوح داخلی استفاده می‌شود. در درخواست، جنس و وضعیت سطح، اندازه تقریبی و رنگ یا بافت دلخواه را بنویسید. تصویر طرح دلخواه و عکس سطح فعلی به متخصص کمک می‌کند نمونه نزدیک به سلیقه شما پیشنهاد دهد.",
+};
+const hasSearchContent = (service) =>
+  !service.pricingPending || Object.hasOwn(serviceGuidance, service.id);
 export const publicPaths = ({ categories, services }) => [
   "/",
   "/services",
   ...catalogCategories(categories)
     .filter((c) => c.id !== "all" && c.count !== 0)
     .map((c) => categoryPath(c.id)),
-  ...services.filter((s) => !s.pricingPending).map((s) => servicePath(s.id)),
+  ...services.filter(hasSearchContent).map((s) => servicePath(s.id)),
   "/help",
   "/about",
   "/terms",
@@ -57,7 +67,7 @@ export function seoFor(
   ];
   if (page === "service" && item) {
     canonicalPath = servicePath(item.id);
-    if (item.pricingPending) privatePage = true;
+    if (!hasSearchContent(item)) privatePage = true;
     title =
       item.id === "plumbing"
         ? "تعمیر لوله‌کشی و رفع نشتی آب؛ ثبت درخواست متخصص"
@@ -167,17 +177,21 @@ export function seoFor(
       },
     ];
   } else if (
-    [
-      "orders",
-      "saved",
-      "payment-result",
-      "account",
-      "professional",
-      "admin",
-    ].includes(page) ||
+    ["orders", "saved", "payment-result", "account", "professional"].includes(
+      page,
+    ) ||
+    (page === "support" && !id) ||
+    (page === "admin" &&
+      !extra &&
+      (!id || ["support", "ads", "orders"].includes(id))) ||
     (page === "booking" && item)
   ) {
-    title = page === "professional" ? "ورود و پنل متخصص" : "سفارش و رزرو خدمات";
+    title =
+      {
+        professional: "ورود و پنل متخصص",
+        admin: "پنل کارکنان",
+        support: "پشتیبانی",
+      }[page] ?? "سفارش و رزرو خدمات";
     privatePage = true;
   } else if (page) {
     title = "صفحه پیدا نشد";
@@ -194,7 +208,9 @@ export function seoFor(
     robots:
       indexable && !privatePage && status === 200
         ? "index,follow"
-        : "noindex,follow",
+        : page === "admin" || page === "support"
+          ? "noindex,nofollow"
+          : "noindex,follow",
     status,
     schema: { "@context": "https://schema.org", "@graph": schema },
     image: item?.image

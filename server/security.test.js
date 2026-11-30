@@ -7,6 +7,95 @@ import {
   approveSpecialist,
 } from "./test-support.js";
 
+test("support tickets isolate owners and support staff cannot edit the site", async (t) => {
+  const { db, client } = await startTestApp(t);
+  const owner = client(),
+    agent = client(),
+    guest = client();
+  for (const [browser, phone] of [
+    [owner, "09123456750"],
+    [agent, "09123456751"],
+  ]) {
+    assert.equal(
+      (
+        await browser.request("/api/auth/register", {
+          name: "Support Test",
+          phone,
+          role: "customer",
+          password: "test-support-password",
+        })
+      ).status,
+      201,
+    );
+  }
+  const { user } = await (await agent.request("/api/auth/me")).json();
+  const inbox = "/api/staff/tickets";
+  const tickets = "/api/support/tickets";
+  assert.equal((await guest.request(tickets)).status, 401);
+  assert.equal((await agent.request(inbox)).status, 403);
+  const creation = await owner.request(tickets, {
+    subject: "Order question",
+    body: "Please help",
+  });
+  assert.equal(creation.status, 201);
+  const { id } = await creation.json();
+  assert.equal((await agent.request(`${tickets}/${id}`)).status, 404);
+  assert.equal(
+    (await agent.request(`${tickets}/${id}`, { body: "Wrong account" })).status,
+    404,
+  );
+  db.prepare("INSERT INTO site_support VALUES (?)").run(user.id);
+  assert.equal((await (await agent.request(inbox)).json())[0].id, id);
+  assert.equal(
+    (
+      await agent.request(
+        "/api/admin/site-notice",
+        { body: "No access" },
+        {},
+        "PUT",
+      )
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await agent.request(`${inbox}/${id}`, { body: "Support reply" })).status,
+    201,
+  );
+  const detail = await (await owner.request(`${tickets}/${id}`)).json();
+  assert.deepEqual(
+    detail.messages.map(({ staff, body }) => [staff, body]),
+    [
+      [0, "Please help"],
+      [1, "Support reply"],
+    ],
+  );
+  assert.equal(
+    (await agent.request(`${inbox}/${id}/status`, { closed: true }, {}, "PUT"))
+      .status,
+    200,
+  );
+  assert.equal(
+    (await owner.request(`${tickets}/${id}`, { body: "Closed ticket" })).status,
+    409,
+  );
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(user.id);
+  assert.equal(
+    (
+      await agent.request(
+        "/api/admin/site-notice",
+        { body: "Published" },
+        {},
+        "PUT",
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await (await guest.request("/api/site-notice")).json()).body,
+    "Published",
+  );
+});
+
 test("assigned jobs stay private and reassignment preserves the original specialist's history", async (t) => {
   const { db, client } = await startTestApp(t);
   const owner = client(),

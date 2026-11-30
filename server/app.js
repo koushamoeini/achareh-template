@@ -16,6 +16,7 @@ import { parseLocation } from "../shared/location.js";
 import { installLocation } from "./location.js";
 import { installProfessional } from "./professional.js";
 import { installAdvertising } from "./advertising.js";
+import { installStaff } from "./staff.js";
 import { installAssignments } from "./assignments.js";
 import { installIdentity } from "./identity.js";
 import { installWorkspace } from "./workspace.js";
@@ -125,6 +126,7 @@ export function createApp(
   });
   installProfessional(app, db, auth);
   installAdvertising(app, db, auth);
+  installStaff(app, db, auth);
   installAssignments(app, db, auth);
   installWorkspace(app, db, auth);
   installWallet(app, db, auth, { gateway, origin });

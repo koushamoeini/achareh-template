@@ -5,11 +5,18 @@ import { latinDigits } from "../shared/location.js";
 const [action, phoneInput] = process.argv.slice(2);
 const phone = latinDigits(phoneInput || "").trim();
 if (
-  !["grant", "revoke", "grant-identity", "revoke-identity"].includes(action) ||
+  ![
+    "grant",
+    "revoke",
+    "grant-identity",
+    "revoke-identity",
+    "grant-support",
+    "revoke-support",
+  ].includes(action) ||
   !/^09\d{9}$/.test(phone)
 ) {
   console.error(
-    "Usage: npm run admin -- grant|revoke|grant-identity|revoke-identity <customer-mobile>",
+    "Usage: npm run admin -- grant|revoke|grant-identity|revoke-identity|grant-support|revoke-support <customer-mobile>",
   );
   process.exit(1);
 }
@@ -25,7 +32,15 @@ try {
     .get(phone);
   if (!customer)
     throw Error("Register the customer account before granting access.");
-  if (action === "grant-identity") {
+  if (action === "grant-support") {
+    db.prepare("INSERT OR IGNORE INTO site_support VALUES (?)").run(
+      customer.id,
+    );
+    console.log("Support access granted. Sign in at /admin/support.");
+  } else if (action === "revoke-support") {
+    db.prepare("DELETE FROM site_support WHERE user_id=?").run(customer.id);
+    console.log("Support access revoked.");
+  } else if (action === "grant-identity") {
     if (
       !db.prepare("SELECT 1 FROM site_admins WHERE user_id=?").get(customer.id)
     )

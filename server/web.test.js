@@ -117,6 +117,14 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
   const request = await setup(t);
   const sitemap = await (await request("/sitemap.xml")).text();
   assert.match(sitemap, /https:\/\/kmoeini.ir\/service\/plumbing/);
+  assert.match(sitemap, /\/service\/decor-61a95b9e73/);
+  assert.doesNotMatch(sitemap, /\/(admin|support)</);
+  for (const path of ["/admin", "/admin/support", "/support"]) {
+    const response = await request(path);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex,nofollow");
+    assert.match(response.headers.get("cache-control"), /no-store/);
+  }
   assert.doesNotMatch(sitemap, /\/orders|\/booking\/|\/payment-result|\/saved/);
   assert.equal(
     [
@@ -167,7 +175,7 @@ test("all service categories use canonical paths and old filter links keep their
   assert.equal(removed.headers.get("location"), "/service/decor-61a95b9e73");
   assert.equal(
     (await request("/service/decor-61a95b9e73")).headers.get("X-Robots-Tag"),
-    "noindex,follow",
+    "index,follow",
   );
   const home = await (await request("/")).text();
   assert.match(home, /property="og:site_name"/);

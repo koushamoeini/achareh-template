@@ -109,9 +109,9 @@ export default function Dashboard({
               </div>
             ))}
           </nav>
-          <a className="dashboard-help-link" href="/help">
+          <a className="dashboard-help-link" href="/support">
             <Icon name="Headphones" size={18} />
-            راهنمای استفاده
+            پشتیبانی
           </a>
           <button
             className="dashboard-logout"

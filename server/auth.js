@@ -72,6 +72,10 @@ export function installAuth(
      CREATE TABLE IF NOT EXISTS identity_reviewers (user_id TEXT PRIMARY KEY REFERENCES site_admins(user_id) ON DELETE CASCADE);`,
   );
   const hasAdmin = db.prepare("SELECT 1 FROM site_admins WHERE user_id=?");
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS site_support (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)",
+  );
+  const hasSupport = db.prepare("SELECT 1 FROM site_support WHERE user_id=?");
   const canReviewIdentity = db.prepare(
     "SELECT 1 FROM identity_reviewers WHERE user_id=?",
   );
@@ -105,6 +109,7 @@ export function installAuth(
           phone: row.phone,
           role: row.role,
           admin: !!hasAdmin.get(row.id),
+          ...(hasSupport.get(row.id) && { support: true }),
           ...(canReviewIdentity.get(row.id) && { identityReviewer: true }),
         }
       : null;
@@ -307,6 +312,13 @@ export function installAuth(
   });
   return {
     session,
+    required,
+    support: (req, res, next) =>
+      required(req, res, () => {
+        if (!hasAdmin.get(req.user.id) && !hasSupport.get(req.user.id))
+          return res.status(403).json({ error: "دسترسی پشتیبانی لازم است." });
+        next();
+      }),
     admin: (req, res, next) =>
       required(req, res, () => {
         if (!hasAdmin.get(req.user.id))

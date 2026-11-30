@@ -1,0 +1,80 @@
+.staff-grid,
+.staff-tools {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+}
+.staff-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+}
+.staff-tools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.staff-page .account-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.staff-tools a,
+.staff-form,
+.staff-form label,
+.staff-list {
+  display: grid;
+  gap: 12px;
+}
+.staff-form .button {
+  justify-self: start;
+}
+.staff-form input,
+.staff-form textarea,
+.staff-page select,
+.staff-list button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px;
+}
+.staff-form textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+.staff-list button {
+  text-align: start;
+  cursor: pointer;
+}
+.staff-list button small {
+  display: block;
+  color: var(--muted);
+}
+.staff-list button[aria-pressed="true"],
+.site-notice {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.site-notice {
+  text-align: center;
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+.staff-messages {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.staff-messages li {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.staff-messages p {
+  white-space: pre-wrap;
+  margin-block: 4px 0;
+}
+@media (max-width: 720px) {
+  .staff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

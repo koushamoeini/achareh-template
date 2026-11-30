@@ -2,7 +2,7 @@ import React from "react";
 import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink } from "./lib";
 import { ServiceRow } from "./Home";
-import { plumbingCopy } from "../shared/seo";
+import { plumbingCopy, serviceGuidance } from "../shared/seo";
 import HomeIllustration, { illustrationFor } from "./HomeIllustration";
 import SpecialtyIllustration, {
   specialtyArtwork,
@@ -82,6 +82,9 @@ export default function Detail({
           <section className="workspace-section">
             <h2>شرح خدمت</h2>
             {s.id === "plumbing" && plumbingCopy.map((p) => <p key={p}>{p}</p>)}
+            {Object.hasOwn(serviceGuidance, s.id) && (
+              <p>{serviceGuidance[s.id]}</p>
+            )}
             <ul>
               {s.includes.map((item) => (
                 <li key={item}>{item}</li>

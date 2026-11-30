@@ -10,6 +10,7 @@ import Orders from "./Orders";
 import Info from "./Info";
 import Account from "./Account";
 import AdminAds from "./AdminAds";
+import { AdminDesk, SupportDesk, SiteNotice } from "./Staff";
 import { AdminAssignments, ProfessionalOrders } from "./OrderHistory";
 import { AuthProvider, useAuth } from "./Auth";
 import { LocationProvider, useLocation } from "./Location";
@@ -203,14 +204,19 @@ function AppShell({
     );
   else if (page === "account")
     content = <Account params={params} catalog={catalog} />;
-  else if (page === "admin")
+  else if (page === "support" && !id) content = <SupportDesk key={user?.id} />;
+  else if (page === "admin" && !extra)
     content =
       id === "orders" ? (
         <AdminAssignments />
-      ) : id === "identity" ? (
-        <Info page="not-found" />
-      ) : (
+      ) : id === "ads" ? (
         <AdminAds />
+      ) : id === "support" ? (
+        <SupportDesk key={user?.id} staff />
+      ) : !id ? (
+        <AdminDesk key={user?.id} />
+      ) : (
+        <Info page="not-found" />
       );
   else if (page === "professional")
     content = (
@@ -237,6 +243,7 @@ function AppShell({
         رفتن به محتوای اصلی
       </a>
       {!dashboardPage && <Header catalog={catalog} route={route} />}
+      {!page && <SiteNotice />}
       <main id="main-content" tabIndex={-1}>
         {content}
       </main>
@@ -290,8 +297,11 @@ function AppShell({
               <a href="/orders">سفارش‌های من</a>
               <a href="/saved">خدمات ذخیره‌شده</a>
               <a href="/professional">ورود و ثبت‌نام متخصص</a>
-              {user?.admin && <a href="/admin">مدیریت تبلیغات</a>}
-              {user?.admin && <a href="/admin/orders">ارجاع سفارش‌ها</a>}
+              <a href="/support">پشتیبانی</a>
+              {user?.admin && <a href="/admin">مدیریت سایت</a>}
+              {(user?.admin || user?.support) && (
+                <a href="/admin/support">صندوق پشتیبانی</a>
+              )}
             </div>
             <div className="footer-payment">
               <h3>پرداخت آزمایشی</h3>
