@@ -29,7 +29,14 @@ const { app, db } = createApp("data/bookings.sqlite", {
   }),
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
   production: process.env.NODE_ENV === "production",
-  smsSandbox: process.argv.includes("--dev"),
+  smsSandbox:
+    process.argv.includes("--dev") && process.env.SMS_LOGIN_SANDBOX === "true",
+  customerSignupSandbox:
+    process.argv.includes("--dev") ||
+    process.env.CUSTOMER_SIGNUP_SMS_SANDBOX === "true",
+  specialistSignupSandbox:
+    process.argv.includes("--dev") ||
+    process.env.SPECIALIST_SIGNUP_SANDBOX === "true",
   trustedProxy: process.env.TRUST_PROXY,
   identityKey,
   baseUrl:
@@ -44,6 +51,7 @@ if (!process.argv.includes("--dev")) {
     render,
     siteUrl: process.env.SITE_URL || "https://kmoeini.ir",
     indexable: process.env.SEO_INDEXABLE === "true",
+    googleVerification: process.env.GOOGLE_SITE_VERIFICATION,
   });
 }
 const server = app.listen(process.env.PORT || 3001, "127.0.0.1", () =>

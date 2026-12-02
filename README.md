@@ -145,7 +145,7 @@ Use a registered customer account dedicated to each staff member. From the runni
 
 Helmet, nonce-based CSP, same-origin JSON writes, request throttling, body limits, session isolation/expiry/logout and server-side payment verification are tested. These changes are hardening, not a security certification or ranking guarantee.
 
-See [deployment, launch, SEO and security guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). The current demo is deployed at **https://achareh.kmoeini.ir** with indexing disabled; the root domain hosts a separate site. Search Console setup has not been performed.
+See the [SEO launch and reporting guide](docs/SEO-AND-SECURITY.md), [.env.production.example](.env.production.example) and [reverse-proxy example](deploy/nginx.conf.example). The marketplace is hosted at **https://achareh.kmoeini.ir**. The root domain hosts a separate site.
 
 Additional endpoints: `GET /api/orders` lists only the current session?s orders; `POST /api/session/logout` revokes its access; `POST /api/bookings/:id/claim` migrates an authorized legacy order into the session. New bookings require a registered account and do not return a bearer credential. Legacy anonymous records remain stored and can be claimed only through their existing authorized browser.
 

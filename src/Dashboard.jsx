@@ -13,6 +13,9 @@ export default function Dashboard({
 }) {
   const active =
     tabs.find((item) => item.id === tab && !item.disabled) || tabs[0];
+  const flush = ["overview", "requests", "conversations", "wallet"].includes(
+    active.id,
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState("");
@@ -25,12 +28,18 @@ export default function Dashboard({
   const groups =
     user.role === "professional"
       ? [
-          ["کار و سفارش", ["overview", "requests", "history", "reviews"]],
+          [
+            "کار و سفارش",
+            ["overview", "requests", "conversations", "history", "reviews"],
+          ],
           ["پروفایل حرفه‌ای", ["specialties", "details", "documents"]],
           ["مالی", ["wallet"]],
         ]
       : [
-          ["خدمات من", ["overview", "requests", "history", "reviews"]],
+          [
+            "خدمات من",
+            ["overview", "requests", "conversations", "history", "reviews"],
+          ],
           ["حساب من", ["details", "addresses"]],
         ];
   async function exit() {
@@ -132,18 +141,19 @@ export default function Dashboard({
           aria-labelledby="dashboard-title"
         >
           <header className="dashboard-heading">
+            <span className="dashboard-heading-icon" aria-hidden="true">
+              <Icon name={active.icon} size={22} />
+            </span>
             <div>
               <h1 id="dashboard-title">
                 {active.id === "overview" ? `سلام، ${user.name}` : active.label}
               </h1>
               <p>{active.description}</p>
             </div>
-            <span className="dashboard-heading-icon">
-              <Icon name={active.icon} size={25} />
-            </span>
           </header>
           <div
-            className={`dashboard-panel ${active.id === "overview" ? "dashboard-overview-panel" : ""}`}
+            className={`dashboard-panel ${flush ? "dashboard-panel-flush" : ""}`}
+            data-section={active.id}
           >
             {children(active.id)}
           </div>

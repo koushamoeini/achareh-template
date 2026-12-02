@@ -35,7 +35,7 @@
   border-radius: 50%;
   background: var(--gold);
 }
-.home-page .home-hero-slider .home-hero-copy h1 {
+.home-page .home-hero-slider .home-hero-copy .home-slide-title {
   margin: 12px 0 22px;
   color: #fff;
   font-size: clamp(26px, 2.8vw, 42px);
@@ -80,7 +80,7 @@
   .home-page .home-hero-copy {
     padding: 20px 16px;
   }
-  .home-page .home-hero-slider .home-hero-copy h1 {
+  .home-page .home-hero-slider .home-hero-copy .home-slide-title {
     margin: 9px 0 13px;
     font-size: clamp(19px, 5vw, 27px);
   }

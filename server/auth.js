@@ -43,13 +43,19 @@ export function installAuth(
   {
     production = false,
     smsSandbox = false,
+    customerSignupSandbox = false,
+    specialistSignupSandbox = false,
     claimGuestOrders = () => {},
     registerIdentity,
     identityAvailable = false,
   } = {},
 ) {
   const sandbox = !production && smsSandbox;
-  const verifySms = installSmsSandbox(app, sandbox);
+  const verifySms = installSmsSandbox(app, {
+    local: sandbox,
+    customerSignup: customerSignupSandbox,
+    specialistSignup: specialistSignupSandbox,
+  });
   db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS account_sessions (hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS user_orders (booking_id TEXT PRIMARY KEY REFERENCES bookings(id),user_id TEXT NOT NULL REFERENCES users(id));
@@ -170,6 +176,8 @@ export function installAuth(
     res.json({
       user: publicUser(session(req)),
       ...(sandbox ? { smsSandbox: true } : {}),
+      ...(customerSignupSandbox ? { customerSignupSandbox: true } : {}),
+      ...(specialistSignupSandbox ? { specialistSignupSandbox: true } : {}),
     }),
   );
   app.post("/api/auth/register", signupLimit, async (req, res) => {
@@ -188,7 +196,9 @@ export function installAuth(
           value.trim().length < 2 ||
           value.trim().length > 60,
       ) ||
-      !nationalIdValid(nationalId) ||
+      (role === "professional" &&
+        !specialistSignupSandbox &&
+        !nationalIdValid(nationalId)) ||
       typeof name !== "string" ||
       name.trim().length < 3 ||
       name.trim().length > 100 ||
@@ -197,9 +207,11 @@ export function installAuth(
     )
       return res.status(400).json({
         error:
-          "نام، نام خانوادگی، کد ملی و موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید.",
+          role === "professional"
+            ? "نام، نام خانوادگی، کد ملی و موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید."
+            : "نام، نام خانوادگی، موبایل معتبر و رمز عبور ۱۰ تا ۱۲۸ کاراکتری وارد کنید.",
       });
-    if (!identityAvailable)
+    if (role === "professional" && !identityAvailable)
       return res
         .status(503)
         .json({ error: "ثبت اطلاعات هویتی موقتاً در دسترس نیست." });
@@ -222,11 +234,12 @@ export function installAuth(
         new Date().toISOString(),
         role,
       );
-      registerIdentity(id, {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        nationalId,
-      });
+      if (role === "professional")
+        registerIdentity(id, {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          nationalId: specialistSignupSandbox ? null : nationalId,
+        });
       db.exec("COMMIT");
     } catch (e) {
       db.exec("ROLLBACK");

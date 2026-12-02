@@ -81,7 +81,10 @@ export default function HomeHero() {
         <div className="home-hero-kicker">
           <span aria-hidden="true" /> خانه‌یار، کنار شما
         </div>
-        <h1 id="home-title">{slide.title}</h1>
+        <h1 id="home-title" className="workspace-sr">
+          خانه‌یار، درخواست خدمات منزل و تعمیرات ساختمان
+        </h1>
+        <h2 className="home-slide-title">{slide.title}</h2>
         <a
           className="button home-hero-action"
           href={catalogLink(slide.category)}
@@ -105,19 +108,14 @@ export default function HomeHero() {
         </div>
       </div>
       <div className="hero-image">
-        {slides.map((item, index) => (
-          <img
-            key={item.image}
-            src={item.src}
-            alt={item.alt}
-            hidden={index !== active}
-            fetchPriority={index === 0 ? "high" : "low"}
-            loading={index === 0 ? "eager" : "lazy"}
-            decoding="async"
-            width={index === 0 ? 1200 : 900}
-            height={index === 0 ? 675 : 900}
-          />
-        ))}
+        <img
+          src={slide.src}
+          alt={slide.alt}
+          fetchPriority={active === 0 ? "high" : "auto"}
+          decoding="async"
+          width={active === 0 ? 1200 : 900}
+          height={active === 0 ? 675 : 900}
+        />
       </div>
     </section>
   );

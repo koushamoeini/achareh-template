@@ -170,7 +170,7 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                   rows={4}
                 />
               </label>
-              {profile.uploadsAvailable && (
+              {profile.uploadsAvailable && !profile.shahkarSandbox && (
                 <label>
                   کد ملی
                   <input
@@ -200,8 +200,8 @@ export function SpecialistDetails({ view, onUpdated, user }) {
               </div>
               {!["received", "approved"].includes(profile.verification) && (
                 <p>
-                  با بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و کارهای در
-                  انتظار بلافاصله فعال می‌شوند.
+                  با تأیید کد ملی و بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و
+                  کارهای در انتظار بلافاصله فعال می‌شوند.
                 </p>
               )}
               <button
@@ -226,7 +226,51 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                     تصویر خوانای JPG یا PNG انتخاب کنید. حجم تصویر هنگام ارسال
                     کاهش می‌یابد.
                   </p>
-                  {!profile.hasNationalId && (
+                  {!profile.hasNationalId && profile.shahkarSandbox && (
+                    <form
+                      className="workspace-form"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const nationalId = digits(
+                          new FormData(event.currentTarget).get("nationalId"),
+                        );
+                        run(
+                          async () =>
+                            setProfile(
+                              await api("/professional/shahkar-sandbox", {
+                                method: "POST",
+                                body: JSON.stringify({ nationalId }),
+                              }),
+                            ),
+                          "مطابقت کد ملی با موبایل در سندباکس تأیید شد.",
+                        );
+                      }}
+                    >
+                      <label>
+                        کد ملی
+                        <input
+                          name="nationalId"
+                          dir="ltr"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          maxLength={10}
+                          required
+                          pattern="[0-9۰-۹٠-٩]{10}"
+                        />
+                      </label>
+                      <small>
+                        برای آزمایش، کد ملی نمونه <bdi>0000000019</bdi> را وارد
+                        کنید. استعلام واقعی انجام نمی‌شود.
+                      </small>
+                      <button className="button primary" disabled={busy}>
+                        تأیید کد ملی آزمایشی
+                      </button>
+                    </form>
+                  )}
+                  {profile.hasNationalId && profile.shahkarSandbox && (
+                    <p>کد ملی ثبت شده است.</p>
+                  )}
+                  {!profile.hasNationalId && !profile.shahkarSandbox && (
                     <p>
                       <a className="text-link" href="/professional?tab=details">
                         ابتدا کد ملی را در مشخصات فردی ثبت کنید{" "}

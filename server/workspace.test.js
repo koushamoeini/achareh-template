@@ -26,6 +26,67 @@ test("specialties can be saved without a quiz after uploading documents", async 
     404,
   );
 });
+test("opt-in specialist sandbox confirms mobile and identity before unlocking work", async (t) => {
+  const { client } = await startTestApp(t, {
+    production: true,
+    baseUrl: "https://achareh.kmoeini.ir",
+    specialistSignupSandbox: true,
+  });
+  const browser = client();
+  const fields = {
+    name: "Specialist Demo",
+    phone: "09123456759",
+    password: "onboarding-password",
+    role: "professional",
+  };
+  const issue = await browser.request("/api/auth/sms/sandbox", {
+    phone: fields.phone,
+    role: fields.role,
+    purpose: "register",
+  });
+  assert.equal(issue.status, 200);
+  const { challengeId, sandboxCode } = await issue.json();
+  const verified = { phone: fields.phone, challengeId, smsCode: sandboxCode };
+  const register = () =>
+    browser.request("/api/auth/register", {
+      ...fields,
+      ...verified,
+      firstName: "Specialist",
+      lastName: "Demo",
+    });
+  assert.equal((await register()).status, 400);
+  assert.equal(
+    (
+      await browser.request("/api/auth/sms/confirm-specialist", {
+        ...verified,
+        smsCode: "000000",
+      })
+    ).status,
+    400,
+  );
+  assert.equal(
+    (await browser.request("/api/auth/sms/confirm-specialist", verified))
+      .status,
+    200,
+  );
+  assert.equal((await register()).status, 201);
+  const docs = "/api/professional";
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
+  const upload = (kind) =>
+    browser.request(`${docs}/documents/${kind}`, { data: jpeg }, {}, "PUT");
+  const work = () => browser.request("/api/workspace");
+  assert.equal((await work()).status, 403);
+  assert.equal((await upload("national-card")).status, 400);
+  const match = (nationalId) =>
+    browser.request(`${docs}/shahkar-sandbox`, { nationalId });
+  assert.equal((await match("0123456797")).status, 400);
+  assert.equal((await match("۰۰۰۰۰۰۰۰۱۹")).status, 200);
+  assert.equal((await upload("national-card")).status, 200);
+  assert.equal((await work()).status, 403);
+  assert.equal((await upload("birth-certificate")).status, 200);
+  assert.equal((await work()).status, 200);
+});
+
 test("registration identity is mandatory and pending specialists cannot access work or quizzes", async (t) => {
   const { client } = await startTestApp(t);
   const browser = client();
@@ -449,7 +510,30 @@ test("requests, private chat and completed-work reviews are scoped to participan
   const customerProfile = await (
     await specialist.request(`${chat}/customer-profile`)
   ).json();
-  assert.deepEqual(Object.keys(customerProfile), ["name"]);
+  assert.deepEqual(Object.keys(customerProfile), ["name", "rating"]);
+  assert.deepEqual(customerProfile.rating, { count: 0, average: null });
+  assert.equal(
+    (await specialist.request(`${chat}/customer-rating`, { rating: 5 })).status,
+    404,
+  );
+  const showcasePath = "/api/workspace/showcase/1";
+  const image = Buffer.from([0xff, 0xd8, 0xff, 0xd9]).toString("base64");
+  assert.equal((await put(owner, showcasePath, { data: image })).status, 403);
+  assert.equal(
+    (
+      await put(specialist, showcasePath, {
+        data: image,
+        caption: "Repair example",
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await owner.request(`/api/workspace/specialists/${pro.id}/showcase/1`)
+    ).headers.get("content-type"),
+    "image/jpeg",
+  );
   assert.equal(
     (
       await specialist.request(
@@ -530,6 +614,31 @@ test("requests, private chat and completed-work reviews are scoped to participan
     409,
   );
   assert.equal(
+    (await owner.request(`${chat}/customer-rating`, { rating: 4 })).status,
+    403,
+  );
+  assert.equal(
+    (await other.request(`${chat}/customer-rating`, { rating: 4 })).status,
+    404,
+  );
+  assert.equal(
+    (await specialist.request(`${chat}/customer-rating`, { rating: 4 })).status,
+    201,
+  );
+  assert.equal(
+    (await specialist.request(`${chat}/customer-rating`, { rating: 5 })).status,
+    409,
+  );
+  const ratedCustomer = await (
+    await specialist.request(`${chat}/customer-profile`)
+  ).json();
+  assert.deepEqual(ratedCustomer.rating, { count: 1, average: 4 });
+  assert.equal(
+    (await (await owner.request("/api/workspace")).json()).requests[0]
+      .customerRating,
+    undefined,
+  );
+  assert.equal(
     (await stranger.request(`${path}/review`, { rating: 1 })).status,
     404,
   );
@@ -551,6 +660,9 @@ test("requests, private chat and completed-work reviews are scoped to participan
   ).json();
   assert.equal(publicProfile.average, 5);
   assert.equal(publicProfile.count, 1);
+  assert.deepEqual(publicProfile.showcase, [
+    { id: "1", caption: "Repair example" },
+  ]);
   assert.deepEqual(Object.keys(publicProfile.reviews[0]).sort(), [
     "comment",
     "created",

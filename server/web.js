@@ -25,6 +25,7 @@ export function attachWeb(
     dist = "dist",
     siteUrl = "http://127.0.0.1:3001",
     indexable = false,
+    googleVerification = "",
   } = {},
 ) {
   const origin = new URL(siteUrl).origin;
@@ -39,12 +40,16 @@ export function attachWeb(
   const template = readFileSync(resolve(dist, "index.html"), "utf8");
   const catalog = { categories, services, cities, timeSlots };
   const sitemap = indexable ? publicPaths(catalog) : [];
+  if (googleVerification && !/^[A-Za-z0-9_-]{1,256}$/.test(googleVerification))
+    throw new Error(
+      "GOOGLE_SITE_VERIFICATION must contain only the verification token.",
+    );
   app.use(compression());
   app.get("/robots.txt", (req, res) =>
     res
       .type("text/plain")
       .send(
-        `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /orders\nDisallow: /booking/\nDisallow: /saved\nDisallow: /account\nDisallow: /admin\nDisallow: /payment-result\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`,
+        `User-agent: *\nAllow: /\nDisallow: /api/\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`,
       ),
   );
   app.get("/sitemap.xml", (req, res) =>
@@ -118,6 +123,10 @@ export function attachWeb(
     try {
       const nonce = res.locals.cspNonce;
       const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="${meta.robots}"><link rel="canonical" href="${escape(meta.canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(meta.siteName)}"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${escape(meta.canonical)}"><meta property="og:image" content="${escape(meta.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${escape(meta.image)}"><script id="structured-data" type="application/ld+json" nonce="${nonce}">${safeJSON(meta.schema)}</script>`;
+      const verification =
+        indexable && req.path === "/" && googleVerification
+          ? `<meta name="google-site-verification" content="${escape(googleVerification)}">`
+          : "";
       const body = render(req.originalUrl, catalog, {
         siteUrl: origin,
         indexable,
@@ -127,7 +136,7 @@ export function attachWeb(
         .replace(/<title>[\s\S]*?<\/title>/, "")
         .replace(/<meta\s+name="description"[\s\S]*?>/, "")
         .replace(/<meta\s+name="robots"[\s\S]*?>/, "")
-        .replace("</head>", head + "</head>")
+        .replace("</head>", head + verification + "</head>")
         .replace(
           '<div id="root"></div>',
           `<div id="root">${body}</div>${boot}`,

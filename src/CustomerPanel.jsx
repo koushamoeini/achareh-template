@@ -28,9 +28,15 @@ const tabs = [
   },
   {
     id: "requests",
-    label: "درخواست‌ها و گفتگو",
+    label: "درخواست‌های من",
+    icon: "ClipboardList",
+    description: "درخواست جدید ثبت کنید یا وضعیت درخواست‌های قبلی را ببینید.",
+  },
+  {
+    id: "conversations",
+    label: "گفتگوها",
     icon: "MessageCircle",
-    description: "کار مورد نیازتان را منتشر کنید و با متخصص‌ها گفتگو کنید.",
+    description: "پیام‌های خود با متخصص‌ها را ببینید.",
   },
   {
     id: "history",
@@ -164,10 +170,13 @@ export default function CustomerPanel({
       {(view) => {
         if (view === "overview") return <DashboardOverview user={user} />;
         if (view === "addresses") return <AddressBook />;
-        if (view === "requests")
+        if (view === "requests" || view === "conversations")
           return (
             catalog && (
               <WorkWorkspace
+                key={view}
+                view={view}
+                threadId={params.get("thread")}
                 catalog={catalog}
                 user={user}
                 initialService={params.get("service")}

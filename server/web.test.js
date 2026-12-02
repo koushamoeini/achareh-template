@@ -2,13 +2,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createApp } from "./app.js";
-import { services } from "./catalog.js";
+import { categories, services } from "./catalog.js";
+import { seoFor } from "../shared/seo.js";
 import servicePhotos from "./service-photos.json" with { type: "json" };
 import { attachWeb } from "./web.js";
 import { render } from "../dist/server/entry-server.js";
-async function setup(t, indexable = true) {
+async function setup(t, indexable = true, googleVerification) {
   const { app, db } = createApp(":memory:");
-  attachWeb(app, { render, siteUrl: "https://kmoeini.ir", indexable });
+  attachWeb(app, {
+    render,
+    siteUrl: "https://kmoeini.ir",
+    indexable,
+    googleVerification,
+  });
   const server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.on("listening", r));
   t.after(async () => {
@@ -20,6 +26,62 @@ async function setup(t, indexable = true) {
       redirect: "manual",
     });
 }
+test("public crawl entry points render canonical metadata and valid internal links", async (t) => {
+  const request = await setup(t, true, "demo_verification-token");
+  const base = "https://kmoeini.ir";
+  const options = {
+    siteUrl: base,
+    indexable: true,
+    catalog: { categories, services },
+  };
+  const sitemap = await (await request("/sitemap.xml")).text();
+  for (const [, location] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+    const meta = seoFor(location, options);
+    assert.equal(meta.status, 200, location);
+    assert.equal(meta.robots, "index,follow", location);
+    assert.equal(meta.canonical, location);
+  }
+  for (const path of [
+    "/",
+    "/services",
+    "/services/building?page=2",
+    "/service/plumbing",
+    "/guide/clean",
+  ]) {
+    const page = await request(path);
+    assert.equal(page.status, 200, path);
+    const html = await page.text();
+    assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, path);
+    assert.ok(
+      html.includes(`<link rel="canonical" href="${base + path}">`),
+      path,
+    );
+    assert.equal(
+      html.includes(
+        'name="google-site-verification" content="demo_verification-token"',
+      ),
+      path === "/",
+    );
+    for (const [, href] of html.matchAll(
+      /<a\b[^>]*\bhref="(\/(?!\/)[^"]*)"/g,
+    )) {
+      const link = href.replaceAll("&amp;", "&");
+      assert.equal(seoFor(link, options).status, 200, `${path} → ${link}`);
+    }
+    if (path === "/") {
+      assert.match(html, /\/images\/home-services-v2\/hero-finished-v3\.webp/);
+      assert.doesNotMatch(
+        html,
+        /\/images\/home-services-v2\/hero-clean-v2\.webp/,
+      );
+    }
+  }
+  assert.equal(
+    (await request("/services/building?page=999")).headers.get("x-robots-tag"),
+    "noindex,follow",
+  );
+  assert.equal((await request("/help/missing")).status, 404);
+});
 test("production HTML contains plumbing content, clean links, canonical and honest JSON-LD without JavaScript", async (t) => {
   const request = await setup(t);
   const r = await request("/service/plumbing");

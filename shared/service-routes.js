@@ -47,3 +47,4 @@ export function findService(services, routeId) {
   const id = routeId === "building-painting" ? "decor-61a95b9e73" : routeId;
   return services.find((service) => service.id === id);
 }
+export const catalogPageSize = 24;

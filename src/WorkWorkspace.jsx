@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { api, fa } from "./lib";
+import { api, fa, navigate } from "./lib";
 import { Icon } from "./ui";
 import { ServicePicker } from "./SpecialistProfile";
 import { useLocation } from "./Location";
@@ -190,6 +190,136 @@ export function BookingReview({ id }) {
   );
 }
 
+function RatingSummary({ rating, empty = "هنوز امتیازی ثبت نشده است" }) {
+  return rating?.count ? (
+    <span className="work-rating">
+      <Icon name="Star" size={16} />
+      {fa(Number(rating.average.toFixed(1)))} از ۵ · {fa(rating.count)} امتیاز
+    </span>
+  ) : (
+    <span className="muted">{empty}</span>
+  );
+}
+
+const showcaseImage = (id, slot) =>
+  `/api/workspace/specialists/${encodeURIComponent(id)}/showcase/${encodeURIComponent(slot)}`;
+
+export function ShowcaseEditor({ user }) {
+  const [items, setItems] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    api("/workspace/showcase", { signal: controller.signal })
+      .then(setItems)
+      .catch((e) => {
+        if (!controller.signal.aborted) setStatus(e.message);
+      });
+    return () => controller.abort();
+  }, []);
+  async function change(action) {
+    setBusy(true);
+    setStatus("");
+    try {
+      setItems(await action());
+      setRevision((value) => value + 1);
+      setStatus("پروفایل کاری به‌روز شد.");
+    } catch (e) {
+      setStatus(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const next = ["1", "2", "3", "4", "5", "6"].find(
+    (slot) => !items?.some((item) => item.id === slot),
+  );
+  function upload(slot, label) {
+    return (
+      <form
+        className="workspace-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const fields = new FormData(form);
+          change(async () => {
+            const data = await prepareRequestImage(fields.get("image"));
+            const result = await write(`/workspace/showcase/${slot}`, "PUT", {
+              data,
+              caption: fields.get("caption") || "",
+            });
+            form.reset();
+            return result;
+          });
+        }}
+      >
+        <label>
+          {label}
+          <input
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+            disabled={busy}
+          />
+        </label>
+        {slot !== "avatar" && (
+          <label>
+            توضیح نمونه‌کار
+            <input name="caption" maxLength={100} disabled={busy} />
+          </label>
+        )}
+        <button className="button secondary" disabled={busy}>
+          {busy ? "در حال ذخیره…" : "ذخیره تصویر"}
+        </button>
+      </form>
+    );
+  }
+  return (
+    <section className="workspace-tile showcase-editor">
+      <h3>عکس و نمونه‌کارهای پروفایل</h3>
+      <p>این تصاویر در پروفایل کاری شما برای مشتری نمایش داده می‌شوند.</p>
+      {items && (
+        <>
+          {upload("avatar", "عکس پروفایل")}
+          <div className="showcase-gallery">
+            {items.map((item) => (
+              <figure key={item.id}>
+                <img
+                  src={`${showcaseImage(user.id, item.id)}?v=${revision}`}
+                  alt={
+                    item.caption ||
+                    (item.id === "avatar" ? "عکس پروفایل" : "نمونه‌کار")
+                  }
+                />
+                {item.caption && <figcaption>{item.caption}</figcaption>}
+                <button
+                  type="button"
+                  className="text-link"
+                  disabled={busy}
+                  onClick={() =>
+                    change(() =>
+                      write(`/workspace/showcase/${item.id}`, "DELETE"),
+                    )
+                  }
+                >
+                  حذف تصویر
+                </button>
+              </figure>
+            ))}
+          </div>
+          {next ? (
+            upload(next, "افزودن نمونه‌کار")
+          ) : (
+            <p>حداکثر ۶ نمونه‌کار ثبت شده است.</p>
+          )}
+        </>
+      )}
+      <p role="status">{status || (!items ? "در حال دریافت تصاویر…" : "")}</p>
+    </section>
+  );
+}
+
 export function SpecialistCard({ id }) {
   const [person, setPerson] = useState(null);
   const [error, setError] = useState("");
@@ -210,32 +340,59 @@ export function SpecialistCard({ id }) {
     );
   if (!person) return <p>در حال دریافت پروفایل…</p>;
   return (
-    <div className="workspace-tile">
-      <h3>{person.name}</h3>
+    <div className="workspace-tile specialist-public-card">
+      <div className="specialist-public-heading">
+        {person.showcase?.some((item) => item.id === "avatar") && (
+          <img
+            className="specialist-avatar"
+            src={showcaseImage(id, "avatar")}
+            alt=""
+          />
+        )}
+        <div>
+          <h3>{person.name}</h3>
+          <RatingSummary rating={person} />
+        </div>
+      </div>
       <p>
         {person.city}
         {person.verified && " · مدارک تأیید شده"}
         {person.experience > 0 && ` · ${fa(person.experience)} سال سابقه`}
       </p>
       {person.bio && <p className="workspace-text">{person.bio}</p>}
-      <p>{person.specialties.join("، ")}</p>
-      {person.rates?.length > 0 && (
-        <section>
-          <h4>تعرفه پیشنهادی متخصص</h4>
-          <p>مبلغ نهایی با توافق شما و متخصص تعیین می‌شود.</p>
-          {person.rates.map((r) => (
-            <p key={r.name}>
-              {r.name}: {fa(r.price)} تومان
-            </p>
-          ))}
-        </section>
+      <h4>تخصص‌ها</h4>
+      <ul className="specialist-skills">
+        {person.specialties.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+      {person.showcase?.some((item) => item.id !== "avatar") && (
+        <>
+          <h4>نمونه‌کارها</h4>
+          <div className="showcase-gallery">
+            {person.showcase
+              .filter((item) => item.id !== "avatar")
+              .map((item) => (
+                <figure key={item.id}>
+                  <a
+                    href={showcaseImage(id, item.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <img
+                      loading="lazy"
+                      src={showcaseImage(id, item.id)}
+                      alt={item.caption || "نمونه‌کار متخصص"}
+                    />
+                  </a>
+                  {item.caption && <figcaption>{item.caption}</figcaption>}
+                </figure>
+              ))}
+          </div>
+        </>
       )}
-
-      <h4>
-        {person.count
-          ? `${fa(Number(person.average.toFixed(1)))} از ۵ · ${fa(person.count)} نظر`
-          : "هنوز نظری ثبت نشده است"}
-      </h4>
+      <h4>نظرات مشتریان</h4>
+      {!person.reviews.length && <p>هنوز نظری ثبت نشده است.</p>}
       {person.reviews.map((r, i) => (
         <div className="workspace-review" key={`${r.created}-${i}`}>
           <span>{fa(r.rating)} ★</span>
@@ -246,7 +403,7 @@ export function SpecialistCard({ id }) {
   );
 }
 
-function Conversation({ thread, user, onHire, onDone }) {
+function Conversation({ thread, user, onHire, onDone, onBack }) {
   const url = `/workspace/conversations/${thread.id}`;
   const [data, setData] = useState(null);
   const [older, setOlder] = useState([]);
@@ -286,6 +443,7 @@ function Conversation({ thread, user, onHire, onDone }) {
     try {
       await write(url, "POST", { body: draft });
       setDraft("");
+      followMessages.current = true;
       setData(await api(url));
     } catch (e) {
       setError(e.message);
@@ -306,8 +464,16 @@ function Conversation({ thread, user, onHire, onDone }) {
   async function loadOlder() {
     try {
       const previous = await api(`${url}?before=${messages[0].id}`);
+      const list = messageList.current;
+      const height = list?.scrollHeight;
+      const top = list?.scrollTop;
+      followMessages.current = false;
       setOlder([...previous.messages, ...messages]);
       setHasOlder(previous.hasOlder);
+      if (list)
+        requestAnimationFrame(() => {
+          list.scrollTop = top + list.scrollHeight - height;
+        });
     } catch (e) {
       setError(e.message);
     }
@@ -319,142 +485,177 @@ function Conversation({ thread, user, onHire, onDone }) {
       tabIndex={-1}
       aria-label="گفتگوی خصوصی"
     >
-      <h3>
-        {thread.partner} · {thread.title}
-      </h3>
-      {user.role === "professional" && (
-        <div>
-          <button
-            className="text-link"
-            type="button"
-            onClick={async () => {
-              if (customerProfile) {
-                setCustomerProfile(null);
-                return;
-              }
-              try {
-                setCustomerProfile(await api(`${url}/customer-profile`));
-              } catch (e) {
-                setError(e.message);
-              }
-            }}
-          >
-            {" "}
-            {customerProfile ? "بستن پروفایل مشتری" : "مشاهده پروفایل مشتری"}
-          </button>
-          {customerProfile && (
-            <div className="workspace-tile">
-              <strong>{customerProfile.name}</strong>
-              <p>مشتری خانه‌یار</p>
-            </div>
-          )}
+      <header className="chat-header">
+        <button
+          type="button"
+          className="chat-icon-button"
+          aria-label="بازگشت از گفتگو"
+          onClick={onBack}
+        >
+          <Icon name="ArrowRight" size={20} />
+        </button>
+        <span className="chat-avatar" aria-hidden="true">
+          {Array.from(thread.partner || "؟")[0]}
+        </span>
+        <div className="chat-heading">
+          <h3 dir="auto">{thread.partner}</h3>
+          <small>
+            {thread.title} · {statusNames[thread.status]}
+          </small>
         </div>
-      )}
-      {user.role === "professional" &&
-        data &&
-        !data.accepted &&
-        ["open", "awaiting_acceptance", "hired"].includes(thread.status) && (
+        {user.role === "customer" && (
           <button
             type="button"
-            className="button primary"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              setError("");
-              try {
-                await write(`${url}/accept`, "PUT");
-                setData(await api(url));
-              } catch (e) {
-                setError(e.message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            پذیرش همکاری با مشتری
-          </button>
-        )}
-      {data?.contacts && (
-        <div className="workspace-contacts">
-          <h4>اطلاعات تماس پس از پذیرش دوطرفه</h4>
-          <p>
-            مشتری{" "}
-            <a href={`tel:${data.contacts.customer}`}>
-              <bdi>{data.contacts.customer}</bdi>
-            </a>
-          </p>
-          <p>
-            متخصص{" "}
-            <a href={`tel:${data.contacts.professional}`}>
-              <bdi>{data.contacts.professional}</bdi>
-            </a>
-          </p>
-        </div>
-      )}
-      {data?.professionalPhone && !data.contacts && (
-        <div className="workspace-contacts">
-          <h4>شماره متخصص</h4>
-          <a href={`tel:${data.professionalPhone}`}>
-            <bdi>{data.professionalPhone}</bdi>
-          </a>
-        </div>
-      )}
-      {data?.address && (
-        <div className="workspace-contacts">
-          <h4>نشانی درخواست</h4>
-          <p>
-            {data.address.title} · {data.address.city}، {data.address.street}،
-            پلاک {data.address.plaque}
-            {data.address.unit ? `، واحد ${data.address.unit}` : ""}
-          </p>
-        </div>
-      )}
-      {data && !data.contacts && (
-        <p className="muted">
-          پس از تأیید متخصص، شماره او برای مشتری نمایش داده می‌شود.
-        </p>
-      )}
-      {user.role === "professional" &&
-        thread.status === "hired" &&
-        thread.selected === thread.id && (
-          <button
-            className="button secondary"
-            disabled={busy}
-            type="button"
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await onDone();
-              } catch (e) {
-                setError(e.message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            کار را انجام دادم
-          </button>
-        )}
-      {user.role === "customer" && (
-        <>
-          <button
-            className="text-link"
-            type="button"
+            className="button secondary chat-profile-button"
             aria-expanded={showProfile}
             onClick={() => setShowProfile(!showProfile)}
           >
-            پروفایل و نظرات متخصص
+            {showProfile ? "بازگشت به پیام‌ها" : "پروفایل متخصص"}
           </button>
-          {showProfile && <SpecialistCard id={thread.professional} />}
-          {thread.status === "open" &&
-            messages.some((m) => m.sender === thread.professional) && (
-              <button
-                className="button secondary"
-                disabled={busy}
-                onClick={async () => {
+        )}
+      </header>
+      {showProfile && (
+        <div className="chat-profile-view">
+          <SpecialistCard id={thread.professional} />
+        </div>
+      )}
+      <div className="chat-main" hidden={showProfile}>
+        <details className="chat-info">
+          <summary>اطلاعات و اقدامات گفتگو</summary>
+          <div className="chat-info-body">
+            {user.role === "professional" && (
+              <div>
+                <button
+                  className="text-link"
+                  type="button"
+                  onClick={async () => {
+                    if (customerProfile) {
+                      setCustomerProfile(null);
+                      return;
+                    }
+                    try {
+                      setCustomerProfile(await api(`${url}/customer-profile`));
+                    } catch (e) {
+                      setError(e.message);
+                    }
+                  }}
+                >
+                  {" "}
+                  {customerProfile
+                    ? "بستن پروفایل مشتری"
+                    : "مشاهده پروفایل مشتری"}
+                </button>
+                {customerProfile && (
+                  <div className="workspace-tile">
+                    <strong>{customerProfile.name}</strong>
+                    <p>
+                      <RatingSummary rating={customerProfile.rating} />
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+            {user.role === "professional" &&
+              data &&
+              !data.accepted &&
+              ["open", "awaiting_acceptance", "hired"].includes(
+                thread.status,
+              ) && (
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError("");
+                    try {
+                      await write(`${url}/accept`, "PUT");
+                      setData(await api(url));
+                    } catch (e) {
+                      setError(e.message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  پذیرش همکاری با مشتری
+                </button>
+              )}
+            {data?.contacts && (
+              <div className="workspace-contacts">
+                <h4>اطلاعات تماس پس از پذیرش دوطرفه</h4>
+                <p>
+                  مشتری{" "}
+                  <a href={`tel:${data.contacts.customer}`}>
+                    <bdi>{data.contacts.customer}</bdi>
+                  </a>
+                </p>
+                <p>
+                  متخصص{" "}
+                  <a href={`tel:${data.contacts.professional}`}>
+                    <bdi>{data.contacts.professional}</bdi>
+                  </a>
+                </p>
+              </div>
+            )}
+            {data?.professionalPhone && !data.contacts && (
+              <div className="workspace-contacts">
+                <h4>شماره متخصص</h4>
+                <a href={`tel:${data.professionalPhone}`}>
+                  <bdi>{data.professionalPhone}</bdi>
+                </a>
+              </div>
+            )}
+            {data?.address && (
+              <div className="workspace-contacts">
+                <h4>نشانی درخواست</h4>
+                <p>
+                  {data.address.title} · {data.address.city}،{" "}
+                  {data.address.street}، پلاک {data.address.plaque}
+                  {data.address.unit ? `، واحد ${data.address.unit}` : ""}
+                </p>
+              </div>
+            )}
+            {data && !data.contacts && (
+              <p className="muted">
+                پس از تأیید متخصص، شماره او برای مشتری نمایش داده می‌شود.
+              </p>
+            )}
+            {user.role === "professional" &&
+              thread.status === "hired" &&
+              thread.selected === thread.id && (
+                <button
+                  className="button secondary"
+                  disabled={busy}
+                  type="button"
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await onDone();
+                    } catch (e) {
+                      setError(e.message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  کار را انجام دادم
+                </button>
+              )}
+            {data?.canRateCustomer && user.role === "professional" && (
+              <form
+                className="workspace-form"
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  const rating = Number(
+                    new FormData(event.currentTarget).get("rating"),
+                  );
                   setBusy(true);
+                  setError("");
                   try {
-                    await onHire();
+                    await write(`${url}/customer-rating`, "POST", { rating });
+                    setData(await api(url));
+                    setCustomerProfile(null);
                   } catch (e) {
                     setError(e.message);
                   } finally {
@@ -462,76 +663,146 @@ function Conversation({ thread, user, onHire, onDone }) {
                   }
                 }}
               >
-                پذیرش همکاری با این متخصص
-              </button>
+                <label>
+                  امتیاز به مشتری
+                  <select name="rating" defaultValue="" required>
+                    <option value="" disabled>
+                      انتخاب امتیاز
+                    </option>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {fa(n)} از ۵
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="button secondary" disabled={busy}>
+                  ثبت امتیاز مشتری
+                </button>
+              </form>
             )}
-        </>
-      )}
-      {(hasOlder ?? data?.hasOlder) && (
-        <button type="button" className="text-link" onClick={loadOlder}>
-          پیام‌های قدیمی‌تر
-        </button>
-      )}
-      {data && messages.length === 0 && <p>برای شروع، پیام خود را بفرستید.</p>}
-      <ul
-        className="workspace-messages"
-        ref={messageList}
-        aria-label="پیام‌های گفتگو"
-        onScroll={(e) => {
-          const list = e.currentTarget;
-          followMessages.current =
-            list.scrollHeight - list.scrollTop - list.clientHeight < 48;
-        }}
-      >
-        {messages.map((m) => (
-          <li key={m.id} className={m.sender === user.id ? "mine" : ""}>
-            <small>
-              {m.sender === user.id ? "شما" : thread.partner} ·{" "}
-              {new Date(m.created).toLocaleTimeString("fa-IR", {
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "Asia/Tehran",
-              })}
-            </small>
-            <p>{m.body}</p>
-          </li>
-        ))}
-      </ul>
-      {data?.writable &&
-        [
-          "open",
-          "awaiting_acceptance",
-          "hired",
-          "awaiting_confirmation",
-        ].includes(thread.status) && (
-          <form className="workspace-form" onSubmit={submit}>
-            <label>
-              پیام
+            {user.role === "customer" && (
+              <>
+                {thread.status === "open" &&
+                  messages.some((m) => m.sender === thread.professional) && (
+                    <button
+                      className="button secondary"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          await onHire();
+                        } catch (e) {
+                          setError(e.message);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      پذیرش همکاری با این متخصص
+                    </button>
+                  )}
+              </>
+            )}
+          </div>
+        </details>
+        <ul
+          className="workspace-messages"
+          ref={messageList}
+          aria-label="پیام‌های گفتگو"
+          onScroll={(e) => {
+            const list = e.currentTarget;
+            followMessages.current =
+              list.scrollHeight - list.scrollTop - list.clientHeight < 48;
+          }}
+        >
+          {(hasOlder ?? data?.hasOlder) && (
+            <li className="chat-list-notice">
+              <button type="button" className="text-link" onClick={loadOlder}>
+                پیام‌های قدیمی‌تر
+              </button>
+            </li>
+          )}
+          {messages.length === 0 && (
+            <li className="chat-list-notice chat-empty">
+              <Icon name="MessageCircle" size={25} />
+              <p>
+                {data
+                  ? "برای شروع، پیام خود را بفرستید."
+                  : error
+                    ? "پیام‌ها دریافت نشد."
+                    : "در حال دریافت پیام‌ها…"}
+              </p>
+            </li>
+          )}
+          {messages.map((m) => (
+            <li key={m.id} className={m.sender === user.id ? "mine" : ""}>
+              <small>
+                {new Date(m.created).toLocaleTimeString("fa-IR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "Asia/Tehran",
+                })}
+              </small>
+              <p dir="auto">{m.body}</p>
+            </li>
+          ))}
+        </ul>
+        {data?.writable &&
+          [
+            "open",
+            "awaiting_acceptance",
+            "hired",
+            "awaiting_confirmation",
+          ].includes(thread.status) && (
+            <form className="chat-composer" onSubmit={submit}>
               <textarea
-                rows={2}
+                aria-label="پیام"
+                placeholder="پیام خود را بنویسید…"
+                dir="auto"
+                rows={1}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 maxLength={2000}
                 required
               />
-            </label>
-            <button className="button primary" disabled={busy || !draft.trim()}>
-              {busy ? "در حال ارسال پیام…" : "ارسال پیام"}
-            </button>
-          </form>
+              <button
+                className="button primary chat-icon-button"
+                aria-label={busy ? "در حال ارسال پیام…" : "ارسال پیام"}
+                disabled={busy || !draft.trim()}
+              >
+                <Icon name="ArrowLeft" size={19} />
+              </button>
+            </form>
+          )}
+        {data && !data.writable && (
+          <p className="chat-feedback">این گفتگو بسته شده است.</p>
         )}
-      {data && !data.writable && <p>این گفتگو بسته شده است.</p>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p className="error chat-feedback" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
 
-export default function WorkWorkspace({ catalog, user, initialService }) {
+export default function WorkWorkspace({
+  catalog,
+  user,
+  initialService,
+  requestId,
+  threadId,
+  view = "requests",
+}) {
   const customer = user.role === "customer";
+  const inbox = view === "conversations";
+  const detail = !inbox && !customer && Boolean(requestId);
+  const basePath = customer ? "/account" : "/professional";
+  const requestsPath = `${basePath}?tab=requests`;
+  const inboxPath = `${basePath}?tab=conversations`;
+  const threadPath = (id) => `${inboxPath}&thread=${encodeURIComponent(id)}`;
   const {
     addresses,
     active: activeAddress,
@@ -540,7 +811,6 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
     loading: addressesLoading,
   } = useLocation();
   const [state, setState] = useState(null);
-  const [active, setActive] = useState("");
   const [city, setCity] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -560,13 +830,16 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
   );
   const load = useCallback(
     async (signal) => {
-      const data = await api(
-        `/workspace${city ? `?city=${encodeURIComponent(city)}` : ""}`,
-        { signal },
-      );
+      const filters = new URLSearchParams();
+      if (inbox) filters.set("view", "conversations");
+      else if (detail) filters.set("request", requestId);
+      else if (city) filters.set("city", city);
+      const data = await api(`/workspace${filters.size ? `?${filters}` : ""}`, {
+        signal,
+      });
       if (!signal?.aborted) setState(data);
     },
-    [city],
+    [city, detail, requestId, inbox],
   );
   useEffect(() => {
     const a = new AbortController();
@@ -597,7 +870,14 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
   }
   const status = (id, action, conversation) =>
     write(`/workspace/requests/${id}/status`, "PUT", { action, conversation });
-  const activeThread = state?.threads.find((t) => t.id === active);
+  const activeThread = inbox && state?.threads.find((t) => t.id === threadId);
+  const visibleRequests = detail
+    ? state?.requests.filter((work) => work.id === requestId)
+    : state?.requests;
+  useEffect(() => {
+    setConfirmRequest("");
+    setConversationError("");
+  }, [requestId]);
   async function startConversation(work) {
     if (busy) return;
     setBusy(true);
@@ -608,18 +888,70 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
         "POST",
       );
       setConfirmRequest("");
-      setActive(id);
-      try {
-        await load();
-      } catch {
-        setError("گفتگو ایجاد شد؛ برای نمایش آن صفحه را دوباره بارگذاری کنید.");
-      }
+      navigate(threadPath(id));
     } catch (e) {
       setConversationError(e.message);
     } finally {
       setBusy(false);
     }
   }
+  if (activeThread)
+    return (
+      <Conversation
+        key={activeThread.id}
+        thread={activeThread}
+        user={user}
+        onBack={() => navigate(inboxPath)}
+        onDone={async () => {
+          await write(
+            `/workspace/conversations/${activeThread.id}/completion`,
+            "PUT",
+          );
+          await load();
+        }}
+        onHire={async () => {
+          await status(activeThread.work, "hire", activeThread.id);
+          await load();
+        }}
+      />
+    );
+  if (inbox)
+    return (
+      <div className="workspace-inbox workspace-section">
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {!state && !error && <p role="status">در حال دریافت گفتگوها…</p>}
+        {state && threadId && <p role="status">این گفتگو در دسترس نیست.</p>}
+        {state && !state.threads.length && (
+          <div className="workspace-tile">
+            <h2>هنوز گفتگویی شروع نشده است</h2>
+            <a className="text-link" href={requestsPath}>
+              رفتن به درخواست‌ها
+            </a>
+          </div>
+        )}
+        {!!state?.threads.length && (
+          <nav className="workspace-threads" aria-label="فهرست گفتگوها">
+            {state.threads.map((thread) => (
+              <a key={thread.id} href={threadPath(thread.id)}>
+                <span className="chat-avatar" aria-hidden="true">
+                  {Array.from(thread.partner || "؟")[0]}
+                </span>
+                <span className="workspace-inbox-title">
+                  <strong>{thread.partner}</strong>
+                  <small>{thread.title}</small>
+                </span>
+                <small>{statusNames[thread.status]}</small>
+                <Icon name="ChevronLeft" size={17} />
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+    );
   return (
     <div className="workspace-section">
       {customer ? (
@@ -852,23 +1184,26 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
           </div>
         </form>
       ) : (
-        <>
-          <label className="workspace-form">
-            شهر
-            <select value={city} onChange={(e) => setCity(e.target.value)}>
-              <option value="">شهر فعالیت من</option>
-              {catalog.cities.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <p>
-            فقط درخواست‌های مطابق تخصص، شهر و مناطق کاری شما نمایش داده می‌شوند.{" "}
-            <a className="text-link" href="/professional?tab=specialties">
-              تنظیم مناطق و تخصص‌ها
-            </a>
-          </p>
-        </>
+        !detail && (
+          <>
+            <label className="workspace-form">
+              شهر
+              <select value={city} onChange={(e) => setCity(e.target.value)}>
+                <option value="">شهر فعالیت من</option>
+                {catalog.cities.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <p>
+              فقط درخواست‌های مطابق تخصص، شهر و مناطق کاری شما نمایش داده
+              می‌شوند.{" "}
+              <a className="text-link" href="/professional?tab=specialties">
+                تنظیم مناطق و تخصص‌ها
+              </a>
+            </p>
+          </>
+        )
       )}
       {error && (
         <p className="error" role="alert">
@@ -882,117 +1217,170 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
         </a>
       )}
       {state && (
-        <div className="workspace-grid">
+        <div
+          className={detail ? "workspace-request-page" : "workspace-section"}
+        >
           <section className="workspace-section">
-            <h3>
-              {customer
-                ? "درخواست‌های من"
-                : "کارهای در انتظار مرتبط با تخصص من"}
-            </h3>
-            {!state.requests.length && <p>درخواستی برای نمایش وجود ندارد.</p>}
-            {state.requests.map((w) =>
+            {detail ? (
+              <a className="text-link request-back" href={requestsPath}>
+                <Icon name="ArrowRight" size={17} /> بازگشت به درخواست‌های مرتبط
+              </a>
+            ) : (
+              <h3>
+                {customer
+                  ? "درخواست‌های من"
+                  : "کارهای در انتظار مرتبط با تخصص من"}
+              </h3>
+            )}
+            {!visibleRequests.length && (
+              <p>
+                {detail
+                  ? "این درخواست دیگر در فهرست درخواست‌های مرتبط شما در دسترس نیست."
+                  : "درخواستی برای نمایش وجود ندارد."}
+              </p>
+            )}
+            {visibleRequests.map((w) =>
               !customer ? (
-                <details
-                  className="workspace-tile specialist-request"
+                <article
+                  className={
+                    detail
+                      ? "workspace-tile request-detail-card"
+                      : "workspace-tile specialist-request"
+                  }
                   key={w.id}
-                  onToggle={(event) => {
-                    if (!event.currentTarget.open && confirmRequest === w.id) {
-                      setConfirmRequest("");
-                      setConversationError("");
-                    }
-                  }}
                 >
-                  <summary>
-                    <span className="specialist-request-heading">
-                      <strong>{w.title}</strong>
-                      <small>
-                        {w.serviceName} · {w.city}
-                        {w.district ? ` · ${w.district}` : ""}
-                      </small>
-                    </span>
-                    <span className="specialist-request-view">
-                      مشاهده جزئیات <Icon name="ChevronDown" size={17} />
-                    </span>
-                  </summary>
-                  <div className="specialist-request-details">
-                    <strong>شرح درخواست</strong>
-                    <p className="workspace-text">{w.description}</p>
-                    <RequestImages work={w} />
-                    {state.threads.some((thread) => thread.work === w.id) ? (
-                      <button
-                        type="button"
-                        className="button secondary"
-                        onClick={() =>
-                          setActive(
-                            state.threads.find((thread) => thread.work === w.id)
-                              .id,
-                          )
-                        }
-                      >
-                        ادامه گفتگو
-                      </button>
-                    ) : confirmRequest === w.id ? (
-                      <div
-                        className="conversation-confirm"
-                        role="group"
-                        aria-label="تأیید هزینه شروع گفتگو"
-                      >
-                        <strong>تأیید شروع گفتگو</strong>
-                        <p>
-                          با تأیید شما، ۱۰٬۰۰۰ تومان از کیف پولتان کسر می‌شود و
-                          می‌توانید با مشتری گفتگو کنید. برای این درخواست فقط یک
-                          بار هزینه پرداخت می‌کنید.
+                  {!detail ? (
+                    <a
+                      className="specialist-request-link"
+                      href={`${requestsPath}&request=${encodeURIComponent(w.id)}`}
+                    >
+                      <span className="specialist-request-heading">
+                        <strong>{w.title}</strong>
+                        <small>
+                          {w.serviceName} · {w.city}
+                          {w.district ? ` · ${w.district}` : ""}
+                        </small>
+                        <RatingSummary
+                          rating={w.customerRating}
+                          empty="مشتری هنوز امتیازی ندارد"
+                        />
+                      </span>
+                      <span className="specialist-request-view">
+                        مشاهده جزئیات <Icon name="ChevronLeft" size={17} />
+                      </span>
+                    </a>
+                  ) : (
+                    <div className="request-detail-content">
+                      <header>
+                        <p className="request-detail-status">
+                          {statusNames[w.status]}
                         </p>
-                        {conversationError && (
-                          <p className="error" role="alert">
-                            {conversationError}
+                        <h2>{w.title}</h2>
+                        <dl className="request-detail-facts">
+                          <div>
+                            <dt>خدمت</dt>
+                            <dd>{w.serviceName}</dd>
+                          </div>
+                          <div>
+                            <dt>شهر</dt>
+                            <dd>{w.city}</dd>
+                          </div>
+                          <div>
+                            <dt>منطقه</dt>
+                            <dd>{w.district || "ثبت نشده"}</dd>
+                          </div>
+                          <div>
+                            <dt>امتیاز مشتری</dt>
+                            <dd>
+                              <RatingSummary rating={w.customerRating} />
+                            </dd>
+                          </div>
+                        </dl>
+                      </header>
+                      <h3>شرح درخواست</h3>
+                      <p className="workspace-text">{w.description}</p>
+                      <RequestImages work={w} />
+                      {state.threads.some((thread) => thread.work === w.id) ? (
+                        <button
+                          type="button"
+                          className="button secondary"
+                          onClick={() =>
+                            navigate(
+                              threadPath(
+                                state.threads.find(
+                                  (thread) => thread.work === w.id,
+                                ).id,
+                              ),
+                            )
+                          }
+                        >
+                          ادامه گفتگو
+                        </button>
+                      ) : confirmRequest === w.id ? (
+                        <div
+                          className="conversation-confirm"
+                          role="group"
+                          aria-label="تأیید هزینه شروع گفتگو"
+                        >
+                          <strong>تأیید شروع گفتگو</strong>
+                          <p>
+                            با تأیید شما، ۱۰٬۰۰۰ تومان از کیف پولتان کسر می‌شود
+                            و می‌توانید با مشتری گفتگو کنید. برای این درخواست
+                            فقط یک بار هزینه پرداخت می‌کنید.
                           </p>
-                        )}
-                        {conversationError.includes("موجودی کیف پول") && (
-                          <a
-                            className="text-link"
-                            href="/professional?tab=wallet"
-                          >
-                            شارژ کیف پول
-                          </a>
-                        )}
-                        <div className="workspace-actions">
-                          <button
-                            type="button"
-                            className="button primary"
-                            disabled={busy}
-                            onClick={() => startConversation(w)}
-                          >
-                            {busy ? "در حال شروع گفتگو…" : "تأیید و شروع گفتگو"}
-                          </button>
-                          <button
-                            type="button"
-                            className="button secondary"
-                            disabled={busy}
-                            onClick={() => {
-                              setConfirmRequest("");
-                              setConversationError("");
-                            }}
-                          >
-                            انصراف
-                          </button>
+                          {conversationError && (
+                            <p className="error" role="alert">
+                              {conversationError}
+                            </p>
+                          )}
+                          {conversationError.includes("موجودی کیف پول") && (
+                            <a
+                              className="text-link"
+                              href="/professional?tab=wallet"
+                            >
+                              شارژ کیف پول
+                            </a>
+                          )}
+                          <div className="workspace-actions">
+                            <button
+                              type="button"
+                              className="button primary"
+                              disabled={busy}
+                              onClick={() => startConversation(w)}
+                            >
+                              {busy
+                                ? "در حال شروع گفتگو…"
+                                : "تأیید و شروع گفتگو"}
+                            </button>
+                            <button
+                              type="button"
+                              className="button secondary"
+                              disabled={busy}
+                              onClick={() => {
+                                setConfirmRequest("");
+                                setConversationError("");
+                              }}
+                            >
+                              انصراف
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="button primary"
-                        disabled={busy}
-                        onClick={() => {
-                          setConversationError("");
-                          setConfirmRequest(w.id);
-                        }}
-                      >
-                        ارسال پیام
-                      </button>
-                    )}
-                  </div>
-                </details>
+                      ) : (
+                        <button
+                          type="button"
+                          className="button primary"
+                          disabled={busy}
+                          onClick={() => {
+                            setConversationError("");
+                            setConfirmRequest(w.id);
+                          }}
+                        >
+                          ارسال پیام
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </article>
               ) : (
                 <article className="workspace-tile" key={w.id}>
                   <h4>{w.title}</h4>
@@ -1079,42 +1467,6 @@ export default function WorkWorkspace({ catalog, user, initialService }) {
                     ))}
                 </article>
               ),
-            )}
-          </section>
-          <section className="workspace-section">
-            <h3>گفتگوها</h3>
-            {!state.threads.length && <p>هنوز گفتگویی شروع نشده است.</p>}
-            <div className="workspace-threads">
-              {state.threads.map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  aria-pressed={t.id === active}
-                  onClick={() => setActive(t.id)}
-                >
-                  <strong>{t.partner}</strong>
-                  <span>{t.title}</span>
-                  <small>{statusNames[t.status]}</small>
-                </button>
-              ))}
-            </div>
-            {activeThread && (
-              <Conversation
-                key={activeThread.id}
-                thread={activeThread}
-                user={user}
-                onDone={async () => {
-                  await write(
-                    `/workspace/conversations/${activeThread.id}/completion`,
-                    "PUT",
-                  );
-                  await load();
-                }}
-                onHire={async () => {
-                  await status(activeThread.work, "hire", activeThread.id);
-                  await load();
-                }}
-              />
             )}
           </section>
         </div>

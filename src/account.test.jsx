@@ -110,7 +110,9 @@ it("lets a specialist filter the catalog and save a private work profile", async
   await interaction.click(screen.getByRole("checkbox", { name: "طراحی سایت" }));
   await interaction.click(screen.getByRole("button", { name: "انتخاب همه" }));
   expect(screen.getByRole("checkbox", { name: "منطقه 1" }).checked).toBe(true);
-  await interaction.click(screen.getByRole("button", { name: "حذف انتخاب‌ها" }));
+  await interaction.click(
+    screen.getByRole("button", { name: "حذف انتخاب‌ها" }),
+  );
   expect(screen.getByRole("checkbox", { name: "منطقه 1" }).checked).toBe(false);
   await interaction.click(screen.getByRole("checkbox", { name: "منطقه 1" }));
   expect(
@@ -186,6 +188,8 @@ it("saves customer details and keeps the request section connected to the catalo
     if (url === "/api/auth/profile")
       return json({ user: { ...user, ...JSON.parse(options.body) } });
     if (url === "/api/workspace") return json({ requests: [], threads: [] });
+    if (url === "/api/workspace?view=conversations")
+      return json({ threads: [] });
     throw Error(`Unexpected request: ${url}`);
   });
   const page = (tab) => (
@@ -206,12 +210,19 @@ it("saves customer details and keeps the request section connected to the catalo
   rerender(page("requests"));
   expect(
     screen
-      .getByRole("link", { name: "درخواست‌ها و گفتگو" })
+      .getByRole("link", { name: "درخواست‌های من" })
       .getAttribute("aria-current"),
   ).toBe("page");
   expect(
     await screen.findByRole("heading", { name: "انتشار درخواست جدید" }),
   ).toBeTruthy();
+  rerender(page("conversations"));
+  expect(
+    await screen.findByRole("heading", { name: "هنوز گفتگویی شروع نشده است" }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("heading", { name: "انتشار درخواست جدید" }),
+  ).toBeNull();
 });
 it("direct checkout requires an account and preserves the chosen service in the login link", () => {
   render(
@@ -237,32 +248,79 @@ it("direct checkout requires an account and preserves the chosen service in the 
 it("registration accepts Persian mobile digits and returns to the intended checkout", async () => {
   const user = userEvent.setup(),
     setUser = vi.fn();
-  fetch.mockImplementation(() =>
-    json(
-      { user: { id: "customer", name: "کاربر جدید", phone: "09123456789" } },
-      201,
-    ),
+  fetch.mockImplementation((url) =>
+    url.endsWith("/sms/sandbox")
+      ? json({ challengeId: "signup", sandboxCode: "417621" })
+      : json(
+          {
+            user: { id: "customer", name: "کاربر جدید", phone: "09123456789" },
+          },
+          201,
+        ),
   );
   render(
-    <AuthContext.Provider value={{ ...guest, setUser }}>
+    <AuthContext.Provider
+      value={{ ...guest, setUser, customerSignupSandbox: true }}
+    >
       <Account params={new URLSearchParams("next=%2Fbooking%2Fplumbing")} />
     </AuthContext.Provider>,
   );
   await user.click(screen.getByRole("button", { name: "ساخت حساب" }));
   await user.type(screen.getByLabelText("نام", { exact: true }), "کاربر");
   await user.type(screen.getByLabelText("نام خانوادگی"), "جدید");
-  await user.type(screen.getByLabelText("کد ملی"), "0000000019");
+  expect(screen.queryByLabelText("کد ملی")).toBeNull();
   await user.type(screen.getByLabelText("شماره موبایل"), "۰۹۱۲۳۴۵۶۷۸۹");
   await user.type(screen.getByLabelText("رمز عبور"), "long-test-password");
   await user.click(screen.getByRole("checkbox"));
+  await user.click(screen.getByRole("button", { name: "دریافت کد آزمایشی" }));
+  await screen.findByText("417621");
+  expect(setUser).not.toHaveBeenCalled();
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    phone: "09123456789",
+    role: "customer",
+    purpose: "register",
+  });
+  await user.type(screen.getByLabelText("کد پیامک"), "۴۱۷۶۲۱");
   await user.click(screen.getByRole("button", { name: /ساخت حساب و ادامه/ }));
   await waitFor(() => expect(setUser).toHaveBeenCalled());
   expect(window.location.pathname).toBe("/booking/plumbing");
-  const body = JSON.parse(fetch.mock.calls[0][1].body);
+  const body = JSON.parse(fetch.mock.calls[1][1].body);
   expect(body.phone).toBe("09123456789");
   expect(body.password).toBe("long-test-password");
   expect(body.terms).toBeUndefined();
+  expect(body.nationalId).toBeUndefined();
 });
+it("specialists sign in with mobile and password before document verification", async () => {
+  const interaction = userEvent.setup();
+  const setUser = vi.fn();
+  fetch.mockImplementation(() =>
+    json({ user: { id: "pro", role: "professional" } }),
+  );
+  render(
+    <AuthContext.Provider
+      value={{ ...guest, setUser, specialistSignupSandbox: true }}
+    >
+      <Account role="professional" />
+    </AuthContext.Provider>,
+  );
+  expect(screen.queryByLabelText("کد ملی")).toBeNull();
+  await interaction.type(screen.getByLabelText("شماره موبایل"), "09123456770");
+  await interaction.click(screen.getByRole("button", { name: "ورود و ادامه" }));
+  expect(fetch).not.toHaveBeenCalled();
+  await interaction.type(
+    screen.getByLabelText("رمز عبور"),
+    "specialist-password",
+  );
+  await interaction.click(screen.getByRole("button", { name: "ورود و ادامه" }));
+  await waitFor(() => expect(setUser).toHaveBeenCalled());
+  expect(fetch.mock.calls[0][0]).toBe("/api/auth/login");
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+    phone: "09123456770",
+    password: "specialist-password",
+    role: "professional",
+  });
+});
+
 it("login errors are visible and external return URLs are refused", async () => {
   const user = userEvent.setup();
   fetch.mockImplementation(() =>

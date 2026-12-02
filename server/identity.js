@@ -13,7 +13,13 @@ const error = (res, status, message) =>
   res.status(status).json({ error: message });
 import { nationalIdValid } from "../shared/national-id.js";
 
-export function installIdentity(app, db, auth, key) {
+export function installIdentity(
+  app,
+  db,
+  auth,
+  key,
+  { shahkarSandbox = false } = {},
+) {
   db.exec(`CREATE TABLE IF NOT EXISTS specialist_details (
     user_id TEXT PRIMARY KEY REFERENCES users(id), first_name TEXT NOT NULL,
     last_name TEXT NOT NULL, bio TEXT NOT NULL, experience INTEGER NOT NULL,
@@ -62,6 +68,7 @@ export function installIdentity(app, db, auth, key) {
       verification:
         row?.national_id && documents.length === 2 ? "received" : "incomplete",
       uploadsAvailable: available,
+      shahkarSandbox,
     };
   }
   function revision(id, row) {
@@ -74,6 +81,31 @@ export function installIdentity(app, db, auth, key) {
   app.get("/api/professional/details", auth.professional, (req, res) =>
     res.json(details(req.user.id)),
   );
+  if (shahkarSandbox) {
+    app.post(
+      "/api/professional/shahkar-sandbox",
+      auth.professional,
+      (req, res) => {
+        if (!available) return error(res, 503, "بررسی هویت در دسترس نیست.");
+        const { id, phone } = req.user;
+        const nationalId = latinDigits(req.body?.nationalId).trim();
+        // The demo identity is paired with the signed-in account's mobile number.
+        if (!/^09\d{9}$/.test(phone) || nationalId !== "0000000019")
+          return error(
+            res,
+            400,
+            "کد ملی با شماره موبایل در سندباکس مطابقت ندارد.",
+          );
+        const result = db
+          .prepare(
+            "UPDATE specialist_details SET national_id=? WHERE user_id=? AND national_id IS NULL",
+          )
+          .run(seal(nationalId, `${id}:identity`), id);
+        if (!result.changes) return error(res, 409, "کد ملی قبلاً ثبت شده است.");
+        res.json(details(id));
+      },
+    );
+  }
   app.put("/api/professional/details", auth.professional, (req, res) => {
     const {
       firstName,
@@ -96,6 +128,8 @@ export function installIdentity(app, db, auth, key) {
       (nationalId && !nationalIdValid(latinDigits(nationalId.trim())))
     )
       return error(res, 400, "اطلاعات پروفایل یا کد ملی معتبر نیست.");
+    if (nationalId && shahkarSandbox)
+      return error(res, 400, "کد ملی را در بخش مدارک تأیید کنید.");
     if (nationalId && !available)
       return error(res, 503, "ثبت اطلاعات هویتی هنوز فعال نشده است.");
     const id = req.user.id;
@@ -133,7 +167,7 @@ export function installIdentity(app, db, auth, key) {
       if (!available)
         return error(res, 503, "بارگذاری مدارک هنوز فعال نشده است.");
       if (!files.includes(kind) || !read.get(id)?.national_id)
-        return error(res, 400, "ابتدا کد ملی را در پروفایل ذخیره کنید.");
+        return error(res, 400, "ابتدا کد ملی را تأیید کنید.");
       const { data } = req.body ?? {};
       if (typeof data !== "string" || data.length > Math.ceil(limit / 3) * 4)
         return error(res, 400, "حجم تصویر باید کمتر از ۶۵۰ کیلوبایت باشد.");
@@ -220,7 +254,7 @@ export function installIdentity(app, db, auth, key) {
         lastName,
         "",
         0,
-        seal(nationalId, `${id}:identity`),
+        nationalId ? seal(nationalId, `${id}:identity`) : null,
         "pending",
       );
     },

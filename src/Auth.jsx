@@ -12,6 +12,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true),
     [smsSandbox, setSmsSandbox] = useState(false),
+    [customerSignupSandbox, setCustomerSignupSandbox] = useState(false),
+    [specialistSignupSandbox, setSpecialistSignupSandbox] = useState(false),
     [error, setError] = useState("");
   async function refresh() {
     setLoading(true);
@@ -20,6 +22,8 @@ export function AuthProvider({ children }) {
       const r = await api("/auth/me");
       setUser(r.user);
       setSmsSandbox(r.smsSandbox === true);
+      setCustomerSignupSandbox(r.customerSignupSandbox === true);
+      setSpecialistSignupSandbox(r.specialistSignupSandbox === true);
     } catch {
       setError("بررسی حساب ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.");
     } finally {
@@ -35,7 +39,17 @@ export function AuthProvider({ children }) {
   }, []);
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, refresh, setUser, logout, smsSandbox }}
+      value={{
+        user,
+        loading,
+        error,
+        refresh,
+        setUser,
+        logout,
+        smsSandbox,
+        customerSignupSandbox,
+        specialistSignupSandbox,
+      }}
     >
       {children}
     </AuthContext.Provider>

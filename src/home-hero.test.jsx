@@ -29,7 +29,7 @@ afterEach(() => {
 });
 it("rotates through four service banners every five seconds and pauses on interaction", () => {
   const { container } = render(<HomeHero />);
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
     "چه خدماتی نیاز دارید؟",
   );
   expect(container.querySelector(".home-hero-copy p")).toBeNull();
@@ -40,7 +40,10 @@ it("rotates through four service banners every five seconds and pauses on intera
     "چه خدماتی نیاز دارید؟",
   ]) {
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(title);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "خانه‌یار، درخواست خدمات منزل و تعمیرات ساختمان",
+    );
     expect(
       container.querySelectorAll(".hero-image > :not([hidden])"),
     ).toHaveLength(1);
@@ -63,11 +66,11 @@ it("respects reduced motion and still allows manual slide selection", () => {
   });
   render(<HomeHero />);
   act(() => vi.advanceTimersByTime(15000));
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
     "چه خدماتی نیاز دارید؟",
   );
   fireEvent.click(screen.getByRole("button", { name: /اسلاید 2/ }));
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
     "نظافت خانه را بسپارید",
   );
 });

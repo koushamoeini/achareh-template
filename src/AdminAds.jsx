@@ -15,7 +15,10 @@ const blank = {
   starts_at: null,
   ends_at: null,
 };
-const placementLabels = { banner: "بنر صفحه اصلی", popup: "پنجره تبلیغاتی" };
+const placementLabels = {
+  banner: "بنر صفحه اصلی",
+  popup: "بنر قابل‌بستن صفحه اصلی",
+};
 const fields = [
   ["sponsor", "نام شرکت", 80],
   ["title", "عنوان تبلیغ", 100],

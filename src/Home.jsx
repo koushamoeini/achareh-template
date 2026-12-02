@@ -181,7 +181,6 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
     <>
       <div className="container home-page">
         <HomeHero catalog={catalog} />
-        <SponsoredAds />
         <CategoryRail
           categories={catalog.categories}
           services={catalog.services}
@@ -307,6 +306,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
             </div>
           ))}
         </section>
+        <SponsoredAds />
       </div>
     </>
   );

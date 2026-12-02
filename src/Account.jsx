@@ -21,6 +21,8 @@ export default function Account({
     user,
     loading,
     smsSandbox,
+    customerSignupSandbox,
+    specialistSignupSandbox,
     error: authError,
     refresh,
     setUser,
@@ -35,6 +37,12 @@ export default function Account({
   const adminLogin = next?.split("?")[0].split("/")[1] === "admin";
   const mode = adminLogin ? "login" : selectedMode;
   const professional = role === "professional";
+  const customerSignup = mode === "register" && !professional;
+  const specialistSignup =
+    mode === "register" && professional && specialistSignupSandbox;
+  const smsConfirmed = Boolean(challenge?.confirmedCode);
+  const useSms =
+    smsSandbox || (customerSignup && customerSignupSandbox) || specialistSignup;
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -44,13 +52,13 @@ export default function Account({
     data.phone = digits(data.phone);
     data.role = role;
     try {
-      if (smsSandbox && !challenge) {
+      if (useSms && !challenge) {
         const { phone, nationalId } = data;
         const pending = await api("/auth/sms/sandbox", {
           method: "POST",
           body: JSON.stringify({
             phone,
-            nationalId: digits(nationalId),
+            ...(mode === "login" && { nationalId: digits(nationalId) }),
             role,
             purpose: mode,
           }),
@@ -58,9 +66,25 @@ export default function Account({
         setChallenge(pending);
         return;
       }
-      if (mode !== "register") delete data.nationalId;
+      if (specialistSignup && !smsConfirmed) {
+        const smsCode = digits(data.smsCode);
+        await api("/auth/sms/confirm-specialist", {
+          method: "POST",
+          body: JSON.stringify({
+            phone: data.phone,
+            challengeId: challenge.challengeId,
+            smsCode,
+          }),
+        });
+        setChallenge({ ...challenge, confirmedCode: smsCode });
+        return;
+      }
+      if (mode !== "register" || customerSignup || specialistSignup)
+        delete data.nationalId;
       else data.nationalId = digits(data.nationalId || "");
-      if (smsSandbox) data.challengeId = challenge.challengeId;
+      if (useSms) data.challengeId = challenge.challengeId;
+      if (useSms)
+        data.smsCode = challenge.confirmedCode || digits(data.smsCode);
       const result = await api(
         `/auth/${mode === "register" ? "register" : "login"}`,
         { method: "POST", body: JSON.stringify(data) },
@@ -73,7 +97,18 @@ export default function Account({
               ? "&service=" + encodeURIComponent(params.get("service"))
               : "")
           : next;
-      navigate(professional ? "/professional" : requestReturn);
+      const conversations = new URLSearchParams({ tab: "conversations" });
+      if (params.get("thread"))
+        conversations.set("thread", params.get("thread"));
+      navigate(
+        params.get("tab") === "conversations" && !specialistSignup
+          ? `${professional ? "/professional" : "/account"}?${conversations}`
+          : professional
+            ? specialistSignup
+              ? "/professional?tab=documents"
+              : "/professional"
+            : requestReturn,
+      );
     } catch (e) {
       setError(e.message);
     } finally {
@@ -123,6 +158,9 @@ export default function Account({
         user={user}
         logout={logout}
         tab={params.get("tab")}
+        requestId={params.get("request")}
+        threadId={params.get("thread")}
+        startInDocuments={specialistSignupSandbox}
       />
     );
   if (user)
@@ -146,13 +184,17 @@ export default function Account({
         <div className="auth-photo" aria-hidden="true">
           <img
             src={
-              professional
-                ? "/images/illustrations/login-v1.webp"
-                : "/images/illustrations/customer-login-v1.webp"
+              !professional
+                ? mode === "register"
+                  ? "/images/illustrations/customer-signup-photo.webp"
+                  : "/images/illustrations/customer-login-photo.webp"
+                : mode === "register"
+                  ? "/images/illustrations/specialist-signup-photo.webp"
+                  : "/images/illustrations/specialist-login-photo.webp"
             }
             alt=""
-            width="1024"
-            height="1536"
+            width={768}
+            height={1152}
             fetchPriority="high"
           />
         </div>
@@ -261,7 +303,8 @@ export default function Account({
                 placeholder="09123456789"
               />
             </div>
-            {(mode === "register" || smsSandbox) && (
+            {((mode === "register" && professional && !specialistSignup) ||
+              (mode === "login" && smsSandbox)) && (
               <div className="form-group">
                 <label htmlFor="national-id">
                   {mode === "register" ? "کد ملی" : "کد ملی آزمایشی"}
@@ -276,7 +319,9 @@ export default function Account({
                   required
                   maxLength={10}
                   pattern="[0-9۰-۹٠-٩]{10}"
-                  aria-describedby="national-id-hint"
+                  aria-describedby={
+                    mode === "login" ? "national-id-hint" : undefined
+                  }
                 />
                 {mode !== "register" && (
                   <small id="national-id-hint">
@@ -326,25 +371,32 @@ export default function Account({
                 </span>
               </label>
             )}
-            {smsSandbox && challenge && (
+            {specialistSignup && smsConfirmed && (
+              <p role="status">شماره موبایل در سندباکس تأیید شد.</p>
+            )}
+            {useSms && challenge && (
               <div className="auth-sms">
-                <div className="auth-sms-inbox" role="status">
-                  <span>صندوق پیامک آزمایشی</span>
-                  <strong dir="ltr">{challenge.sandboxCode}</strong>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="sms-code">کد پیامک</label>
-                  <input
-                    id="sms-code"
-                    name="smsCode"
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    required
-                    maxLength={6}
-                    pattern="[0-9۰-۹٠-٩]{6}"
-                  />
-                </div>
+                {!challenge.confirmedCode && (
+                  <>
+                    <div className="auth-sms-inbox" role="status">
+                      <span>صندوق پیامک آزمایشی</span>
+                      <strong dir="ltr">{challenge.sandboxCode}</strong>
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="sms-code">کد پیامک</label>
+                      <input
+                        id="sms-code"
+                        name="smsCode"
+                        dir="ltr"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        required
+                        maxLength={6}
+                        pattern="[0-9۰-۹٠-٩]{6}"
+                      />
+                    </div>
+                  </>
+                )}
                 <button
                   className="text-link"
                   type="button"
@@ -366,16 +418,18 @@ export default function Account({
             <button className="button primary full-width" disabled={busy}>
               {busy
                 ? "لطفاً صبر کنید…"
-                : smsSandbox && !challenge
+                : useSms && !challenge
                   ? "دریافت کد آزمایشی"
-                  : mode === "register"
-                    ? "ساخت حساب و ادامه"
-                    : "ورود و ادامه"}
+                  : specialistSignup && !smsConfirmed
+                    ? "تأیید کد پیامک"
+                    : mode === "register"
+                      ? "ساخت حساب و ادامه"
+                      : "ورود و ادامه"}
               <Icon name="ArrowLeft" size={17} />
             </button>
           </form>
           <p className="auth-footnote">
-            {smsSandbox
+            {useSms
               ? "سندباکس پیامک: کد در همین صفحه ظاهر می‌شود. پیامک واقعی یا استعلام هویت انجام نمی‌شود."
               : "ورود با شماره موبایل و رمز عبور انجام می‌شود."}
           </p>

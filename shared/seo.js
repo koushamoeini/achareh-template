@@ -2,6 +2,7 @@ import {
   categoryIdForSlug,
   categoryPath,
   catalogCategories,
+  catalogPageSize,
   matchesCategory,
   findService,
   servicePath,
@@ -112,10 +113,17 @@ export function seoFor(
     );
     const entries = category
       ? services.filter((s) => matchesCategory(s, category.id))
-      : [];
+      : services;
+    const rawPage = url.searchParams.get("page");
+    const pageNumber = Number(rawPage);
+    const validPage =
+      rawPage === null ||
+      (/^[1-9]\d*$/.test(rawPage) &&
+        Number.isSafeInteger(pageNumber) &&
+        pageNumber <= Math.max(1, Math.ceil(entries.length / catalogPageSize)));
     title = category
       ? `${category.name}، فهرست تخصص‌ها`
-      : "فهرست خدمات منزل و قیمت پایه";
+      : "فهرست خدمات منزل و تعمیرات";
     description =
       category && entries.length
         ? `${category.name} در خانه‌یار، شامل ${entries
@@ -123,11 +131,18 @@ export function seoFor(
             .map((s) => s.name)
             .join("، ")}. شرح تخصص‌ها و شرایط ارائه هر خدمت را ببینید.`
         : "دسته‌بندی خدمات خانه‌یار، از نظافت و تعمیرات خانه تا بازسازی و خدمات دیجیتال. تخصص مورد نیازتان را در فهرست پیدا کنید.";
-    canonicalPath = categoryPath(category?.id);
+    const filtered =
+      url.searchParams.has("q") || url.searchParams.has("nearby");
+    const paginated = !filtered && validPage && pageNumber > 1;
+    canonicalPath =
+      categoryPath(category?.id) + (paginated ? `?page=${pageNumber}` : "");
+    if (paginated) {
+      title += ` · صفحه ${pageNumber.toLocaleString("fa-IR")}`;
+      description += ` صفحه ${pageNumber.toLocaleString("fa-IR")} فهرست خدمات.`;
+    }
     if (
-      url.searchParams.has("q") ||
-      url.searchParams.has("nearby") ||
-      url.searchParams.has("page") ||
+      filtered ||
+      !validPage ||
       category?.count === 0 ||
       (!id &&
         Boolean(
@@ -137,31 +152,43 @@ export function seoFor(
         ))
     )
       privatePage = true;
-    if (category && !privatePage)
+    if (!privatePage)
       schema.push({
         "@type": "CollectionPage",
-        name: category.name,
+        name: title,
         description,
         inLanguage: "fa-IR",
         url: origin + canonicalPath,
         mainEntity: {
           "@type": "ItemList",
-          itemListElement: entries.map((item, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: item.name,
-            url: origin + servicePath(item.id),
-          })),
+          itemListElement: entries
+            .slice(
+              paginated ? (pageNumber - 1) * catalogPageSize : 0,
+              (paginated ? pageNumber : 1) * catalogPageSize,
+            )
+            .map((item, index) => ({
+              "@type": "ListItem",
+              position:
+                (paginated ? (pageNumber - 1) * catalogPageSize : 0) +
+                index +
+                1,
+              name: item.name,
+              url: origin + servicePath(item.id),
+            })),
         },
       });
-  } else if (["help", "about", "terms"].includes(page)) {
+  } else if (!id && ["help", "about", "terms"].includes(page)) {
     title = {
       help: "راهنمای سفارش و پرسش‌های متداول",
       about: "درباره خانه‌یار و خدمات منزل",
       terms: "شرایط استفاده و حریم خصوصی",
     }[page];
     description = `${title}؛ اطلاعات مربوط به خدمات، رزرو، پرداخت آزمایشی و حفاظت از اطلاعات سفارش در خانه‌یار.`;
-  } else if (page === "guide" && ["clean", "sofa", "pricing"].includes(id)) {
+  } else if (
+    page === "guide" &&
+    !extra &&
+    ["clean", "sofa", "pricing"].includes(id)
+  ) {
     title = {
       clean: "برای نظافت منزل چند ساعت زمان لازم است؟",
       sofa: "قبل از مبل‌شویی در محل چه کارهایی انجام دهیم؟",

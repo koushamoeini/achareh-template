@@ -3,9 +3,13 @@ import { Breadcrumb, Empty, Icon } from "./ui";
 import { catalogLink, fa, normalize } from "./lib";
 import ServiceCard from "./ServiceCard";
 import { useLocation } from "./Location";
-import { catalogCategories, matchesCategory } from "../shared/service-routes";
+import {
+  catalogCategories,
+  catalogPageSize,
+  matchesCategory,
+} from "../shared/service-routes";
 
-const pageSize = 24;
+const pageSize = catalogPageSize;
 export default function Catalog({
   catalog,
   params,

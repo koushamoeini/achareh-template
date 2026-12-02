@@ -5,7 +5,9 @@ import { Icon } from "./ui";
 export function SponsorCard({ campaign, onDismiss, preview }) {
   return (
     <aside
-      className={onDismiss ? "sponsor-card sponsor-popup" : "sponsor-card"}
+      className={
+        onDismiss ? "sponsor-card sponsor-dismissible" : "sponsor-card"
+      }
       aria-label="تبلیغ"
     >
       <div>
@@ -40,10 +42,9 @@ export function SponsorCard({ campaign, onDismiss, preview }) {
   );
 }
 
-const seen = new Set();
 export default function SponsoredAds() {
   const [ads, setAds] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     api("/ads", { signal: controller.signal })
@@ -53,33 +54,14 @@ export default function SponsoredAds() {
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  useEffect(() => {
-    if (!ads?.popup) return;
-    const key = `khaneyar-ad:${ads.popup.id}`;
-    const alreadySeen = () => {
-      try {
-        return seen.has(key) || sessionStorage.getItem(key) === "1";
-      } catch {
-        return seen.has(key);
-      }
-    };
-    const timer = window.setInterval(() => {
-      if (alreadySeen()) return window.clearInterval(timer);
-      if (document.hidden || document.querySelector("dialog[open]")) return;
-      window.clearInterval(timer);
-      seen.add(key);
-      try {
-        sessionStorage.setItem(key, "1");
-      } catch {}
-      setOpen(true);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [ads?.popup]);
   return (
     <>
       {ads?.banner && <SponsorCard campaign={ads.banner} />}
-      {open && ads?.popup && (
-        <SponsorCard campaign={ads.popup} onDismiss={() => setOpen(false)} />
+      {!dismissed && ads?.popup && (
+        <SponsorCard
+          campaign={ads.popup}
+          onDismiss={() => setDismissed(true)}
+        />
       )}
     </>
   );

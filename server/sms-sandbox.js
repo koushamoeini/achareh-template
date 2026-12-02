@@ -5,11 +5,21 @@ import { latinDigits } from "../shared/location.js";
 const TEST_ID = "0000000019";
 const lifetime = 5 * 60_000;
 
-export function installSmsSandbox(app, enabled) {
-  if (!enabled) return () => true;
+export function installSmsSandbox(
+  app,
+  { local, customerSignup, specialistSignup },
+) {
+  if (!local && !customerSignup && !specialistSignup) return () => true;
   const challenges = new Map();
   const sandboxRequest = (req) =>
     !req.get("X-Forwarded-For") && !req.get("Forwarded");
+  const isCustomerSignup = ({ role, purpose }) =>
+    role === "customer" && purpose === "register";
+  const isSpecialistSignup = ({ role, purpose }) =>
+    role === "professional" && purpose === "register";
+  const enabledSignup = (flow) =>
+    (customerSignup && isCustomerSignup(flow)) ||
+    (specialistSignup && isSpecialistSignup(flow));
   const limit = rateLimit({
     windowMs: 5 * 60_000,
     limit: 8,
@@ -18,14 +28,18 @@ export function installSmsSandbox(app, enabled) {
     message: { error: "درخواست کد زیاد است. چند دقیقه دیگر دوباره تلاش کنید." },
   });
   app.post("/api/auth/sms/sandbox", limit, (req, res) => {
-    if (!sandboxRequest(req)) return res.sendStatus(404);
     const { role, purpose } = req.body ?? {};
+    const signup = enabledSignup({ role, purpose });
+    if (!signup && !(local && sandboxRequest(req)))
+      return res.status(404).json({ error: "پیامک آزمایشی در دسترس نیست." });
     const phone = latinDigits(req.body?.phone).trim();
     if (
       !/^09\d{9}$/.test(phone) ||
       !["customer", "professional"].includes(role) ||
       !["login", "register"].includes(purpose) ||
-      latinDigits(req.body?.nationalId).trim() !== TEST_ID
+      (!signup &&
+        purpose !== "register" &&
+        latinDigits(req.body?.nationalId).trim() !== TEST_ID)
     ) {
       return res
         .status(400)
@@ -54,17 +68,29 @@ export function installSmsSandbox(app, enabled) {
       expiresAt: challenge.expiresAt,
     });
   });
-  return (req, res, { phone, role, purpose }) => {
+  function verify(req, res, { phone, role, purpose }, consume = true) {
+    const publicSignup = enabledSignup({ role, purpose });
+    if (!publicSignup && !local) return true;
     const key = `${phone}:${role}:${purpose}`;
     const challenge = challenges.get(key);
     if (
-      sandboxRequest(req) &&
+      (publicSignup || sandboxRequest(req)) &&
       challenge &&
       challenge.id === req.body?.challengeId &&
       challenge.expiresAt > Date.now()
     ) {
       if (challenge.code === latinDigits(req.body?.smsCode).trim()) {
-        challenges.delete(key);
+        if (
+          consume &&
+          specialistSignup &&
+          isSpecialistSignup({ role, purpose }) &&
+          !challenge.confirmed
+        ) {
+          res.status(400).json({ error: "ابتدا کد پیامک را تأیید کنید." });
+          return false;
+        }
+        if (consume) challenges.delete(key);
+        else challenge.confirmed = true;
         return true;
       }
       if (++challenge.attempts >= 5) challenges.delete(key);
@@ -73,5 +99,19 @@ export function installSmsSandbox(app, enabled) {
       .status(400)
       .json({ error: "کد آزمایشی نادرست، استفاده‌شده یا منقضی است." });
     return false;
-  };
+  }
+  if (specialistSignup)
+    app.post("/api/auth/sms/confirm-specialist", limit, (req, res) => {
+      const phone = latinDigits(req.body?.phone).trim();
+      if (
+        verify(
+          req,
+          res,
+          { phone, role: "professional", purpose: "register" },
+          false,
+        )
+      )
+        res.json({ ok: true });
+    });
+  return verify;
 }

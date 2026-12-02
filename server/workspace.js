@@ -91,7 +91,28 @@ export function installWorkspace(app, db, auth) {
     FROM work_requests w WHERE w.customer=? ORDER BY w.created DESC LIMIT 100`);
   const board =
     db.prepare(`SELECT id,service,title,description,city,created,status, (SELECT district FROM work_request_districts d WHERE d.work=work_requests.id) AS district FROM work_requests
-    WHERE status='open' AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) AND EXISTS (SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=work_requests.city AND a.district=d.district WHERE d.work=work_requests.id AND a.user_id=?) ORDER BY created DESC LIMIT 100`);
+    WHERE status='open' AND (? IS NULL OR id=?) AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) AND EXISTS (SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=work_requests.city AND a.district=d.district WHERE d.work=work_requests.id AND a.user_id=?) ORDER BY created DESC LIMIT 100`);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS customer_work_ratings (
+      work TEXT PRIMARY KEY REFERENCES work_requests(id),
+      customer TEXT NOT NULL REFERENCES users(id),
+      rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5)
+    );
+    CREATE INDEX IF NOT EXISTS customer_work_ratings_owner ON customer_work_ratings(customer);
+    CREATE TABLE IF NOT EXISTS specialist_showcase (
+      user_id TEXT NOT NULL REFERENCES users(id), id TEXT NOT NULL,
+      caption TEXT NOT NULL, image BLOB NOT NULL, PRIMARY KEY(user_id,id)
+    );
+  `);
+  const customerRating = db.prepare(
+    "SELECT COUNT(*) AS count, AVG(rating) AS average FROM customer_work_ratings WHERE customer=?",
+  );
+  const ownerForRequest = db.prepare(
+    "SELECT customer FROM work_requests WHERE id=?",
+  );
+  const showcase = db.prepare(
+    "SELECT id,caption FROM specialist_showcase WHERE user_id=? ORDER BY rowid",
+  );
   const withService = (w) => ({
     ...w,
     serviceName: serviceName(w.service) || w.service,
@@ -112,11 +133,15 @@ export function installWorkspace(app, db, auth) {
   };
   app.get("/api/workspace", signedIn, (req, res) => {
     const { id, role } = req.user;
+    if (req.query.view === "conversations")
+      return res.json({ threads: conversationList.all(id, id) });
     const city = cities.includes(req.query.city) ? req.query.city : null;
+    const requestId =
+      typeof req.query.request === "string" ? req.query.request : null;
     res.json({
       requests: (role === "customer"
         ? feed.all(id)
-        : board.all(city, city, id, id)
+        : board.all(requestId, requestId, city, city, id, id)
       ).map((w) => ({
         ...withService(w),
         ...(role === "customer"
@@ -128,7 +153,11 @@ export function installWorkspace(app, db, auth) {
                   )
                   .get(w.id) || null,
             }
-          : {}),
+          : {
+              customerRating: customerRating.get(
+                ownerForRequest.get(w.id).customer,
+              ),
+            }),
       })),
       threads: conversationList.all(id, id),
     });
@@ -405,6 +434,14 @@ export function installWorkspace(app, db, auth) {
       writable: canMessage(t),
       accepted: Boolean(t.accepted),
       customerAccepted: t.selected === t.id && t.status !== "open",
+      ...(req.user.id === t.professional && {
+        canRateCustomer:
+          t.status === "completed" &&
+          t.selected === t.id &&
+          !db
+            .prepare("SELECT 1 FROM customer_work_ratings WHERE work=?")
+            .get(t.work),
+      }),
       address:
         req.user.id === t.customer ||
         (t.accepted &&
@@ -446,7 +483,81 @@ export function installWorkspace(app, db, auth) {
         .prepare("SELECT name FROM users WHERE id=? AND role='customer'")
         .get(t.customer);
       if (!customer) return missing(res);
-      res.json({ name: customer.name });
+      res.json({ name: customer.name, rating: customerRating.get(t.customer) });
+    },
+  );
+  app.post(
+    "/api/workspace/conversations/:id/customer-rating",
+    auth.professional,
+    (req, res) => {
+      const t = thread.get(req.params.id, req.user.id);
+      if (
+        !t ||
+        t.professional !== req.user.id ||
+        t.selected !== t.id ||
+        t.status !== "completed"
+      )
+        return missing(res);
+      const rating = req.body?.rating;
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+        return fail(res, 400, "امتیاز باید بین ۱ تا ۵ باشد.");
+      const result = db
+        .prepare("INSERT OR IGNORE INTO customer_work_ratings VALUES(?,?,?)")
+        .run(t.work, t.customer, rating);
+      if (!result.changes)
+        return fail(res, 409, "برای این کار قبلاً امتیاز ثبت شده است.");
+      res.status(201).json({ ok: true });
+    },
+  );
+  app.get("/api/workspace/showcase", auth.professional, (req, res) => {
+    res.json(showcase.all(req.user.id));
+  });
+  app.put(
+    "/api/workspace/showcase/:slot",
+    auth.professional,
+    express.json({ limit: "260kb" }),
+    (req, res) => {
+      const slot = req.params.slot;
+      if (!/^(avatar|[1-6])$/.test(slot)) return missing(res);
+      const { caption = "", data } = req.body ?? {};
+      if (
+        !text(caption, 0, 100) ||
+        typeof data !== "string" ||
+        data.length > 253332
+      )
+        return fail(res, 400, "تصویر یا توضیح معتبر نیست.");
+      const image = Buffer.from(data, "base64");
+      if (
+        image.subarray(0, 3).toString("hex") !== "ffd8ff" ||
+        image.subarray(-2).toString("hex") !== "ffd9" ||
+        image.toString("base64") !== data
+      )
+        return fail(res, 400, "تصویر باید JPEG معتبر باشد.");
+      db.prepare(
+        `INSERT INTO specialist_showcase VALUES (?,?,?,?)
+      ON CONFLICT(user_id,id) DO UPDATE SET caption=excluded.caption,image=excluded.image`,
+      ).run(req.user.id, slot, caption.trim(), image);
+      res.json(showcase.all(req.user.id));
+    },
+  );
+  app.delete("/api/workspace/showcase/:slot", auth.professional, (req, res) => {
+    db.prepare("DELETE FROM specialist_showcase WHERE user_id=? AND id=?").run(
+      req.user.id,
+      req.params.slot,
+    );
+    res.json(showcase.all(req.user.id));
+  });
+  app.get(
+    "/api/workspace/specialists/:id/showcase/:slot",
+    signedIn,
+    (req, res) => {
+      const item = db
+        .prepare(
+          "SELECT image FROM specialist_showcase WHERE user_id=? AND id=?",
+        )
+        .get(req.params.id, req.params.slot);
+      if (!item) return missing(res);
+      res.type("image/jpeg").send(Buffer.from(item.image));
     },
   );
   app.put(
@@ -636,6 +747,7 @@ export function installWorkspace(app, db, auth) {
       verified: false,
       specialties: specialties.map(serviceName),
       reviews,
+      showcase: showcase.all(person.id),
       rates: db
         .prepare(
           "SELECT service,price FROM specialist_rates WHERE user_id=? ORDER BY service",

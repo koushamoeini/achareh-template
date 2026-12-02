@@ -227,7 +227,13 @@ function AppShell({
         catalog={catalog}
       />
     );
-  else content = <Info page={page} id={id} />;
+  else
+    content = (
+      <Info
+        page={(page === "guide" ? extra : id) ? "not-found" : page}
+        id={id}
+      />
+    );
   return (
     <>
       <ColorPreview />

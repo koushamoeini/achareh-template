@@ -35,6 +35,8 @@ export function createApp(
     production = false,
     trustedProxy = false,
     smsSandbox = false,
+    customerSignupSandbox = false,
+    specialistSignupSandbox = false,
     geocoder,
     identityKey = databasePath === ":memory:" ? randomBytes(32) : undefined,
   } = {},
@@ -61,7 +63,8 @@ export function createApp(
   const parseJson = express.json({ limit: "12kb" });
   app.use((req, res, next) =>
     (req.method === "PUT" &&
-      /^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path)) ||
+      (/^\/api\/professional\/documents\/[^/]+\/?$/i.test(req.path) ||
+        /^\/api\/workspace\/showcase\/(avatar|[1-6])\/?$/i.test(req.path))) ||
     (req.method === "POST" && req.path === "/api/workspace/requests")
       ? next()
       : parseJson(req, res, next),
@@ -88,6 +91,8 @@ export function createApp(
   }
   let identity;
   const auth = installAuth(app, db, {
+    customerSignupSandbox,
+    specialistSignupSandbox,
     identityAvailable:
       Buffer.isBuffer(identityKey) && identityKey.length === 32,
     registerIdentity: (id, values) => identity.register(id, values),
@@ -109,7 +114,9 @@ export function createApp(
   });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
   installLocation(app, db, auth, { geocoder });
-  identity = installIdentity(app, db, auth, identityKey);
+  identity = installIdentity(app, db, auth, identityKey, {
+    shahkarSandbox: specialistSignupSandbox,
+  });
   app.use("/api", (req, res, next) => {
     const user = auth.session(req);
     if (

@@ -72,7 +72,7 @@ export default function DashboardOverview({ user }) {
           <a
             key={label}
             className="dashboard-metric"
-            href={`${path}?tab=${locked ? "documents" : "requests"}`}
+            href={`${path}?tab=${locked ? "documents" : icon === "MessageCircle" ? "conversations" : "requests"}`}
           >
             <span className="dashboard-metric-icon">
               <Icon name={icon} size={23} />

@@ -1,6 +1,6 @@
 # SEO and security for achareh.kmoeini.ir
 
-The live subdomain was checked on 2026-11-21. Its homepage returned `X-Robots-Tag: noindex,follow` and its sitemap contained no URLs. Google indexing requires a public production release with `SITE_URL` set to the actual public origin and `SEO_INDEXABLE=true`. The root domain hosts a separate site.
+The marketplace runs at `https://achareh.kmoeini.ir`. The root domain hosts a separate site. Set `SITE_URL` to the marketplace origin and `SEO_INDEXABLE=true` only for the public deployment.
 
 All 19 service categories have clean URLs under `/services/`, category-specific metadata, and server-rendered links to their specialties. The sitemap lists these category URLs across the entire catalog. Existing category query links redirect to the new paths and retain filters. Unpriced spreadsheet entries remain browsable from their category pages.
 
@@ -24,6 +24,12 @@ Private orders, checkout, saved services, payment results and internal search re
 6. Inspect key URLs with Search Console's URL Inspection tool after deployment. Check mobile usability, real-user performance and crawl/indexing reports. Track impressions, clicks and enquiries, not just a one-off rank search.
 
 No DNS, hosting, TLS certificate, Search Console property or live deployment is changed by this repository work.
+
+## Search Console and recurring reports
+
+1. Add the URL-prefix property `https://achareh.kmoeini.ir/` in [Google Search Console](https://search.google.com/search-console/). Choose **HTML tag** and set `GOOGLE_SITE_VERIFICATION` in the deployment environment to the tag's content value. Google must be able to read it in the public homepage source. Then click **Verify**. [Google's verification instructions](https://support.google.com/webmasters/answer/9008080)
+2. Submit `https://achareh.kmoeini.ir/sitemap.xml` in **Sitemaps**. Inspect the homepage, an important category, a service page and a paginated catalog page in **URL Inspection**. Check their declared and Google-selected canonicals after crawling.
+3. Check **Page indexing** for unexpected exclusions and 404s. Leave query filters and private pages excluded. In **Performance**, compare the last 28 days with the previous 28 days and export pages and queries with impressions, clicks, CTR and average position. Review **Core Web Vitals** for mobile and desktop. [Google's reporting guide](https://support.google.com/webmasters/answer/10267942)
 
 ## What is needed to compete for plumbing searches
 

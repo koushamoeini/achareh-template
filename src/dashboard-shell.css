@@ -123,14 +123,18 @@ body:has(.dashboard-shell) {
 }
 .dashboard-content {
   width: 100%;
-  max-width: 1600px;
+  max-width: 1400px;
   margin-inline: auto;
   padding: clamp(22px, 3vw, 48px);
   gap: 26px;
   align-content: start;
 }
 .dashboard-heading {
-  padding: 0;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  padding: 0 0 18px;
+  border-block-end: 1px solid var(--line);
   background: none;
   color: var(--ink);
   border-radius: 0;
@@ -152,11 +156,66 @@ body:has(.dashboard-shell) {
   box-shadow: 0 2px 9px #17274404;
   padding: clamp(18px, 2.4vw, 32px);
 }
-.dashboard-overview-panel {
+.dashboard-panel-flush {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+.dashboard-shell .dashboard-panel[data-section="requests"] .request-compose {
+  padding: clamp(14px, 2.5vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--dashboard-panel);
+}
+.dashboard-shell .dashboard-panel[data-section="requests"] .workspace-tile,
+.dashboard-shell .workspace-inbox :is(.workspace-tile, .workspace-threads) {
+  background: var(--dashboard-panel);
+}
+.dashboard-shell .workspace-threads:not(:empty) {
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.dashboard-shell .workspace-threads a:not(:last-child) {
+  border-block-end: 1px solid var(--line);
+}
+.dashboard-shell .workspace-threads a:hover {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.workspace-inbox {
+  width: min(100%, 980px);
+  margin-inline: auto;
+}
+.workspace-inbox .workspace-threads {
+  max-height: none;
+}
+.workspace-inbox .workspace-threads a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(6px, 2vw, 14px);
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.workspace-inbox-title {
+  display: grid;
+  gap: 4px;
+}
+.workspace-inbox small {
+  color: var(--muted);
+}
+.dashboard-shell .dashboard-specialties > .showcase-editor {
+  margin-block-start: 24px;
+  padding: clamp(14px, 2vw, 24px);
+  background: var(--surface);
+}
+.dashboard-nav a:focus-visible,
+.dashboard-menu-toggle:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: -2px;
 }
 .dashboard-overview {
   display: grid;
@@ -540,7 +599,10 @@ body:has(.dashboard-shell) {
     gap: 22px;
   }
   .dashboard-heading-icon {
-    display: none;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
   }
   .dashboard-onboarding {
     flex-wrap: wrap;

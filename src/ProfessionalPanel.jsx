@@ -4,13 +4,12 @@ import { api, fa, normalize } from "./lib";
 import { Icon } from "./ui";
 import { matchesCategory } from "../shared/service-routes";
 import { SpecialistDetails } from "./SpecialistProfile";
-import WorkWorkspace, { SpecialistCard } from "./WorkWorkspace";
+import WorkWorkspace, { ShowcaseEditor, SpecialistCard } from "./WorkWorkspace";
 import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
 import SpecialistWallet from "./SpecialistWallet";
 import { ProfessionalOrders } from "./OrderHistory";
 import { PasswordForm } from "./CustomerPanel";
-import SpecialistRates from "./SpecialistRates";
 
 const tabs = [
   {
@@ -47,9 +46,15 @@ const tabs = [
   },
   {
     id: "requests",
-    label: "درخواست‌ها و گفتگو",
+    label: "درخواست‌های مرتبط",
+    icon: "ClipboardList",
+    description: "درخواست‌های متناسب با تخصص و محدوده کاری‌تان را ببینید.",
+  },
+  {
+    id: "conversations",
+    label: "گفتگوها",
     icon: "MessageCircle",
-    description: "درخواست‌های مشتریان را پیدا کنید و پاسخ دهید.",
+    description: "گفتگوهای خود با مشتریان را پیگیری کنید.",
   },
   {
     id: "history",
@@ -65,7 +70,15 @@ const tabs = [
   },
 ];
 
-export default function ProfessionalPanel({ catalog, user, logout, tab }) {
+export default function ProfessionalPanel({
+  catalog,
+  user,
+  logout,
+  tab,
+  startInDocuments,
+  requestId,
+  threadId,
+}) {
   const [profile, setProfile] = useState({
     city: catalog.cities[0],
     specialties: [],
@@ -156,8 +169,10 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
           !["overview", "details", "documents"].includes(item.id),
       }))}
       tab={
+        verification !== null &&
         !["received", "approved"].includes(verification) &&
-        ![undefined, null, "overview", "details", "documents"].includes(tab)
+        ((startInDocuments && !tab) ||
+          ![undefined, null, "overview", "details", "documents"].includes(tab))
           ? "documents"
           : tab
       }
@@ -184,8 +199,17 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
               {view === "details" && <PasswordForm />}
             </>
           );
-        if (view === "requests")
-          return <WorkWorkspace catalog={catalog} user={user} />;
+        if (view === "requests" || view === "conversations")
+          return (
+            <WorkWorkspace
+              key={view}
+              view={view}
+              threadId={threadId}
+              catalog={catalog}
+              user={user}
+              requestId={requestId}
+            />
+          );
         if (view === "history")
           return <ProfessionalOrders userId={user.id} embedded />;
         if (view === "reviews") return <SpecialistCard id={user.id} />;
@@ -430,13 +454,7 @@ export default function ProfessionalPanel({ catalog, user, logout, tab }) {
                 {error}
               </p>
             )}
-            {ready && savedSpecialties.length > 0 && (
-              <SpecialistRates
-                services={catalog.services.filter((s) =>
-                  savedSpecialties.includes(s.id),
-                )}
-              />
-            )}
+            {ready && <ShowcaseEditor user={user} />}
           </div>
         );
       }}

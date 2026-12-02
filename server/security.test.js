@@ -198,7 +198,7 @@ test("local SMS codes are bound to the account role and action and consumed only
   const issue = async (purpose) => {
     const response = await browser.request("/api/auth/sms/sandbox", {
       ...credentials,
-      nationalId: "۰۰۰۰۰۰۰۰۱۹",
+      ...(purpose === "login" && { nationalId: "۰۰۰۰۰۰۰۰۱۹" }),
       purpose,
     });
     assert.equal(response.status, 200);
@@ -262,7 +262,7 @@ test("local SMS codes are bound to the account role and action and consumed only
   );
 });
 
-test("production never exposes sandbox codes even with the sandbox option passed", async (t) => {
+test("production keeps the local SMS login sandbox disabled", async (t) => {
   const { client } = await startTestApp(t, {
     production: true,
     baseUrl: "https://localhost",
