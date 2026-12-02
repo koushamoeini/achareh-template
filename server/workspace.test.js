@@ -578,18 +578,34 @@ test("requests, private chat and completed-work reviews are scoped to participan
   assert.equal((await (await owner.request(chat)).json()).messages.length, 2);
   assert.equal((await put(specialist, chat + "/accept", {})).status, 200);
   const disclosed = await (await owner.request(chat)).json();
-  assert.equal(disclosed.professionalPhone, pro.phone);
-  assert.equal(disclosed.contacts, null);
-  assert.equal((await hire()).status, 200);
-  const contacts = (await (await owner.request(chat)).json()).contacts;
-  assert.equal(
-    (await (await specialist.request(chat)).json()).address.title,
-    "ولیعصر",
+  assert.equal(disclosed.phoneShared, false);
+  assert.ok(
+    disclosed.messages.every((message) => message.sharedPhone === null),
   );
-  assert.equal(contacts.professional, pro.phone);
+  assert.equal((await other.request(chat + "/share-phone", {})).status, 404);
   assert.equal(
-    (await (await specialist.request(chat)).json()).contacts.customer,
-    contacts.customer,
+    (await specialist.request(chat + "/share-phone", { phone: "09100000000" }))
+      .status,
+    201,
+  );
+  const sharedBySpecialist = await (await owner.request(chat)).json();
+  assert.equal(sharedBySpecialist.messages.at(-1).sharedPhone, pro.phone);
+  assert.equal(sharedBySpecialist.phoneShared, false);
+  assert.equal(
+    (await specialist.request(chat + "/share-phone", {})).status,
+    200,
+  );
+  assert.equal((await hire()).status, 200);
+  assert.equal((await owner.request(chat + "/share-phone", {})).status, 201);
+  const requester = (await (await owner.request("/api/auth/me")).json()).user;
+  const specialistChat = await (await specialist.request(chat)).json();
+  assert.equal(specialistChat.address.title, "ولیعصر");
+  assert.equal(specialistChat.phoneShared, true);
+  assert.deepEqual(
+    specialistChat.messages
+      .filter((message) => message.sharedPhone)
+      .map((message) => message.sharedPhone),
+    [pro.phone, requester.phone],
   );
   assert.equal(
     (await owner.request(`${path}/review`, { rating: 5 })).status,

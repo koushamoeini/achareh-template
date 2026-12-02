@@ -412,6 +412,7 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [sharingPhone, setSharingPhone] = useState(false);
   const [customerProfile, setCustomerProfile] = useState(null);
   const chatPanel = useRef(null);
   const messageList = useRef(null);
@@ -478,6 +479,20 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
       setError(e.message);
     }
   }
+  async function sharePhone() {
+    setSharingPhone(true);
+    setShowProfile(false);
+    setError("");
+    try {
+      await write(`${url}/share-phone`, "POST");
+      followMessages.current = true;
+      setData(await api(url));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSharingPhone(false);
+    }
+  }
   return (
     <section
       className="workspace-chat"
@@ -503,16 +518,35 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
             {thread.title} · {statusNames[thread.status]}
           </small>
         </div>
-        {user.role === "customer" && (
-          <button
-            type="button"
-            className="button secondary chat-profile-button"
-            aria-expanded={showProfile}
-            onClick={() => setShowProfile(!showProfile)}
-          >
-            {showProfile ? "بازگشت به پیام‌ها" : "پروفایل متخصص"}
-          </button>
-        )}
+        <div className="chat-header-actions">
+          {user.role === "customer" && (
+            <button
+              type="button"
+              className="button secondary chat-profile-button"
+              aria-expanded={showProfile}
+              onClick={() => setShowProfile(!showProfile)}
+            >
+              {showProfile ? "بازگشت به پیام‌ها" : "پروفایل متخصص"}
+            </button>
+          )}
+          {data && (data.writable || data.phoneShared) && (
+            <button
+              type="button"
+              className="button secondary chat-share-phone"
+              disabled={sharingPhone || data.phoneShared}
+              onClick={sharePhone}
+            >
+              <Icon name="Phone" size={16} aria-hidden="true" />
+              {data.phoneShared
+                ? "شماره من نمایش داده شد"
+                : sharingPhone
+                  ? "در حال ارسال…"
+                  : user.role === "customer"
+                    ? "نمایش شماره من به متخصص"
+                    : "نمایش شماره من به مشتری"}
+            </button>
+          )}
+        </div>
       </header>
       {showProfile && (
         <div className="chat-profile-view">
@@ -581,31 +615,6 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
                   پذیرش همکاری با مشتری
                 </button>
               )}
-            {data?.contacts && (
-              <div className="workspace-contacts">
-                <h4>اطلاعات تماس پس از پذیرش دوطرفه</h4>
-                <p>
-                  مشتری{" "}
-                  <a href={`tel:${data.contacts.customer}`}>
-                    <bdi>{data.contacts.customer}</bdi>
-                  </a>
-                </p>
-                <p>
-                  متخصص{" "}
-                  <a href={`tel:${data.contacts.professional}`}>
-                    <bdi>{data.contacts.professional}</bdi>
-                  </a>
-                </p>
-              </div>
-            )}
-            {data?.professionalPhone && !data.contacts && (
-              <div className="workspace-contacts">
-                <h4>شماره متخصص</h4>
-                <a href={`tel:${data.professionalPhone}`}>
-                  <bdi>{data.professionalPhone}</bdi>
-                </a>
-              </div>
-            )}
             {data?.address && (
               <div className="workspace-contacts">
                 <h4>نشانی درخواست</h4>
@@ -615,11 +624,6 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
                   {data.address.unit ? `، واحد ${data.address.unit}` : ""}
                 </p>
               </div>
-            )}
-            {data && !data.contacts && (
-              <p className="muted">
-                پس از تأیید متخصص، شماره او برای مشتری نمایش داده می‌شود.
-              </p>
             )}
             {user.role === "professional" &&
               thread.status === "hired" &&
@@ -744,7 +748,20 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
                   timeZone: "Asia/Tehran",
                 })}
               </small>
-              <p dir="auto">{m.body}</p>
+              <p dir="auto">
+                {m.body}
+                {m.sharedPhone && (
+                  <>
+                    {" "}
+                    <a
+                      className="chat-phone-number"
+                      href={`tel:${m.sharedPhone}`}
+                    >
+                      <bdi>{m.sharedPhone}</bdi>
+                    </a>
+                  </>
+                )}
+              </p>
             </li>
           ))}
         </ul>

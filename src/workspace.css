@@ -451,10 +451,20 @@
   flex-direction: column;
   min-height: 0;
 }
-.chat-profile-button {
+.chat-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   margin-inline-start: auto;
+}
+.chat-header-actions .button {
   font-size: 0.82rem;
-  white-space: nowrap;
+}
+.chat-phone-number {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  font-weight: 700;
 }
 .chat-profile-view {
   overflow: auto;
@@ -566,6 +576,7 @@
   padding: 0 clamp(14px, 3vw, 26px) 12px;
 }
 .workspace-chat .workspace-messages {
+  direction: rtl;
   flex: 1;
   min-height: 0;
   max-height: none;
@@ -574,6 +585,7 @@
   overscroll-behavior: contain;
 }
 .workspace-chat .workspace-messages li {
+  align-self: flex-end;
   display: flex;
   flex-direction: column-reverse;
   align-items: start;
@@ -581,13 +593,14 @@
   width: fit-content;
   max-width: min(82%, 64ch);
   border-radius: 15px;
-  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
   background: var(--surface);
   box-shadow: 0 1px 2px #0001;
 }
 .workspace-chat .workspace-messages .mine {
-  border-start-start-radius: 15px;
-  border-start-end-radius: 4px;
+  align-self: flex-start;
+  border-start-start-radius: 4px;
+  border-start-end-radius: 15px;
   background: var(--brand-wash);
 }
 .workspace-chat .workspace-messages li > small {
@@ -628,6 +641,15 @@
   padding: 6px 16px;
 }
 @media (max-width: 480px) {
+  .chat-header {
+    flex-wrap: wrap;
+  }
+  .chat-heading {
+    flex: 1;
+  }
+  .chat-header-actions {
+    flex-basis: 100%;
+  }
   .workspace-chat {
     height: clamp(410px, 76dvh, 660px);
     min-height: 410px;

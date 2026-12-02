@@ -41,6 +41,13 @@ export function installWorkspace(app, db, auth) {
     sender TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, created TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS workspace_messages ON work_messages(thread,id);
+  CREATE TABLE IF NOT EXISTS work_phone_shares (
+    thread TEXT NOT NULL REFERENCES work_conversations(id),
+    sender TEXT NOT NULL REFERENCES users(id),
+    message INTEGER NOT NULL UNIQUE REFERENCES work_messages(id),
+    phone TEXT NOT NULL,
+    PRIMARY KEY(thread,sender)
+  );
   CREATE INDEX IF NOT EXISTS workspace_customers ON work_requests(customer,created);
   CREATE TABLE IF NOT EXISTS work_request_addresses (
     work TEXT PRIMARY KEY REFERENCES work_requests(id), title TEXT NOT NULL, city TEXT NOT NULL,
@@ -413,14 +420,62 @@ export function installWorkspace(app, db, auth) {
   const canMessage = (t) =>
     t.status === "open" ||
     (activeStates.includes(t.status) && t.selected === t.id);
+  const phoneShare = db.prepare(
+    "SELECT message FROM work_phone_shares WHERE thread=? AND sender=?",
+  );
+  app.post(
+    "/api/workspace/conversations/:id/share-phone",
+    signedIn,
+    (req, res) => {
+      const t = thread.get(req.params.id, req.user.id);
+      if (!t) return missing(res);
+      const sender = req.user.id;
+      const phone = req.user.phone;
+      if (!/^09\d{9}$/.test(phone))
+        return fail(res, 400, "شماره موبایل حساب معتبر نیست.");
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        const previous = phoneShare.get(t.id, sender);
+        if (previous || !canMessage(t)) {
+          db.exec("ROLLBACK");
+          return previous
+            ? res.json({ id: previous.message })
+            : fail(res, 409, "این گفتگو بسته شده است.");
+        }
+        const label = sender === t.professional ? "متخصص" : "مشتری";
+        const { lastInsertRowid: id } = db
+          .prepare(
+            "INSERT INTO work_messages (thread,sender,body,created) VALUES (?,?,?,?)",
+          )
+          .run(
+            t.id,
+            sender,
+            `${label} شماره موبایل خود را به اشتراک گذاشت.`,
+            now(),
+          );
+        db.prepare("INSERT INTO work_phone_shares VALUES (?,?,?,?)").run(
+          t.id,
+          sender,
+          id,
+          phone,
+        );
+        db.exec("COMMIT");
+        res.status(201).json({ id });
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    },
+  );
   app.get("/api/workspace/conversations/:id", signedIn, (req, res) => {
     const t = thread.get(req.params.id, req.user.id);
     if (!t) return missing(res);
     const before = Number(req.query.before);
     const messages = db
       .prepare(
-        `SELECT id,sender,body,created FROM work_messages
-      WHERE thread=? AND id<? ORDER BY id DESC LIMIT 51`,
+        `SELECT m.id,m.sender,m.body,m.created,s.phone AS sharedPhone FROM work_messages m
+      LEFT JOIN work_phone_shares s ON s.message=m.id
+      WHERE m.thread=? AND m.id<? ORDER BY m.id DESC LIMIT 51`,
       )
       .all(
         t.id,
@@ -432,6 +487,7 @@ export function installWorkspace(app, db, auth) {
       messages: messages.slice(0, 50).reverse(),
       hasOlder: messages.length > 50,
       writable: canMessage(t),
+      phoneShared: Boolean(phoneShare.get(t.id, req.user.id)),
       accepted: Boolean(t.accepted),
       customerAccepted: t.selected === t.id && t.status !== "open",
       ...(req.user.id === t.professional && {
@@ -452,24 +508,6 @@ export function installWorkspace(app, db, auth) {
                 "SELECT title,city,latitude,longitude,street,plaque,unit,postal_code AS postalCode FROM work_request_addresses WHERE work=?",
               )
               .get(t.work) || null
-          : null,
-      professionalPhone:
-        t.accepted && req.user.id === t.customer
-          ? db.prepare("SELECT phone FROM users WHERE id=?").get(t.professional)
-              .phone
-          : null,
-      contacts:
-        t.accepted &&
-        t.selected === t.id &&
-        ["hired", "awaiting_confirmation", "completed"].includes(t.status)
-          ? {
-              customer: db
-                .prepare("SELECT phone FROM users WHERE id=?")
-                .get(t.customer).phone,
-              professional: db
-                .prepare("SELECT phone FROM users WHERE id=?")
-                .get(t.professional).phone,
-            }
           : null,
     });
   });
