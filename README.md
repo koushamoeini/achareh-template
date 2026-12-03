@@ -92,12 +92,12 @@ It creates an isolated in-memory order, requests a sandbox authority, confirms a
 
 | Area                                 | Files                                               |
 | ------------------------------------ | --------------------------------------------------- |
-| App shell and History API routes     | `src/App.jsx`, `src/main.jsx`                       |
-| Search and mega menu                 | `src/Header.jsx`                                    |
-| Home, catalog and service details    | `src/Home.jsx`, `src/Catalog.jsx`, `src/Detail.jsx` |
-| Reservation, orders and receipts     | `src/Checkout.jsx`, `src/Orders.jsx`                |
-| Help, articles and policies          | `src/Info.jsx`                                      |
-| Shared UI, formatting and API client | `src/ui.jsx`, `src/lib.js`                          |
+| App shell and History API routes     | `rontend/frontend/src/App.jsx`, `rontend/frontend/src/legacy/main.jsx`                       |
+| Search and mega menu                 | `rontend/frontend/src/layout/Header.jsx`                                    |
+| Home, catalog and service details    | `rontend/frontend/src/catalog/Home.jsx`, `rontend/frontend/src/catalog/Catalog.jsx`, `rontend/frontend/src/catalog/Detail.jsx` |
+| Reservation, orders and receipts     | `rontend/frontend/src/orders/Checkout.jsx`, `rontend/frontend/src/orders/Orders.jsx`                |
+| Help, articles and policies          | `rontend/frontend/src/catalog/Info.jsx`                                      |
+| Shared UI, formatting and API client | `rontend/frontend/src/shared/ui.jsx`, `rontend/frontend/src/shared/lib.js`                          |
 | Catalog and pricing                  | `server/catalog.js`, `server/pricing.js`            |
 | SQLite API and migrations            | `server/app.js`                                     |
 | Zarinpal sandbox adapter             | `server/zarinpal.js`                                |
@@ -128,9 +128,9 @@ Browser storage holds saved services, selected city and non-secret order referen
 
 A compact marketplace layout with service-first navigation, terracotta accents, ordinary Persian copy, useful campaign banners and locally bundled photography. The design avoids oversized slogans and floating testimonial widgets.
 
-- Photos: [Unsplash](https://unsplash.com); source identifiers in `public/images/SOURCES.md`.
+- Photos: [Unsplash](https://unsplash.com); source identifiers in `rontend/public/images/SOURCES.md`.
 - Icons: [Lucide](https://lucide.dev), ISC license.
-- Typeface: [Vazirmatn](https://github.com/rastikerdar/vazirmatn), locally bundled variable WOFF2 with a Tahoma fallback. The SIL Open Font License is included at `public/fonts/OFL.txt`. No external font request is needed.
+- Typeface: [Vazirmatn](https://github.com/rastikerdar/vazirmatn), locally bundled variable WOFF2 with a Tahoma fallback. The SIL Open Font License is included at `rontend/public/fonts/OFL.txt`. No external font request is needed.
 - Payment references: [official sandbox documentation](https://www.zarinpal.com/docs/paymentGateway/sandBox), [connection and verification](https://www.zarinpal.com/docs/paymentGateway/connectToGateway), [error codes](https://www.zarinpal.com/docs/paymentGateway/errorList).
 
 ## SEO and security
