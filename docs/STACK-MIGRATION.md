@@ -2,6 +2,16 @@
 
 This branch is a preview. The current deployment remains on Vite, Express and SQLite. Next.js reuses the Persian React screens, CSS, image assets and SEO rules. Django implements the catalog endpoint on PostgreSQL. All other API calls go to Express until each workflow is ported and tested.
 
+| Area | Source | Current boundary |
+| --- | --- | --- |
+| Page delivery and metadata | `app/` | Next.js routes and server rendering |
+| Screen components and styles | `src/` | Shared with the current Vite release until visual parity is verified |
+| SEO and API origin configuration | `shared/` | Shared SEO rules and one configuration source for Next server fetches and browser API rewrites |
+| Catalog | `django_backend/catalog_api/` | Django catalog response backed by PostgreSQL |
+| Accounts, documents, requests, messages, wallet and payments | `server/` | Existing Express and SQLite implementation, still required |
+
+Use the [clean-coding skill](../.agents/skills/clean-coding/SKILL.md) for workflow ports. A migrated feature belongs to its own Django app when it has separate rules and data ownership. Keep the compatibility proxy in Next at the routing boundary until Django has equivalent endpoints.
+
 Run the existing API locally with `npm run dev`, then use `npm run dev:next` in another terminal. Open `http://127.0.0.1:3100`. Set `APP_BASE_URL=http://127.0.0.1:3100` for the preview API process if testing browser writes through Next, so the existing origin validation uses the visible host.
 
 To try the Django catalog, create a separate PostgreSQL database and set `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGHOST` and `PGPORT`. Install `django_backend/requirements.txt`, then run:

@@ -1,5 +1,6 @@
-const backend = process.env.KHANEYAR_API_ORIGIN || "http://127.0.0.1:3001";
-const catalog = process.env.KHANEYAR_CATALOG_ORIGIN || backend;
+import { previewOrigins } from "./shared/preview-origins.js";
+
+const { backend, catalog } = previewOrigins();
 
 export default {
   agentRules: false,
