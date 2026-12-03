@@ -1,4 +1,3 @@
-import vectorWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { localizeMapStyle } from "./map-style";
 export async function createMapEngine(
   container,
@@ -9,7 +8,12 @@ export async function createMapEngine(
     try {
       const M = await import("maplibre-gl");
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-      M.setWorkerUrl(vectorWorkerUrl);
+      const nextWorker =
+        typeof process !== "undefined" && process.env.NEXT_PUBLIC_MAP_WORKER_URL;
+      const workerUrl = nextWorker || (await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      )).default;
+      M.setWorkerUrl(workerUrl);
       M.setWorkerCount(1);
       const styleController = new AbortController();
       const abortStyle = () => styleController.abort();
