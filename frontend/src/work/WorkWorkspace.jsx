@@ -4,6 +4,7 @@ import { Icon } from "../shared/ui";
 import { ServicePicker } from "./SpecialistProfile";
 import { useLocation } from "../location/Location";
 import { cityDistricts } from "../../../shared/districts";
+import { useConversationUpdates } from "./useConversationUpdates";
 
 async function prepareRequestImage(file) {
   const bitmap = await createImageBitmap(file);
@@ -193,11 +194,21 @@ export function BookingReview({ id }) {
 function RatingSummary({ rating, empty = "هنوز امتیازی ثبت نشده است" }) {
   return rating?.count ? (
     <span className="work-rating">
-      <Icon name="Star" size={16} />
+      <RatingStars value={Math.round(rating.average)} />
       {fa(Number(rating.average.toFixed(1)))} از ۵ · {fa(rating.count)} امتیاز
     </span>
   ) : (
     <span className="muted">{empty}</span>
+  );
+}
+
+function RatingStars({ value }) {
+  return (
+    <span className="rating-stars" dir="ltr" role="img" aria-label={`امتیاز ${fa(value)} از ۵`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Icon key={i} name="Star" size={16} className={i < value ? "is-filled" : ""} />
+      ))}
+    </span>
   );
 }
 
@@ -395,7 +406,9 @@ export function SpecialistCard({ id }) {
       {!person.reviews.length && <p>هنوز نظری ثبت نشده است.</p>}
       {person.reviews.map((r, i) => (
         <div className="workspace-review" key={`${r.created}-${i}`}>
-          <span>{fa(r.rating)} ★</span>
+          <div className="review-meta"><RatingStars value={r.rating} />
+            <time>{new Date(r.created).toLocaleDateString("fa-IR")}</time>
+          </div>
           {r.comment && <p className="workspace-text">{r.comment}</p>}
         </div>
       ))}
@@ -403,9 +416,12 @@ export function SpecialistCard({ id }) {
   );
 }
 
-function Conversation({ thread, user, onHire, onDone, onBack }) {
-  const url = `/workspace/conversations/${thread.id}`;
+function Conversation({ thread: summary, user, onHire, onDone, onBack }) {
+  const url = `/workspace/conversations/${summary.id}`;
   const [data, setData] = useState(null);
+  const thread = data?.status
+    ? { ...summary, status: data.status, selected: data.selected }
+    : summary;
   const [older, setOlder] = useState([]);
   const [hasOlder, setHasOlder] = useState(null);
   const [error, setError] = useState("");
@@ -420,23 +436,7 @@ function Conversation({ thread, user, onHire, onDone, onBack }) {
   useEffect(() => {
     chatPanel.current?.focus();
   }, []);
-  useEffect(() => {
-    const a = new AbortController();
-    const refresh = () => {
-      if (document.hidden) return;
-      api(url, { signal: a.signal })
-        .then(setData)
-        .catch((e) => {
-          if (!a.signal.aborted) setError(e.message);
-        });
-    };
-    refresh();
-    const interval = setInterval(refresh, 7000);
-    return () => {
-      a.abort();
-      clearInterval(interval);
-    };
-  }, [url]);
+  useConversationUpdates(url, setData, setError);
   async function submit(e) {
     e.preventDefault();
     setError("");

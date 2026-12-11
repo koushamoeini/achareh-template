@@ -4,9 +4,10 @@ import { catalogLink, normalize, navigate } from "../shared/lib";
 import { servicePath } from "../../../shared/service-routes";
 import { useAuth } from "../account/Auth";
 import { useLocation } from "../location/Location";
+import AccountControls from "./AccountControls";
 import ThemeToggle from "./ThemeToggle";
 export default function Header({ catalog, route }) {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const { city, active: address, openPicker } = useLocation();
   const addressCity = address?.city || city || "تهران";
   const [open, setOpen] = useState(false),
@@ -52,7 +53,7 @@ export default function Header({ catalog, route }) {
   const activeId = current?.id;
   return (
     <header className="site-header marketplace-header">
-      <div className="header-main container">
+      <div className="header-main site-header-row container">
         <Brand />
         <div className="header-search" ref={search}>
           <form
@@ -105,45 +106,17 @@ export default function Header({ catalog, route }) {
           )}
         </div>
         <div className="header-account">
-          <ThemeToggle />
-          <a
-            className="login-link"
-            href={user?.role === "professional" ? "/professional" : "/account"}
-          >
-            <Icon name="UsersRound" size={18} />
-            <span>
-              {loading
-                ? "حساب کاربری"
-                : user?.role === "professional"
-                  ? "پنل متخصص"
-                  : user
-                    ? "حساب من"
-                    : "ورود / ثبت‌نام"}
-            </span>
-          </a>
-          <a
-            href="/saved"
-            className="icon-button desktop-saved"
-            aria-label="خدمات ذخیره‌شده"
-          >
-            <Icon name="Bookmark" />
-          </a>
-          <a
-            className="orders-link"
-            href={
-              user
-                ? `${user.role === "professional" ? "/professional" : "/account"}?tab=history`
-                : "/orders"
-            }
-            aria-label={
-              user?.role === "professional" ? "سوابق کارهای من" : "سفارش‌های من"
-            }
-            title={
-              user?.role === "professional" ? "سوابق کارهای من" : "سفارش‌های من"
-            }
-          >
-            <Icon name="ClipboardList" />
-          </a>
+          {user ? (
+            <AccountControls user={user} route={route} logout={logout} />
+          ) : (
+            <>
+              <ThemeToggle />
+              <a className="login-link" href="/account">
+                <Icon name="UsersRound" size={18} />
+                <span>{loading ? "حساب کاربری" : "ورود / ثبت‌نام"}</span>
+              </a>
+            </>
+          )}
         </div>
       </div>
       <div className="nav-border">
@@ -222,17 +195,25 @@ export default function Header({ catalog, route }) {
             )}
           </div>
           <nav aria-label="منوی اصلی">
-            <a href={user?.role === "professional" ? "/professional?tab=requests" : "/account?tab=requests"}>
-              <Icon name="ClipboardList" size={16} /> {user?.role === "professional" ? "درخواست‌های مرتبط" : "ثبت درخواست"}
+            <a
+              href={
+                user?.role === "professional"
+                  ? "/professional?tab=requests"
+                  : "/account?tab=requests"
+              }
+            >
+              <Icon name="ClipboardList" size={16} />{" "}
+              {user?.role === "professional"
+                ? "درخواست‌های مرتبط"
+                : "ثبت درخواست"}
             </a>
-            {user?.role !== "professional" && <a href="/professional">
-              <Icon name="BriefcaseBusiness" size={16} /> متخصص شوید
-            </a>}
+            {user?.role !== "professional" && (
+              <a href="/professional">
+                <Icon name="BriefcaseBusiness" size={16} /> متخصص شوید
+              </a>
+            )}
             <a href="/help">
               <Icon name="Info" size={16} /> راهنمای سفارش
-            </a>
-            <a href="/about">
-              <Icon name="House" size={16} /> درباره ما
             </a>
           </nav>
           {user?.role !== "professional" && (

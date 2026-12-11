@@ -1,10 +1,7 @@
-import { services } from "./catalog.js";
 import { cities } from "./pricing.js";
 import { validDistrict } from "../shared/districts.js";
 
-const knownServices = new Set(services.map((service) => service.id));
-
-export function installProfessional(app, db, auth) {
+export function installProfessional(app, db, auth, activeServices) {
   db.exec(`CREATE TABLE IF NOT EXISTS professional_profiles (
     user_id TEXT PRIMARY KEY REFERENCES users(id),
     city TEXT NOT NULL,
@@ -47,8 +44,14 @@ export function installProfessional(app, db, auth) {
           .get(req.user.id, req.user.id)?.verification || "incomplete",
     });
   });
-  app.put("/api/professional/profile", auth.professional, (req, res) => {
+  app.put("/api/professional/profile", auth.professional, async (req, res) => {
     const { city, specialties, accepting, areas } = req.body ?? {};
+    let knownServices;
+    try {
+      knownServices = new Set((await activeServices()).map(({ id }) => id));
+    } catch {
+      return res.status(503).json({ error: "فهرست خدمات در دسترس نیست." });
+    }
     const existing = read.get(req.user.id);
     const previous = existing ? JSON.parse(existing.specialties) : [];
     if (

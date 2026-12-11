@@ -18,22 +18,22 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #edf6f0;
-  --page: #101e19;
-  --ink: #edf6f0;
-  --muted: #afc4b7;
-  --line: #385348;
-  --surface: #20382d;
-  --brand-ink: #a9dfba;
-  --brand-wash: #244d38;
-  --gold-ink: #ffb7b9;
-  --gold-wash: #48292d;
-  --gold-line: #865057;
+  color: #edf7ff;
+  --page: #101e2b;
+  --ink: #edf7ff;
+  --muted: #aec4d4;
+  --line: #345164;
+  --surface: #203746;
+  --brand-ink: #8cdee0;
+  --brand-wash: #194452;
+  --gold-ink: #ffba97;
+  --gold-wash: #492c23;
+  --gold-line: #88513c;
   --accent: var(--gold);
   --accent-dark: var(--gold-hover);
   --accent-pale: var(--gold-wash);
-  --panel: #192e24;
-  --panel-raised: #284638;
+  --panel: #172a3a;
+  --panel-raised: #254254;
 }
 :root[data-theme="dark"] body {
   background: var(--page);
@@ -215,7 +215,7 @@
 }
 :root[data-theme="dark"] .primary {
   background: var(--gold);
-  color: #101e19;
+  color: #101e2b;
 }
 :root[data-theme="dark"] .primary:hover:not(:disabled) {
   background: var(--gold-hover);
@@ -225,16 +225,16 @@
   color: var(--accent);
 }
 :root[data-theme="dark"] .main-campaign {
-  background: #27312e;
+  background: #233344;
 }
 :root[data-theme="dark"] .campaign-photo::after {
-  background: linear-gradient(to left, #27312e, transparent 65%);
+  background: linear-gradient(to left, #233344, transparent 65%);
 }
 :root[data-theme="dark"] .campaign-copy h2 {
-  color: #e3eee6;
+  color: #e3eef8;
 }
 :root[data-theme="dark"] .campaign-copy p {
-  color: #c0cbbc;
+  color: #b9ccdb;
 }
 :root[data-theme="dark"] :is(.campaign-overline, .campaign-index) {
   color: #d0ba94;
@@ -251,11 +251,11 @@
   color: #b7cce3;
 }
 :root[data-theme="dark"] .dark-button {
-  background: #d9e4dc;
-  color: #22342c;
+  background: #dce8f1;
+  color: #22384a;
 }
 :root[data-theme="dark"] .dark-button:hover {
-  background: #eff6f0;
+  background: #eff6fb;
 }
 :root[data-theme="dark"] .shortcut-icon {
   background: #25303c;
@@ -278,7 +278,7 @@
   background: var(--surface);
 }
 :root[data-theme="dark"] :is(.save-button, .service-tag, .detail-cover > span) {
-  background: #192e24ed;
+  background: #172a3aed;
   color: #e5edf6;
   border-color: #435062;
 }
@@ -364,7 +364,7 @@
   color: #f0b79f;
 }
 :root[data-theme="dark"] .mobile-bottom-nav {
-  background: #192e24f5;
+  background: #172a3af5;
   border-color: var(--line);
 }
 :root[data-theme="dark"] .mobile-bottom-nav a {
@@ -374,7 +374,7 @@
   color: var(--accent);
 }
 :root[data-theme="dark"] .address-details-footer {
-  box-shadow: 0 -6px 15px #101e1980;
+  box-shadow: 0 -6px 15px #101e2b80;
 }
 :root[data-theme="dark"] .location-dialog::backdrop {
   background: #04080ec9;

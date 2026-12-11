@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "../shared/ui";
 import { catalogLink } from "../shared/lib";
+import { homePhotoPath } from "./home-service-photos";
 
 const slides = [
   {
@@ -8,15 +9,15 @@ const slides = [
     action: "مشاهده همه خدمات",
     category: "all",
     image: "repair",
-    src: "/images/home-services-v2/hero-finished-v3.webp",
-    alt: "نمونه تعمیر شیر آب آشپزخانه",
+    src: homePhotoPath("hero-repair"),
+    alt: "متخصص خدمات منزل با جعبه ابزار",
   },
   {
     title: "نظافت خانه را بسپارید",
     action: "خدمات نظافت",
     category: "cleaning",
     image: "cleaning",
-    src: "/images/home-services-v2/hero-clean-v2.webp",
+    src: homePhotoPath("hero-cleaning"),
     alt: "تصویر نظافت منزل",
   },
   {
@@ -24,7 +25,7 @@ const slides = [
     action: "خدمات نقاشی ساختمان",
     category: "painting",
     image: "painting",
-    src: "/images/home-services-v2/hero-paint-v2.webp",
+    src: homePhotoPath("hero-painting"),
     alt: "تصویر رنگ‌آمیزی دیوار با غلتک",
   },
   {
@@ -32,7 +33,7 @@ const slides = [
     action: "خدمات کامپیوتر",
     category: "computer-repair",
     image: "computer",
-    src: "/images/home-services-v2/hero-computer-v2.webp",
+    src: homePhotoPath("hero-computer"),
     alt: "تصویر تعمیر لپ‌تاپ",
   },
 ];

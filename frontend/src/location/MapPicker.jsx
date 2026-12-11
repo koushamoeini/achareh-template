@@ -4,6 +4,7 @@ import { createMapEngine } from "./map-engine";
 import { Icon } from "../shared/ui";
 import "leaflet/dist/leaflet.css";
 import "maplibre-gl/dist/maplibre-gl.css";
+import "../styles/address-map.css";
 export default function MapPicker({
   city,
   value,
@@ -176,7 +177,7 @@ export default function MapPicker({
             نقشه…
           </div>
         )}
-        <div className="map-zoom-controls">
+        <div className="map-zoom-controls" role="group" aria-label="بزرگ‌نمایی نقشه">
           <button
             type="button"
             disabled={!ready || busy}
@@ -213,7 +214,7 @@ export default function MapPicker({
           <span>۱</span> موقعیت روی نقشه <i /> <span>۲</span> جزئیات نشانی
         </div>
         <strong>اینجا به خدمات نیاز دارید؟</strong>
-        <p>نشان را روی ورودی بگذارید؛ آدرس و پلاک در مرحله بعد.</p>
+        <p>نقشه را جابه‌جا کنید تا نشان روی ورودی ساختمان قرار بگیرد.</p>
         {confirmed && !onConfirm && (
           <span className="map-selected" role="status">
             <Icon name="CheckCircle2" size={16} /> موقعیت تأیید شد

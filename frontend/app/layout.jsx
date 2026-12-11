@@ -2,13 +2,14 @@ import React from "react";
 import Script from "next/script";
 
 export const metadata = {
-  icons: { icon: "/assets/khaneyar-mark-watermelon.svg" },
+  icons: { icon: "/assets/khaneyar-mark-blue-orange.svg" },
 };
-export const viewport = { themeColor: "#faf8f4" };
+export const viewport = { themeColor: "#f5f9fc" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fa" dir="rtl">
+    // The theme script sets data-theme on this element before hydration.
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body>
         <Script src="/assets/theme-init-v3.js" strategy="beforeInteractive" />
         <div id="root">{children}</div>

@@ -8,6 +8,49 @@ const statuses = {
   cancelled: "انصراف از پرداخت",
   failed: "پرداخت ناموفق",
 };
+function WalletTransaction({ transaction, debit = false }) {
+  const { amount, createdAt, title, reference, status, url } = transaction;
+  return (
+    <li className="wallet-transaction">
+      <div className="wallet-transaction-summary">
+        <span className="wallet-transaction-icon" aria-hidden="true">
+          <Icon name="ReceiptText" size={17} />
+        </span>
+        <div>
+          <strong>{debit ? `شروع گفتگو · ${title}` : "شارژ کیف پول"}</strong>
+          <div className="wallet-transaction-meta">
+            <time dateTime={new Date(createdAt).toISOString()}>
+              {new Date(createdAt).toLocaleString("fa-IR", {
+                timeZone: "Asia/Tehran",
+              })}
+            </time>
+            {reference && (
+              <span>
+                شماره پیگیری: <bdi>{reference}</bdi>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+      <strong className="wallet-transaction-amount">
+        {debit ? "− " : ""}
+        {money(amount)}
+      </strong>
+      <div className="wallet-transaction-status">
+        <span
+          className={`dashboard-status${debit ? "" : ` wallet-status-${status}`}`}
+        >
+          {debit ? "کسر از کیف پول" : statuses[status]}
+        </span>
+        {url && (
+          <a className="text-link" href={url}>
+            ادامه پرداخت
+          </a>
+        )}
+      </div>
+    </li>
+  );
+}
 const results = {
   paid: "پرداخت تأیید شد. موجودی در فهرست زیر به‌روز شده است.",
   cancelled: "از پرداخت انصراف دادید؛ مبلغی به موجودی اضافه نشد.",
@@ -143,45 +186,14 @@ export default function SpecialistWallet() {
             ) : (
               <ul className="wallet-transactions">
                 {(data.charges || []).map((charge) => (
-                  <li key={charge.id}>
-                    <div>
-                      <strong>− {money(charge.amount)}</strong>
-                      <small>شروع گفتگو · {charge.title}</small>
-                      <small>
-                        {new Date(charge.createdAt).toLocaleString("fa-IR", {
-                          timeZone: "Asia/Tehran",
-                        })}
-                      </small>
-                    </div>
-                    <span className="dashboard-status">کسر از کیف پول</span>
-                  </li>
+                  <WalletTransaction
+                    key={`charge-${charge.id}`}
+                    transaction={charge}
+                    debit
+                  />
                 ))}
                 {data.transactions.map((t) => (
-                  <li key={t.id}>
-                    <div>
-                      <strong>{money(t.amount)}</strong>
-                      <small>
-                        {new Date(t.createdAt).toLocaleString("fa-IR", {
-                          timeZone: "Asia/Tehran",
-                        })}
-                      </small>
-                      {t.reference && (
-                        <small>شماره پیگیری: {t.reference}</small>
-                      )}
-                    </div>
-                    <div>
-                      <span
-                        className={`dashboard-status wallet-status-${t.status}`}
-                      >
-                        {statuses[t.status]}
-                      </span>
-                      {t.url && (
-                        <a className="text-link" href={t.url}>
-                          ادامه پرداخت
-                        </a>
-                      )}
-                    </div>
-                  </li>
+                  <WalletTransaction key={t.id} transaction={t} />
                 ))}
               </ul>
             )}

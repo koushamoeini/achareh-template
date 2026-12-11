@@ -29,6 +29,7 @@ const { app, db } = createApp("data/bookings.sqlite", {
   }),
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),
   production: process.env.NODE_ENV === "production",
+  catalogOrigin: process.env.KHANEYAR_CATALOG_ORIGIN,
   smsSandbox:
     process.argv.includes("--dev") && process.env.SMS_LOGIN_SANDBOX === "true",
   customerSignupSandbox:

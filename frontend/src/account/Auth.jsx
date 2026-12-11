@@ -8,12 +8,16 @@ const AuthContext = createContext({
   setUser: () => {},
   logout: async () => {},
 });
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null),
-    [loading, setLoading] = useState(true),
-    [smsSandbox, setSmsSandbox] = useState(false),
-    [customerSignupSandbox, setCustomerSignupSandbox] = useState(false),
-    [specialistSignupSandbox, setSpecialistSignupSandbox] = useState(false),
+export function AuthProvider({ children, initialAuth }) {
+  const [user, setUser] = useState(initialAuth?.user ?? null),
+    [loading, setLoading] = useState(initialAuth === undefined),
+    [smsSandbox, setSmsSandbox] = useState(initialAuth?.smsSandbox === true),
+    [customerSignupSandbox, setCustomerSignupSandbox] = useState(
+      initialAuth?.customerSignupSandbox === true,
+    ),
+    [specialistSignupSandbox, setSpecialistSignupSandbox] = useState(
+      initialAuth?.specialistSignupSandbox === true,
+    ),
     [error, setError] = useState("");
   async function refresh() {
     setLoading(true);
@@ -35,7 +39,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
   useEffect(() => {
-    refresh();
+    if (initialAuth === undefined) refresh();
   }, []);
   return (
     <AuthContext.Provider

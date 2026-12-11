@@ -3,6 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { seoFor } from "../../../shared/seo";
 import Marketplace from "../Marketplace";
 import { getCatalog, indexable, origin } from "../catalog-data";
+import { getInitialAuth } from "../session-data";
+import { getBlog } from "../blog-data";
 
 async function pageData({ params, searchParams }) {
   const { slug = [] } = await params;
@@ -11,13 +13,19 @@ async function pageData({ params, searchParams }) {
     for (const value of [values].flat()) query.append(key, value);
   const path = "/" + slug.map(encodeURIComponent).join("/");
   const route = path + (query.size ? `?${query}` : "");
-  const catalog = await getCatalog();
+  const blogRoute = slug[0] === "blog" && slug.length < 3;
+  const [catalog, blog] = await Promise.all([
+    getCatalog(),
+    blogRoute || slug.length === 0 ? getBlog(blogRoute ? slug[1] : "") : undefined,
+  ]);
+  const post = blogRoute && slug[1] ? blog : null;
   return {
     path,
     route,
     query,
     catalog,
-    seo: seoFor(route, { siteUrl: origin, indexable, catalog }),
+    blog,
+    seo: seoFor(route, { siteUrl: origin, indexable, catalog, post }),
   };
 }
 
@@ -48,7 +56,7 @@ export async function generateMetadata(props) {
 }
 
 export default async function Page(props) {
-  const { path, route, query, catalog, seo } = await pageData(props);
+  const { path, route, query, catalog, seo, blog } = await pageData(props);
   if (seo.status === 404) notFound();
   const canonical = new URL(seo.canonical).pathname;
   if (canonical !== path && /^\/services?(\/|$)/.test(path)) {
@@ -58,6 +66,7 @@ export default async function Page(props) {
         (query.size && path.startsWith("/services") ? `?${query}` : ""),
     );
   }
+  const initialAuth = await getInitialAuth();
   return (
     <>
       <script
@@ -68,6 +77,8 @@ export default async function Page(props) {
         }}
       />
       <Marketplace
+        initialBlog={blog}
+        initialAuth={initialAuth}
         initialCatalog={catalog}
         initialRoute={route}
         initialSiteUrl={origin}

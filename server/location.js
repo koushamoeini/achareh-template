@@ -1,6 +1,6 @@
 import { rateLimit } from "express-rate-limit";
 import { categories, services } from "./catalog.js";
-import { validPoint, parseLocation } from "../shared/location.js";
+import { validPoint, parseLocation, latinDigits } from "../shared/location.js";
 import { validDistrict } from "../shared/districts.js";
 export function distanceKm(aLat, aLng, bLat, bLng) {
   const rad = (x) => (x * Math.PI) / 180,
@@ -90,6 +90,17 @@ export function createReverseGeocoder({
         source: "Photon / OpenStreetMap",
         approximate: true,
       };
+      if (close && p.countrycode === "IR") {
+        for (const field of [p.district, p.locality, p.suburb]) {
+          const label = latinDigits(text(field));
+          const number = label.match(/^(?:منطقه(?:\s+شهرداری)?|district|municipal district)\s+(\d{1,2})$/i);
+          const district = number ? `منطقه ${Number(number[1])}` : label;
+          if (validDistrict(city, district)) {
+            value.district = district;
+            break;
+          }
+        }
+      }
       if (cache.size >= 300) cache.delete(cache.keys().next().value);
       cache.set(key, { until: now() + 86400000, value });
       return value;

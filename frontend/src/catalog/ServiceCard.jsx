@@ -38,14 +38,16 @@ export default function ServiceCard({
           )}
         </a>
         {s.tag && <span className="service-tag">{s.tag}</span>}
-        <button
-          className={`save-button ${favorites.includes(s.id) ? "is-saved" : ""}`}
-          onClick={() => toggleFavorite(s.id)}
-          aria-label={`${favorites.includes(s.id) ? "حذف از" : "افزودن به"} ذخیره‌ها: ${s.name}`}
-          aria-pressed={favorites.includes(s.id)}
-        >
-          <Icon name="Bookmark" size={17} />
-        </button>
+        {toggleFavorite && (
+          <button
+            className={`save-button ${favorites.includes(s.id) ? "is-saved" : ""}`}
+            onClick={() => toggleFavorite(s.id)}
+            aria-label={`${favorites.includes(s.id) ? "حذف از" : "افزودن به"} ذخیره‌ها: ${s.name}`}
+            aria-pressed={favorites.includes(s.id)}
+          >
+            <Icon name="Bookmark" size={17} />
+          </button>
+        )}
       </div>
       <div className="service-card-content">
         <a href={servicePath(s.id)} className="service-name">

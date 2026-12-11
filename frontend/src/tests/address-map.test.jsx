@@ -139,9 +139,12 @@ it.each([false, true])(
       screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    const result = account
-      ? saved
-      : JSON.parse(sessionStorage.getItem("khaneyar-guest-address"));
+    if (!account) {
+      expect(sessionStorage.getItem("khaneyar-guest-address")).toBeNull();
+      expect(new URLSearchParams(location.search).get("mode")).toBe("register");
+      return;
+    }
+    const result = saved;
     expect(result.latitude).toBe(35.7);
     expect(result.longitude).toBe(51.4);
     expect(result.plaque).toBe("12");

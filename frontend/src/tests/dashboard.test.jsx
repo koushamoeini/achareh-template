@@ -42,7 +42,7 @@ it("opens customer overview by default with real summary links and a mobile menu
       .getByRole("link", { name: "ثبت اولین درخواست" })
       .getAttribute("href"),
   ).toBe("/account?tab=requests");
-  const button = screen.getByRole("button", { name: "منوی حساب" });
+  const button = screen.getByRole("button", { name: "باز کردن منوی حساب" });
   expect(button.getAttribute("aria-expanded")).toBe("false");
   await interaction.click(button);
   expect(button.getAttribute("aria-expanded")).toBe("true");
@@ -88,7 +88,9 @@ it("shows wallet balance, sandbox context and verified transaction history", asy
   );
   render(<SpecialistWallet />);
   expect(await screen.findByText("پرداخت موفق")).toBeTruthy();
-  expect(screen.getByText("شماره پیگیری: 123456")).toBeTruthy();
+  expect(screen.getByText("123456").parentElement.textContent).toBe(
+    "شماره پیگیری: 123456",
+  );
   expect(screen.getByText(/این کیف پول آزمایشی است/)).toBeTruthy();
   expect(screen.getByLabelText("مبلغ به تومان")).toBeTruthy();
 });

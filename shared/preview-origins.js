@@ -21,6 +21,10 @@ export function previewOrigins(env = process.env) {
   );
   return {
     backend,
+    django: httpOrigin(
+      env.KHANEYAR_DJANGO_ORIGIN || "http://127.0.0.1:8000",
+      "KHANEYAR_DJANGO_ORIGIN",
+    ),
     catalog: httpOrigin(
       env.KHANEYAR_CATALOG_ORIGIN || backend,
       "KHANEYAR_CATALOG_ORIGIN",

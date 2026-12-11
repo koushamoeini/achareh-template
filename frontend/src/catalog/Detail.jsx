@@ -62,14 +62,16 @@ export default function Detail({
               <h1>{s.name}</h1>
               <p>{s.summary}</p>
             </div>
-            <button
-              className={`button secondary ${favorites.includes(s.id) ? "is-saved" : ""}`}
-              onClick={() => toggleFavorite(s.id)}
-              aria-pressed={favorites.includes(s.id)}
-            >
-              <Icon name="Bookmark" size={18} />
-              {favorites.includes(s.id) ? "ذخیره شد" : "ذخیره"}
-            </button>
+            {toggleFavorite && (
+              <button
+                className={`button secondary ${favorites.includes(s.id) ? "is-saved" : ""}`}
+                onClick={() => toggleFavorite(s.id)}
+                aria-pressed={favorites.includes(s.id)}
+              >
+                <Icon name="Bookmark" size={18} />
+                {favorites.includes(s.id) ? "ذخیره شد" : "ذخیره"}
+              </button>
+            )}
           </div>
           <div className="detail-facts">
             {!s.pricingPending && (

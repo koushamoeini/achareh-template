@@ -6,7 +6,7 @@ import ProfessionalPanel from "./ProfessionalPanel";
 import CustomerPanel from "./CustomerPanel";
 export function safeNext(value) {
   return typeof value === "string" &&
-    /^\/(?:account|booking\/[a-z0-9-]+|orders|support|admin(?:\/(?:orders|identity|ads|support))?)(?:\?[^#]*)?$/.test(
+    /^\/(?:account|booking\/[a-z0-9-]+|orders|saved|support|admin(?:\/(?:orders|identity|ads|support))?)(?:\?[^#]*)?$/.test(
       value,
     )
     ? value
@@ -28,14 +28,15 @@ export default function Account({
     setUser,
     logout,
   } = useAuth();
-  const [selectedMode, setMode] = useState("login"),
+  const [selectedMode, setMode] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [show, setShow] = useState(false);
   const [challenge, setChallenge] = useState(null);
   const next = safeNext(params.get("next"));
   const adminLogin = next?.split("?")[0].split("/")[1] === "admin";
-  const mode = adminLogin ? "login" : selectedMode;
+  const mode = adminLogin ? "login" : selectedMode ??
+    (params.get("mode") === "register" ? "register" : "login");
   const professional = role === "professional";
   const customerSignup = mode === "register" && !professional;
   const specialistSignup =

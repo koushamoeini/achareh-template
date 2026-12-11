@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from "react";
 import Header from "./layout/Header";
-import ColorPreview from "./layout/ColorPreview";
+import ThemeToggle from "./layout/ThemeToggle";
 import ActionProgress from "./layout/ActionProgress";
 import Home from "./catalog/Home";
+import Blog from "./catalog/Blog";
 import Catalog from "./catalog/Catalog";
 import Detail from "./catalog/Detail";
 import Checkout from "./orders/Checkout";
 import Orders from "./orders/Orders";
 import Info from "./catalog/Info";
 import Account from "./account/Account";
-import AdminAds from "./admin/AdminAds";
-import { AdminDesk, SupportDesk, SiteNotice } from "./admin/Staff";
-import { AdminAssignments, ProfessionalOrders } from "./orders/OrderHistory";
+import StaffWorkspace from "./admin/StaffWorkspace";
+import { SupportDesk, SiteNotice } from "./admin/Staff";
+import { ProfessionalOrders } from "./orders/OrderHistory";
 import { AuthProvider, useAuth } from "./account/Auth";
 import { LocationProvider, useLocation } from "./location/Location";
 import { Brand, Empty, Icon, Loading } from "./shared/ui";
-import { api, readSaved, writeSaved } from "./shared/lib";
+import { api, signupPath } from "./shared/lib";
+import { useSavedServices } from "./catalog/useSavedServices";
 import { seoFor } from "../../shared/seo";
 import { categoryIdForSlug, findService } from "../../shared/service-routes";
 import "./styles/style.css";
@@ -33,24 +35,39 @@ import "./styles/specialty-illustrations.css";
 import "./styles/interface-polish.css";
 function AppShell({
   initialCatalog = null,
+  initialBlog,
   initialRoute = "/",
   initialSiteUrl = "http://127.0.0.1:3001",
   initialIndexable = false,
 }) {
   const [catalog, setCatalog] = useState(initialCatalog),
     [error, setError] = useState(""),
-    [route, setRoute] = useState(initialRoute),
-    [favorites, setFavorites] = useState([]);
+    [route, setRoute] = useState(initialRoute);
   const { city, setCity } = useLocation();
   const { user, loading: authLoading } = useAuth();
+  const staff = user?.admin || user?.support;
+  const savedServices = useSavedServices(staff ? null : user?.id);
   const professional = user?.role === "professional";
   const [path, search = ""] = route.split("?"),
     params = new URLSearchParams(search),
     [page, id, extra] = path.split("/").filter(Boolean);
+  const supportPage = page === "support" && !id;
+  const guestSignup = !authLoading && !user && (
+    ["booking", "orders", "saved"].includes(page) || supportPage ||
+    (page === "account" && ["requests", "conversations"].includes(params.get("tab")) &&
+      !params.has("mode"))
+  );
+  useEffect(() => {
+    if (guestSignup) {
+      const destination = signupPath(route);
+      window.history.replaceState({}, "", destination);
+      setRoute(destination);
+    }
+  }, [guestSignup, route]);
   const dashboardPage = Boolean(
     user &&
-    catalog &&
-    (professional ? page === "professional" : page === "account"),
+    (supportPage ||
+      (catalog && (professional ? page === "professional" : page === "account"))),
   );
   const load = () => {
     setError("");
@@ -60,7 +77,6 @@ function AppShell({
   };
   useEffect(() => {
     if (!initialCatalog) load();
-    setFavorites(readSaved("khaneyar-favorites", []));
   }, []);
   useEffect(() => {
     const change = () => {
@@ -86,7 +102,9 @@ function AppShell({
         !href?.startsWith("/") ||
         href.startsWith("//") ||
         href.startsWith("/api/") ||
-        href.startsWith("/assets/")
+        href.startsWith("/assets/") ||
+        /^\/blog(?:[/?]|$)/.test(href) ||
+        /^\/blog(?:\/|$)/.test(window.location.pathname)
       )
         return;
       e.preventDefault();
@@ -110,6 +128,7 @@ function AppShell({
       siteUrl: initialSiteUrl,
       indexable: initialIndexable,
       catalog,
+      post: page === "blog" && id ? initialBlog : null,
     });
     document.title = meta.title;
     const setMeta = (name, content, property = false) => {
@@ -143,16 +162,15 @@ function AppShell({
     canonical.href = meta.canonical;
     const structured = document.getElementById("structured-data");
     if (structured) structured.textContent = JSON.stringify(meta.schema);
-  }, [route, initialSiteUrl, initialIndexable, catalog]);
-  const toggleFavorite = (id) =>
-    setFavorites((old) => {
-      const next = old.includes(id)
-        ? old.filter((x) => x !== id)
-        : [...old, id];
-      writeSaved("khaneyar-favorites", next);
-      return next;
-    });
-  const shared = { catalog, city, favorites, toggleFavorite };
+  }, [route, initialSiteUrl, initialIndexable, catalog, initialBlog, page, id]);
+  if (staff || page === "admin") return <StaffWorkspace route={route} />;
+  if (guestSignup) return <Loading />;
+  const shared = {
+    catalog,
+    city,
+    favorites: savedServices.ids,
+    toggleFavorite: savedServices.toggle,
+  };
   let content;
   if (error)
     content = (
@@ -165,8 +183,11 @@ function AppShell({
       </div>
     );
   else if (!catalog) content = <Loading />;
-  else if (!page) content = <Home {...shared} />;
-  else if (page === "services" || page === "saved") {
+  else if (!page) content = <Home {...shared} posts={initialBlog?.posts} />;
+  else if (page === "blog") content = <Blog data={initialBlog} slug={id} />;
+  else if (page === "saved" && !savedServices.ready && !savedServices.error) {
+    content = <Loading />;
+  } else if (page === "services" || page === "saved") {
     const category =
       page === "services" && id
         ? categoryIdForSlug(catalog.categories, id)
@@ -202,31 +223,20 @@ function AppShell({
         result={page === "payment-result"}
       />
     );
-  else if (page === "account")
-    content = <Account params={params} catalog={catalog} />;
-  else if (page === "support" && !id) content = <SupportDesk key={user?.id} />;
-  else if (page === "admin" && !extra)
-    content =
-      id === "orders" ? (
-        <AdminAssignments />
-      ) : id === "ads" ? (
-        <AdminAds />
-      ) : id === "support" ? (
-        <SupportDesk key={user?.id} staff />
-      ) : !id ? (
-        <AdminDesk key={user?.id} />
-      ) : (
-        <Info page="not-found" />
-      );
-  else if (page === "professional")
+  else if (page === "account" || page === "professional" || (supportPage && user)) {
+    const role =
+      page === "professional" || (supportPage && professional)
+        ? "professional"
+        : "customer";
     content = (
       <Account
-        key="professional"
-        role="professional"
-        params={params}
+        key={`${role}:${params.get("mode") || ""}`}
+        role={role}
+        params={supportPage ? new URLSearchParams({ tab: "support" }) : params}
         catalog={catalog}
       />
     );
+  } else if (supportPage) content = <SupportDesk />;
   else
     content = (
       <Info
@@ -236,7 +246,6 @@ function AppShell({
     );
   return (
     <>
-      <ColorPreview />
       <ActionProgress />
       <a
         href="#main-content"
@@ -251,6 +260,11 @@ function AppShell({
       {!dashboardPage && <Header catalog={catalog} route={route} />}
       {!page && <SiteNotice />}
       <main id="main-content" tabIndex={-1}>
+        {savedServices.error && (page === "saved" || savedServices.mutationFailed) && (
+          <p className="container error" role="alert">
+            {savedServices.error}
+          </p>
+        )}
         {content}
       </main>
       {!dashboardPage && (
@@ -295,15 +309,16 @@ function AppShell({
               <h3>خانه‌یار</h3>
               <a href="/about">درباره ما</a>
               <a href="/help">راهنمای سفارش</a>
+              <a href="/blog">مجله خانه‌یار</a>
               <a href="/terms">شرایط و حریم خصوصی</a>
             </div>
             <div>
               <h3>دسترسی سریع</h3>
               <a href="/services">همه خدمات</a>
               <a href="/orders">سفارش‌های من</a>
-              <a href="/saved">خدمات ذخیره‌شده</a>
+              {user && <a href="/saved">خدمات ذخیره‌شده</a>}
               <a href="/professional">ورود و ثبت‌نام متخصص</a>
-              <a href="/support">پشتیبانی</a>
+              {user && <a href="/support">پشتیبانی</a>}
               {user?.admin && <a href="/admin">مدیریت سایت</a>}
               {(user?.admin || user?.support) && (
                 <a href="/admin/support">صندوق پشتیبانی</a>
@@ -326,6 +341,7 @@ function AppShell({
           </div>
           <div className="container footer-bottom">
             <span>خانه‌یار · نمونه‌کار مستقل بازار خدمات منزل</span>
+            {!user && <ThemeToggle labeled />}
             <span>طراحی و توسعه برای وب فارسی</span>
           </div>
         </footer>
@@ -336,7 +352,7 @@ function AppShell({
             ["/", "House", "خانه"],
             ["/services", "LayoutGrid", "خدمات"],
             ["/orders", "ClipboardList", "سفارش‌ها"],
-            ["/saved", "Bookmark", "ذخیره‌ها"],
+            ...(user ? [["/saved", "Bookmark", "ذخیره‌ها"]] : []),
             [
               professional ? "/professional" : "/account",
               "UsersRound",
@@ -359,9 +375,9 @@ function AppShell({
     </>
   );
 }
-export default function App(props) {
+export default function App({ initialAuth, ...props }) {
   return (
-    <AuthProvider>
+    <AuthProvider initialAuth={initialAuth}>
       <LocationProvider>
         <AppShell {...props} />
       </LocationProvider>

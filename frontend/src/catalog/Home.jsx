@@ -4,7 +4,8 @@ import { catalogLink, fa } from "../shared/lib";
 import ServiceCard from "./ServiceCard";
 import SponsoredAds from "../admin/SponsoredAds";
 import HomeHero from "./HomeHero";
-import { homePhotoFor, homePhotoPath } from "./home-service-photos";
+import { homePhotoFor } from "./home-service-photos";
+import { HomeBlog } from "./Blog";
 export function ServiceRow({
   title,
   subtitle,
@@ -160,7 +161,7 @@ function CategoryRail({ categories, services }) {
     </section>
   );
 }
-export default function Home({ catalog, favorites, toggleFavorite }) {
+export default function Home({ catalog, favorites, toggleFavorite, posts }) {
   const shared = { favorites, toggleFavorite };
   const featuredSpecialties = [
     "woodwork",
@@ -215,70 +216,7 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
           link={catalogLink("appliance-repair")}
           {...shared}
         />
-        <section className="practical-guides">
-          <div className="section-heading">
-            <div>
-              <h2>قبل از اینکه سفارش بدهی</h2>
-              <p>چند نکته برای انتخاب درست و هزینه کمتر</p>
-            </div>
-            <a href="/help" className="text-link">
-              راهنمای خدمات <Icon name="ChevronLeft" size={15} />
-            </a>
-          </div>
-          <div className="guide-grid">
-            <a href="/guide/clean">
-              <div className="guide-image">
-                <img
-                  src={homePhotoPath("guide-cleaning-object-v4")}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div>
-                <span>راهنمای نظافت</span>
-                <h3>برای نظافت منزل چند ساعت زمان لازم است؟</h3>
-                <small>
-                  ۳ دقیقه مطالعه <Icon name="ArrowUpLeft" size={16} />
-                </small>
-              </div>
-            </a>
-            <a href="/guide/sofa">
-              <div className="guide-image">
-                <img
-                  src={homePhotoPath("guide-sofa-object-v4")}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div>
-                <span>نگهداری وسایل خانه</span>
-                <h3>قبل از آمدن مبل‌شویی چه کارهایی انجام بدهیم؟</h3>
-                <small>
-                  ۲ دقیقه مطالعه <Icon name="ArrowUpLeft" size={16} />
-                </small>
-              </div>
-            </a>
-            <a href="/account?tab=requests">
-              <div className="guide-image">
-                <img
-                  src={homePhotoPath("guide-plumbing-unique-v1")}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div>
-                <span>درخواست خدمت</span>
-                <h3>مسئله‌تان را مطرح کنید و با متخصص گفتگو کنید</h3>
-                <small>
-                  ثبت درخواست <Icon name="ArrowUpLeft" size={16} />
-                </small>
-              </div>
-            </a>
-          </div>
-        </section>
+        <HomeBlog posts={posts} />
         <section className="service-promises">
           {[
             [
@@ -305,6 +243,15 @@ export default function Home({ catalog, favorites, toggleFavorite }) {
               </div>
             </div>
           ))}
+        </section>
+        <section className="home-specialist-callout">
+          <div>
+            <h2>متخصص هستید؟</h2>
+            <p>تخصصتان را ثبت کنید و درخواست‌های مرتبط با کارتان را ببینید.</p>
+          </div>
+          <a className="button primary" href="/professional?mode=register">
+            ثبت‌نام متخصص <Icon name="ArrowLeft" size={18} />
+          </a>
         </section>
         <SponsoredAds />
       </div>

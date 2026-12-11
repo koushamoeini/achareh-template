@@ -22,7 +22,7 @@ export async function createMapEngine(
       let style;
       try {
         const response = await fetch(
-          "https://tiles.openfreemap.org/styles/liberty",
+          "https://tiles.openfreemap.org/styles/positron",
           { signal: styleController.signal },
         );
         if (!response.ok) throw Error("Map style unavailable");
@@ -42,8 +42,9 @@ export async function createMapEngine(
         attributionControl: { compact: false },
         dragRotate: false,
         pitchWithRotate: false,
-        touchZoomRotate: true,
-        scrollZoom: false,
+        touchZoomRotate: { around: "center" },
+        touchPitch: false,
+        scrollZoom: { around: "center" },
       });
       await new Promise((resolve, reject) => {
         const finish = (error) => {
@@ -85,7 +86,8 @@ export async function createMapEngine(
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const L = module.default || module;
   const raw = L.map(container, {
-    scrollWheelZoom: false,
+    scrollWheelZoom: "center",
+    touchZoom: "center",
     zoomControl: false,
     minZoom: 10,
     maxZoom: 19,

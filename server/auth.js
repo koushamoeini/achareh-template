@@ -133,7 +133,8 @@ export function installAuth(
       Date.now() + ttl,
     );
     res.cookie(cookieName, token, { ...cookieOptions, maxAge: ttl });
-    if (user.role === "customer") claimGuestOrders(req, user.id);
+    if (user.role === "customer" && !hasAdmin.get(user.id) && !hasSupport.get(user.id))
+      claimGuestOrders(req, user.id);
   }
   function required(req, res, next) {
     const user = session(req);
@@ -253,7 +254,7 @@ export function installAuth(
     createSession(req, res, user);
     res.status(201).json({ user });
   });
-  app.post("/api/auth/login", loginLimit, async (req, res) => {
+  app.post(["/api/auth/login", "/api/auth/staff-login"], loginLimit, async (req, res) => {
     const phone = latinDigits(req.body?.phone).trim(),
       password = req.body?.password;
     if (
@@ -271,6 +272,7 @@ export function installAuth(
     if (
       !user ||
       !valid ||
+      (req.path === "/api/auth/staff-login" && !hasAdmin.get(user.id) && !hasSupport.get(user.id)) ||
       (req.body?.role !== undefined && req.body.role !== user.role)
     )
       return res
@@ -289,6 +291,8 @@ export function installAuth(
     res.json({ ok: true });
   });
   app.put("/api/auth/profile", only("customer"), (req, res) => {
+    if (hasAdmin.get(req.user.id) || hasSupport.get(req.user.id))
+      return res.status(403).json({ error: "این حساب فقط برای پنل کارکنان است." });
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     if (
       name.length < 3 ||
@@ -325,6 +329,8 @@ export function installAuth(
   });
   return {
     session,
+    isAdmin: (id) => Boolean(hasAdmin.get(id)),
+    isStaff: (id) => Boolean(hasAdmin.get(id) || hasSupport.get(id)),
     required,
     support: (req, res, next) =>
       required(req, res, () => {

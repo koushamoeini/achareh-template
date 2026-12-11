@@ -5,6 +5,7 @@ import { AddressBook } from "../location/Location";
 import { api } from "../shared/lib";
 import Orders from "../orders/Orders";
 import WorkWorkspace from "../work/WorkWorkspace";
+import ServiceHistory from "../work/ServiceHistory";
 
 const tabs = [
   {
@@ -170,20 +171,33 @@ export default function CustomerPanel({
       {(view) => {
         if (view === "overview") return <DashboardOverview user={user} />;
         if (view === "addresses") return <AddressBook />;
-        if (view === "requests" || view === "conversations")
+        if (view === "conversations")
+          return (
+            <WorkWorkspace
+              key="conversations"
+              view="conversations"
+              threadId={params.get("thread")}
+              user={user}
+            />
+          );
+        if (view === "requests")
           return (
             catalog && (
               <WorkWorkspace
-                key={view}
-                view={view}
-                threadId={params.get("thread")}
+                key="requests"
+                view="requests"
                 catalog={catalog}
                 user={user}
                 initialService={params.get("service")}
               />
             )
           );
-        if (view === "history") return <Orders params={params} embedded />;
+        if (view === "history") return (
+          <div className="history-stack">
+            <ServiceHistory />
+            <section><h2>سوابق خرید و رزرو</h2><Orders params={params} embedded /></section>
+          </div>
+        );
         return (
           <>
             <AccountForm key={view} user={user} setUser={setUser} />

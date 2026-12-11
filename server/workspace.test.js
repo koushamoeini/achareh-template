@@ -266,8 +266,8 @@ test("both uploaded documents unlock work immediately while identity files stay 
     assert.equal(publicProfile[key], undefined);
 });
 
-test("requests, private chat and completed-work reviews are scoped to participants", async (t) => {
-  const { client, db } = await startTestApp(t);
+test("requests, live private chat and completed-work reviews are scoped to participants", async (t) => {
+  const { client, db, base } = await startTestApp(t);
   const owner = client(),
     stranger = client(),
     specialist = client(),
@@ -566,11 +566,48 @@ test("requests, private chat and completed-work reviews are scoped to participan
   const hire = () =>
     put(owner, `${path}/status`, { action: "hire", conversation });
   assert.equal((await hire()).status, 400);
-  assert.equal(
-    (await specialist.request(chat, { body: "فردا می‌توانم بررسی کنم." }))
-      .status,
-    201,
-  );
+  assert.equal((await stranger.request(chat + "/events")).status, 404);
+  const streamLifetime = new AbortController();
+  const timeout = setTimeout(() => streamLifetime.abort(), 5000);
+  try {
+    const responses = await Promise.all(
+      [owner, specialist].map((browser) =>
+        fetch(base + chat + "/events", {
+          headers: {
+            Cookie: [...browser.jar]
+              .map(([key, value]) => `${key}=${value}`)
+              .join("; "),
+          },
+          signal: streamLifetime.signal,
+        }),
+      ),
+    );
+    for (const response of responses) {
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get("content-type"), /text\/event-stream/);
+    }
+    assert.equal(
+      (await specialist.request(chat, { body: "فردا می‌توانم بررسی کنم." }))
+        .status,
+      201,
+    );
+    await Promise.all(
+      responses.map(async (response) => {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let payload = "";
+        while (!payload.includes("event: change\ndata: {}\n\n")) {
+          const { value, done } = await reader.read();
+          assert.equal(done, false);
+          payload += decoder.decode(value, { stream: true });
+        }
+        assert.ok(!payload.includes("فردا"));
+      }),
+    );
+  } finally {
+    clearTimeout(timeout);
+    streamLifetime.abort();
+  }
   assert.equal(
     (await owner.request(chat, { body: "ممنون، هماهنگ می‌کنیم." })).status,
     201,

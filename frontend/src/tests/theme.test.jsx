@@ -90,7 +90,7 @@ it("bootstrap applies stored theme before React and handles unavailable storage"
       document: { documentElement: root, querySelector: () => meta },
     });
     expect(root.dataset.theme).toBe(saved === "light" ? "light" : "dark");
-    expect(meta.content).toBe(saved === "light" ? "#faf8f4" : "#101e19");
+    expect(meta.content).toBe(saved === "light" ? "#f5f9fc" : "#101e2b");
   }
   const root = { dataset: {} };
   runInNewContext(script, {

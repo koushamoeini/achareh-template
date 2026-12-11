@@ -8,7 +8,7 @@ function preference() {
     return "system";
   }
 }
-export default function ThemeToggle() {
+export default function ThemeToggle({ labeled = false }) {
   // The server and first client render agree; the pre-paint script styles HTML.
   const [theme, setTheme] = useState("light");
   const manual = useRef(null);
@@ -20,7 +20,7 @@ export default function ThemeToggle() {
         saved === "system" ? (media?.matches ? "dark" : "light") : saved;
       document.documentElement.dataset.theme = next;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = next === "dark" ? "#101e19" : "#faf8f4";
+      if (meta) meta.content = next === "dark" ? "#101e2b" : "#f5f9fc";
       setTheme(next);
     };
     const storage = (event) => {
@@ -46,13 +46,13 @@ export default function ThemeToggle() {
     // Apply even if browser storage is unavailable.
     document.documentElement.dataset.theme = next;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = next === "dark" ? "#101e19" : "#faf8f4";
+    if (meta) meta.content = next === "dark" ? "#101e2b" : "#f5f9fc";
     setTheme(next);
   }
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className={`theme-toggle${labeled ? " theme-toggle-labeled" : ""}`}
       onClick={toggle}
       aria-label={
         theme === "dark" ? "فعال‌کردن حالت روشن" : "فعال‌کردن حالت تاریک"
@@ -61,6 +61,7 @@ export default function ThemeToggle() {
       title={theme === "dark" ? "حالت روشن" : "حالت تاریک"}
     >
       <Icon name={theme === "dark" ? "Sun" : "Moon"} size={20} />
+      {labeled && <span>{theme === "dark" ? "حالت روشن" : "حالت تاریک"}</span>}
     </button>
   );
 }

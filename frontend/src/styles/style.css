@@ -10,21 +10,21 @@
   color: #263044;
   background: var(--page);
   font-synthesis: none;
-  --page: #faf8f4;
-  --ink: #202a3d;
-  --muted: #5e6573;
-  --line: #e2ded5;
-  --surface: #f4f1ea;
-  --brand: #125638;
-  --brand-ink: #104d32;
-  --brand-wash: #e4f0e8;
-  --gold: #b83241;
-  --gold-hover: #ce4853;
-  --gold-ink: #8d2634;
-  --gold-wash: #fae9eb;
-  --gold-line: #df9aa1;
+  --page: #f5f9fc;
+  --ink: #142d41;
+  --muted: #516677;
+  --line: #d8e4ed;
+  --surface: #eaf3f8;
+  --brand: #096a98;
+  --brand-ink: #006e83;
+  --brand-wash: #dff4fa;
+  --gold: #c5461d;
+  --gold-hover: #a83b14;
+  --gold-ink: #983712;
+  --gold-wash: #fff0e7;
+  --gold-line: #e9af95;
   --accent: var(--brand);
-  --accent-dark: #0b3d27;
+  --accent-dark: #0b2d46;
   --accent-pale: var(--gold-wash);
 }
 * {
@@ -105,6 +105,7 @@ textarea::placeholder {
 }
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   scroll-padding-top: 180px;
 }
 .container {
@@ -4025,11 +4026,11 @@ legend {
     padding-block: 10px;
     min-height: 112px;
   }
-  .header-main > .brand {
+  .site-header-row .brand {
     font-size: 23px;
     gap: 6px;
   }
-  .header-main .brand-mark {
+  .site-header-row .brand-mark {
     width: 32px;
   }
   .header-account {
@@ -4507,10 +4508,10 @@ legend {
   }
 }
 @media (max-width: 360px) {
-  .header-main > .brand {
+  .site-header-row .brand {
     font-size: 21px;
   }
-  .header-main .brand-mark {
+  .site-header-row .brand-mark {
     width: 29px;
   }
   .header-account .login-link {

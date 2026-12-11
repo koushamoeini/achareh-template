@@ -180,11 +180,12 @@ export default function Orders({ result = false, params, embedded = false }) {
       ) : filtered.length ? (
         <div className="order-list">
           {filtered.map((order) => (
-            <article
+            <details
               className={`order-card ${order.id === params.get("order") ? "highlight-order" : ""}`}
               key={order.id}
+              open={order.id === params.get("order") || undefined}
             >
-              <div className="order-top">
+              <summary className="order-top">
                 <span>
                   <Icon name="ClipboardList" size={18} />
                   {order.serviceName}
@@ -196,7 +197,8 @@ export default function Orders({ result = false, params, embedded = false }) {
                       ? "لغو شده"
                       : "در انتظار پیش‌پرداخت"}
                 </span>
-              </div>
+                <Icon name="ChevronDown" size={16} />
+              </summary>
               <dl className="order-info">
                 <div>
                   <dt>زمان انتخاب‌شده</dt>
@@ -325,7 +327,7 @@ export default function Orders({ result = false, params, embedded = false }) {
                   )}
                 </div>
               )}
-            </article>
+            </details>
           ))}
         </div>
       ) : (

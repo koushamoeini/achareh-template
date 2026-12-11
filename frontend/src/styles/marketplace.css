@@ -137,23 +137,23 @@
   margin-block: clamp(17px, 2.5vw, 34px) 0;
   border-radius: 16px;
   overflow: hidden;
-  background: var(--brand);
+  background: linear-gradient(135deg, #89b3c9, #709fb9);
   min-height: 350px;
 }
 .home-hero-copy {
   align-self: center;
   padding: clamp(25px, 4.2vw, 70px);
-  color: #eef2fb;
+  color: var(--ink);
 }
 .home-hero-copy .home-slide-title {
-  color: #fff;
+  color: var(--ink);
   font-size: clamp(34px, 4.4vw, 66px);
   line-height: 1.2;
   margin-bottom: 18px;
 }
 .home-hero-copy p,
 :root[data-theme="dark"] .home-hero-copy p {
-  color: #eef2fb;
+  color: var(--ink);
   line-height: 1.9;
   max-width: 36ch;
   font-size: clamp(14px, 1.4vw, 18px);
@@ -225,7 +225,7 @@
   width: 7px;
   height: 7px;
   border-radius: 10px;
-  background: #ffffff66;
+  background: color-mix(in srgb, var(--brand-ink) 45%, transparent);
 }
 .hero-dots button[aria-pressed="true"] > span {
   width: 23px;
@@ -391,7 +391,7 @@
   border-inline-start: 5px solid var(--gold);
 }
 :root[data-theme="dark"] .home-hero {
-  background: var(--brand);
+  background: linear-gradient(135deg, #102d45, #104552);
   border: 1px solid var(--line);
 }
 :root[data-theme="dark"] .home-hero .home-slide-title {

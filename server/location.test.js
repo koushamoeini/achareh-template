@@ -122,7 +122,7 @@ test("reverse lookup rounds and caches coordinates, omits house data and throttl
               properties: {
                 countrycode: "IR",
                 street: "خیابان نمونه",
-                district: "محله",
+                district: "منطقه ۶",
                 name: "نام خصوصی",
                 housenumber: "20",
                 postcode: "1234567890",
@@ -139,6 +139,7 @@ test("reverse lookup rounds and caches coordinates, omits house data and throttl
     longitude: 51.400001,
   });
   assert.match(r.street, /خیابان نمونه/);
+  assert.equal(r.district, "منطقه 6");
   assert.ok(!JSON.stringify(r).includes("نام خصوصی"));
   assert.ok(!JSON.stringify(r).includes("1234567890"));
   assert.equal(url.searchParams.get("lat"), "35.7");

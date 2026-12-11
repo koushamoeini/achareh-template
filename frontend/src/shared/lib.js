@@ -67,9 +67,21 @@ export async function api(path, { token, ...options } = {}) {
         ...options.headers,
       },
     });
-    const result = await response.json();
-    if (!response.ok)
-      throw new Error(result.error || "ارتباط برقرار نشد. دوباره تلاش کنید.");
+    const connectionError = "ارتباط برقرار نشد. دوباره تلاش کنید.";
+    const result = await response.json().catch((error) => {
+      if (error instanceof SyntaxError) throw new Error(connectionError);
+      throw error;
+    });
+    if (!response.ok) {
+      if (response.status === 401 && mutation && !path.startsWith("/auth/") &&
+          !/^\/(?:admin|staff)\b/.test(path) && typeof window !== "undefined") {
+        const { pathname, search } = window.location;
+        if (pathname !== "/account" || !new URLSearchParams(search).has("mode")) {
+          navigate(signupPath(pathname + search));
+        }
+      }
+      throw new Error(result?.error || connectionError);
+    }
     return result;
   } finally {
     if (mutation && typeof window !== "undefined")
@@ -79,6 +91,10 @@ export async function api(path, { token, ...options } = {}) {
 export function navigate(path) {
   window.history.pushState({}, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));
+}
+export function signupPath(next) {
+  const params = new URLSearchParams({ mode: "register", next });
+  return `/account?${params}`;
 }
 export function catalogLink(category = "all", query = "", nearby = false) {
   const params = new URLSearchParams();

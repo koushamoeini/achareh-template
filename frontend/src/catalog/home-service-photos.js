@@ -18,4 +18,5 @@ const homeServicePhotos = {
 };
 
 export const homePhotoFor = (id) => homeServicePhotos[id];
-export const homePhotoPath = (name) => `/images/home-services-v2/${name}.webp`;
+export const homePhotoPath = (name) =>
+  `/images/home-services-v2/blue-orange-${name}.webp`;

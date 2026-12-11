@@ -117,7 +117,48 @@ export function AdminDesk() {
   );
 }
 
+const roleLabels = { customer: "مشتری", professional: "متخصص" };
+
+function SupportRequestSelect({ role, busy }) {
+  const [requests, setRequests] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    api("/support/requests", { signal: controller.signal })
+      .then(setRequests)
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, []);
+  return (
+    <label>
+      درخواست مربوطه
+      <select name="requestId" defaultValue="" disabled={busy}>
+        <option value="">سؤال عمومی</option>
+        {requests?.map((request) => (
+          <option key={request.id} value={request.id}>
+            {request.title} ·{" "}
+            {new Date(request.created).toLocaleDateString("fa-IR", {
+              timeZone: "Asia/Tehran",
+            })}
+          </option>
+        ))}
+      </select>
+      <small role="status">
+        {error ||
+          (!requests
+            ? "در حال دریافت درخواست‌ها…"
+            : role === "professional"
+              ? "برای پیگیری، یکی از کارهای تکمیل‌شده را انتخاب کنید."
+              : "برای پیگیری، یکی از درخواست‌هایی را که ثبت کرده‌اید انتخاب کنید.")}
+      </small>
+    </label>
+  );
+}
+
 function Tickets({ staff }) {
+  const { user } = useAuth();
   const root = staff ? "/staff/tickets" : "/support/tickets";
   const [closed, setClosed] = useState(false);
   const [selected, select] = useState("");
@@ -134,19 +175,32 @@ function Tickets({ staff }) {
   useEffect(() => {
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    Promise.all([
-      api(root + query, options),
-      selected ? api(`${root}/${selected}`, options) : null,
-    ])
-      .then(([list, detail]) => {
+    let loading = false;
+    async function refresh() {
+      if (loading || document.hidden) return;
+      loading = true;
+      try {
+        const [list, detail] = await Promise.all([
+          api(root + query, options),
+          selected ? api(`${root}/${selected}`, options) : null,
+        ]);
         if (controller.signal.aborted) return;
         setTickets(list);
         setSnapshot(detail);
-      })
-      .catch((e) => {
+      } catch (e) {
         if (!controller.signal.aborted) setError(e.message);
-      });
-    return () => controller.abort();
+      } finally {
+        loading = false;
+      }
+    }
+    void refresh();
+    const timer = setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [root, query, selected, revision]);
   function choose(id) {
     select(id);
@@ -176,8 +230,8 @@ function Tickets({ staff }) {
     : [];
   return (
     <>
-      <div className="workspace-actions">
-        {staff && (
+      {staff && (
+        <div className="workspace-actions">
           <label>
             وضعیت تیکت‌ها{" "}
             <select
@@ -194,19 +248,8 @@ function Tickets({ staff }) {
               <option value="closed">بسته</option>
             </select>
           </label>
-        )}
-        <button
-          type="button"
-          className="button secondary"
-          disabled={busy}
-          onClick={() => {
-            setError("");
-            setRevision((n) => n + 1);
-          }}
-        >
-          به‌روزرسانی
-        </button>
-      </div>
+        </div>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -226,7 +269,11 @@ function Tickets({ staff }) {
               onClick={() => choose(ticket.id)}
             >
               <strong>{ticket.subject}</strong>
-              <small>{ticket.closed ? "بسته" : "باز"}</small>
+              <small>
+                {ticket.closed ? "بسته" : "باز"}
+                {staff &&
+                  ` · ${roleLabels[ticket.requesterRole] || "درخواست‌کننده"}`}
+              </small>
             </button>
           ))}
           {(page > 0 || tickets?.length === 100) && (
@@ -271,6 +318,18 @@ function Tickets({ staff }) {
           {thread && (
             <>
               <h2>{thread.subject}</h2>
+              <p className="staff-ticket-context">
+                {staff && (
+                  <span>
+                    {roleLabels[thread.requesterRole] || "درخواست‌کننده"}
+                  </span>
+                )}
+                <span>
+                  {thread.requestTitle
+                    ? `درخواست مربوطه: ${thread.requestTitle}`
+                    : "سؤال عمومی"}
+                </span>
+              </p>
               {!historyComplete && thread.messages.length === 50 && (
                 <button
                   type="button"
@@ -293,7 +352,11 @@ function Tickets({ staff }) {
                 {messages.map((message) => (
                   <li key={message.id}>
                     <strong>
-                      {message.staff ? "پشتیبانی" : "درخواست‌کننده"}
+                      {message.staff
+                        ? (user.admin && message.staffAuthor) || "پشتیبانی"
+                        : staff
+                          ? roleLabels[thread.requesterRole] || "درخواست‌کننده"
+                          : "شما"}
                     </strong>
                     <p>{message.body}</p>
                   </li>
@@ -329,7 +392,7 @@ function Tickets({ staff }) {
                   </button>
                 </form>
               )}
-              {staff && (
+              {staff && user.admin && (
                 <button
                   type="button"
                   className="button secondary"
@@ -367,6 +430,7 @@ function Tickets({ staff }) {
                 }}
               >
                 <h2>ثبت تیکت جدید</h2>
+                <SupportRequestSelect role={user?.role} busy={busy} />
                 <label>
                   موضوع
                   <input
@@ -396,7 +460,13 @@ function Tickets({ staff }) {
   );
 }
 
-export function SupportDesk({ staff = false }) {
+export function SupportDesk({ staff = false, embedded = false }) {
+  if (embedded && !staff)
+    return (
+      <div className="staff-page">
+        <Tickets staff={false} />
+      </div>
+    );
   return (
     <Access
       title={staff ? "صندوق پشتیبانی" : "پشتیبانی"}

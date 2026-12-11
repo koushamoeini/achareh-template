@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { Brand, Icon } from "../shared/ui";
-import ThemeToggle from "../layout/ThemeToggle";
+import AccountControls from "../layout/AccountControls";
+import { SupportDesk } from "../admin/Staff";
+
+const supportTab = {
+  id: "support",
+  label: "پشتیبانی",
+  icon: "Headphones",
+  description: "تیکت جدید ثبت کنید یا پاسخ‌های پشتیبانی را ببینید.",
+};
 
 export default function Dashboard({
   user,
@@ -12,8 +20,10 @@ export default function Dashboard({
   children,
 }) {
   const active =
-    tabs.find((item) => item.id === tab && !item.disabled) || tabs[0];
-  const flush = ["overview", "requests", "conversations", "wallet"].includes(
+    tab === "support"
+      ? supportTab
+      : tabs.find((item) => item.id === tab && !item.disabled) || tabs[0];
+  const flush = ["overview", "requests", "conversations", "wallet", "support"].includes(
     active.id,
   );
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,31 +66,34 @@ export default function Dashboard({
   return (
     <div className="dashboard-shell">
       <header className="dashboard-topbar">
-        <div className="dashboard-topbar-brand">
-          <Brand />
-          <span>{title}</span>
-        </div>
-        <div className="dashboard-topbar-tools">
-          <a className="dashboard-site-link" href="/">
-            بازگشت به سایت
-          </a>
-          <ThemeToggle />
-          <span className="dashboard-avatar" aria-hidden="true">
-            {initials}
-          </span>
-          <button
-            type="button"
-            className="icon-button dashboard-menu-toggle"
-            aria-label="منوی حساب"
-            aria-controls="account-navigation"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Icon name={menuOpen ? "X" : "Menu"} size={21} />
-          </button>
+        <div className="site-header-row dashboard-topbar-inner container">
+          <div className="dashboard-topbar-brand">
+            <Brand />
+            <span>{title}</span>
+          </div>
+          <div className="dashboard-topbar-tools">
+            <a className="dashboard-site-link" href="/">
+              بازگشت به سایت
+            </a>
+            <AccountControls user={user} route={active.id} logout={logout} />
+          </div>
         </div>
       </header>
       <div className="dashboard">
+        <div className="dashboard-navigation-controls">
+          <button
+            type="button"
+            className="dashboard-menu-toggle"
+            aria-label={menuOpen ? "بستن منوی حساب" : "باز کردن منوی حساب"}
+            aria-controls="account-navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <Icon name="Menu" size={18} />
+            <span>منوی حساب</span>
+            <Icon name="ChevronDown" size={15} />
+          </button>
+        </div>
         <aside
           className={`dashboard-sidebar ${menuOpen ? "is-open" : ""}`}
           id="account-navigation"
@@ -118,7 +131,12 @@ export default function Dashboard({
               </div>
             ))}
           </nav>
-          <a className="dashboard-help-link" href="/support">
+          <a
+            className="dashboard-help-link"
+            href="/support"
+            aria-current={active.id === "support" ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             <Icon name="Headphones" size={18} />
             پشتیبانی
           </a>
@@ -155,7 +173,7 @@ export default function Dashboard({
             className={`dashboard-panel ${flush ? "dashboard-panel-flush" : ""}`}
             data-section={active.id}
           >
-            {children(active.id)}
+            {active.id === "support" ? <SupportDesk embedded /> : children(active.id)}
           </div>
         </section>
       </div>

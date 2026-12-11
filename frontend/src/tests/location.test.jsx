@@ -123,7 +123,7 @@ it("header flow confirms map, edits suggested address and saves the account defa
   ).toBe(true);
   expect(document.body.style.overflow).not.toBe("hidden");
 });
-it("reverse failure still permits manual guest address and does not save it to an account", async () => {
+it("redirects guests to signup before saving an address", async () => {
   const user = userEvent.setup();
   fetch.mockImplementation((url) =>
     url === "/api/location/reverse"
@@ -148,9 +148,8 @@ it("reverse failure still permits manual guest address and does not save it to a
   await user.type(screen.getByLabelText("پلاک"), "۱۲");
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(
-    JSON.parse(sessionStorage.getItem("khaneyar-guest-address")).street,
-  ).toBe(address.street);
+  expect(sessionStorage.getItem("khaneyar-guest-address")).toBeNull();
+  expect(new URLSearchParams(location.search).get("mode")).toBe("register");
   expect(fetch.mock.calls.some(([u]) => u === "/api/addresses")).toBe(false);
 });
 it("selects an existing account address without requesting the map again", async () => {

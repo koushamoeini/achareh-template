@@ -31,6 +31,7 @@ export const publicPaths = ({ categories, services }) => [
   ...services.filter(hasSearchContent).map((s) => servicePath(s.id)),
   "/help",
   "/about",
+  "/blog",
   "/terms",
   "/guide/clean",
   "/guide/sofa",
@@ -38,7 +39,7 @@ export const publicPaths = ({ categories, services }) => [
 ];
 export function seoFor(
   route,
-  { siteUrl = "http://127.0.0.1:3001", indexable = false, catalog } = {},
+  { siteUrl = "http://127.0.0.1:3001", indexable = false, catalog, post } = {},
 ) {
   const { categories, services } = catalog;
   const taxonomy = catalogCategories(categories);
@@ -66,7 +67,18 @@ export function seoFor(
       inLanguage: "fa-IR",
     },
   ];
-  if (page === "service" && item) {
+  if (page === "blog" && !extra && (!id || post)) {
+    title = post?.title || "مجله خانه‌یار";
+    description = post?.excerpt || "راهنماهای کاربردی نظافت، تعمیرات و نگهداری خانه.";
+    if (post) schema.push({
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt,
+      datePublished: post.publishedAt,
+      mainEntityOfPage: origin + path,
+      inLanguage: "fa-IR",
+    });
+  } else if (page === "service" && item) {
     canonicalPath = servicePath(item.id);
     if (!hasSearchContent(item)) privatePage = true;
     title =
@@ -210,7 +222,7 @@ export function seoFor(
     (page === "support" && !id) ||
     (page === "admin" &&
       !extra &&
-      (!id || ["support", "ads", "orders"].includes(id))) ||
+      (!id || ["support", "ads", "orders", "users", "services", "blog"].includes(id))) ||
     (page === "booking" && item)
   ) {
     title =

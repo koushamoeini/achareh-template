@@ -5,6 +5,7 @@ import { Icon } from "../shared/ui";
 import { matchesCategory } from "../../../shared/service-routes";
 import { SpecialistDetails } from "../work/SpecialistProfile";
 import WorkWorkspace, { ShowcaseEditor, SpecialistCard } from "../work/WorkWorkspace";
+import ServiceHistory from "../work/ServiceHistory";
 import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
 import SpecialistWallet from "../work/SpecialistWallet";
@@ -172,7 +173,7 @@ export default function ProfessionalPanel({
         verification !== null &&
         !["received", "approved"].includes(verification) &&
         ((startInDocuments && !tab) ||
-          ![undefined, null, "overview", "details", "documents"].includes(tab))
+          ![undefined, null, "overview", "details", "documents", "support"].includes(tab))
           ? "documents"
           : tab
       }
@@ -211,7 +212,12 @@ export default function ProfessionalPanel({
             />
           );
         if (view === "history")
-          return <ProfessionalOrders userId={user.id} embedded />;
+          return (
+            <div className="history-stack">
+              <ServiceHistory />
+              <section><h2>سوابق سفارش‌های ارجاعی</h2><ProfessionalOrders userId={user.id} embedded /></section>
+            </div>
+          );
         if (view === "reviews") return <SpecialistCard id={user.id} />;
         return (
           <div className="dashboard-specialties">

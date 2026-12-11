@@ -73,8 +73,82 @@
   white-space: pre-wrap;
   margin-block: 4px 0;
 }
+.staff-ticket-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  color: var(--muted);
+}
 @media (max-width: 720px) {
   .staff-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.staff-shell {
+  min-height: 100dvh;
+  background: var(--page);
+}
+.staff-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(14px, 3vw, 36px);
+  border-block-end: 1px solid var(--line);
+  background: var(--panel, #fff);
+}
+.staff-shell-header > div, .staff-search {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.staff-shell-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: calc(100dvh - 70px);
+}
+.staff-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--panel, #fff);
+}
+.staff-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 8px;
+}
+.staff-sidebar a[aria-current="page"] {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.staff-shell-content {
+  width: min(100%, 1460px);
+  margin-inline: auto;
+  padding: clamp(14px, 3vw, 36px);
+  min-width: 0;
+}
+.staff-shell-content > .container { width: 100%; padding: 0; }
+.staff-entry { padding-block-start: 40px; }
+.staff-login { max-width: 440px; margin-inline: auto; }
+.staff-table { overflow-x: auto; }
+.staff-table table { width: 100%; border-collapse: collapse; }
+.staff-table :is(th, td) { text-align: start; padding: 10px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .staff-shell-grid { grid-template-columns: minmax(0, 1fr); }
+  .staff-sidebar { flex-direction: row; overflow-x: auto; padding: 8px 12px; border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  .staff-sidebar a { flex: none; }
+}
+.staff-service-results { max-height: 55dvh; overflow-y: auto; }
+.staff-service-results > button { width: 100%; }
+.staff-service-active { display: flex !important; align-items: center; gap: 8px; }
+.staff-service-active input { width: auto; min-height: 0; }
+.staff-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }

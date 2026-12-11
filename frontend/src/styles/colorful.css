@@ -10,22 +10,21 @@
   padding: 0;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(
-    115deg,
-    var(--brand),
-    color-mix(in srgb, var(--brand) 84%, #10271b)
-  );
+  background: linear-gradient(115deg, #89b3c9, #709fb9);
   box-shadow: none;
+}
+:root[data-theme="dark"] .home-page .home-hero {
+  background: linear-gradient(115deg, #102d45, #104552);
 }
 .home-page .home-hero-copy {
   padding: clamp(22px, 3vw, 48px);
-  color: #fff;
+  color: var(--ink);
 }
 .home-page .home-hero-kicker {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #fff;
+  color: var(--ink);
   font-size: 13px;
   opacity: 0.9;
 }
@@ -37,7 +36,7 @@
 }
 .home-page .home-hero-slider .home-hero-copy .home-slide-title {
   margin: 12px 0 22px;
-  color: #fff;
+  color: var(--ink);
   font-size: clamp(26px, 2.8vw, 42px);
   line-height: 1.4;
 }
@@ -66,7 +65,7 @@
   min-height: 30px;
 }
 .home-page .hero-dots button > span {
-  background: #ffffff80;
+  background: color-mix(in srgb, var(--brand-ink) 45%, transparent);
 }
 .home-page .hero-dots button[aria-pressed="true"] > span {
   background: var(--gold);
@@ -104,7 +103,7 @@
   background: linear-gradient(
     115deg,
     var(--brand),
-    color-mix(in srgb, var(--brand) 76%, var(--gold))
+    #07838e
   );
 }
 /* Keep each section on the page's common content edges. */
@@ -118,18 +117,34 @@
   display: none;
 }
 .home-page .category-carousel-window {
-  padding-inline: 36px;
+  padding-inline: clamp(44px, 4vw, 56px);
 }
 .home-page .home-category-section .category-carousel-arrow {
   width: 32px;
   height: 32px;
 }
 .home-page .category-carousel-right {
-  inset-inline-start: 2px;
+  inset-inline-start: 4px;
 }
 .home-page .category-carousel-left {
-  inset-inline-end: 2px;
+  inset-inline-end: 4px;
 }
+.home-specialist-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 28px;
+  padding: clamp(18px, 3vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--brand-wash);
+  color: var(--ink);
+}
+.home-specialist-callout h2 { margin: 0 0 6px; }
+.home-specialist-callout p { margin: 0; color: var(--muted); }
+.home-specialist-callout .button { min-height: 48px; }
 .home-page .home-category-section .category-shortcuts > a {
   flex-basis: calc((100% - 42px) / 8);
 }

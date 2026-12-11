@@ -38,6 +38,7 @@ export function createApp(
     customerSignupSandbox = false,
     specialistSignupSandbox = false,
     geocoder,
+    catalogOrigin,
     identityKey = databasePath === ":memory:" ? randomBytes(32) : undefined,
   } = {},
 ) {
@@ -45,6 +46,18 @@ export function createApp(
   if (production && !origin.startsWith("https://"))
     throw Error("Production requires an HTTPS APP_BASE_URL.");
   const db = new DatabaseSync(databasePath);
+  const catalogLabels = new Map();
+  async function activeServices() {
+    if (!catalogOrigin) return services;
+    const response = await fetch(new URL("/api/services", catalogOrigin), {
+      signal: AbortSignal.timeout(3000),
+      redirect: "error",
+    });
+    if (!response.ok) throw new Error("فهرست خدمات در دسترس نیست.");
+    const catalog = await response.json();
+    for (const service of catalog.services) catalogLabels.set(service.id, service.name);
+    return catalog.services;
+  }
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, service TEXT, city TEXT, name TEXT, phone TEXT, address TEXT, date TEXT, created_at TEXT);
     CREATE TABLE IF NOT EXISTS order_details (booking_id TEXT PRIMARY KEY REFERENCES bookings(id), token_hash TEXT NOT NULL, slot TEXT NOT NULL, quantity INTEGER NOT NULL, coupon TEXT, subtotal INTEGER, discount INTEGER, total INTEGER, deposit INTEGER, status TEXT NOT NULL DEFAULT 'awaiting_payment');
@@ -113,12 +126,14 @@ export function createApp(
     },
   });
   const orderQuery = `SELECT b.*, d.slot,d.quantity,d.coupon,d.subtotal,d.discount,d.total,d.deposit,d.status,d.token_hash FROM bookings b JOIN order_details d ON b.id=d.booking_id WHERE b.id=?`;
-  installLocation(app, db, auth, { geocoder });
-  identity = installIdentity(app, db, auth, identityKey, {
-    shahkarSandbox: specialistSignupSandbox,
-  });
   app.use("/api", (req, res, next) => {
     const user = auth.session(req);
+    if (
+      user && auth.isStaff(user.id) &&
+      !/^\/(?:admin|staff)(?:\/|$)/.test(req.path) &&
+      !(["/services", "/site-notice"].includes(req.path) && req.method === "GET")
+    )
+      return res.status(403).json({ error: "این حساب فقط برای پنل کارکنان است." });
     if (
       user?.role === "professional" &&
       (/^\/professional\/(orders|wallet|rates)/.test(req.path) ||
@@ -131,11 +146,15 @@ export function createApp(
       });
     next();
   });
-  installProfessional(app, db, auth);
+  installLocation(app, db, auth, { geocoder });
+  identity = installIdentity(app, db, auth, identityKey, {
+    shahkarSandbox: specialistSignupSandbox,
+  });
+  installProfessional(app, db, auth, activeServices);
   installAdvertising(app, db, auth);
-  installStaff(app, db, auth);
   installAssignments(app, db, auth);
-  installWorkspace(app, db, auth);
+  installWorkspace(app, db, auth, activeServices, (id) => catalogLabels.get(id) || serviceName(id));
+  installStaff(app, db, auth);
   installWallet(app, db, auth, { gateway, origin });
   installDashboard(app, db, auth, identity);
   function authorize(req, res, next) {

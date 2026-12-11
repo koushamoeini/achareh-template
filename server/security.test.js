@@ -7,6 +7,71 @@ import {
   approveSpecialist,
 } from "./test-support.js";
 
+test("support links are restricted to the customer's requests or specialist's completed jobs", async (t) => {
+  const { db, client } = await startTestApp(t);
+  const owner = client(),
+    specialist = client(),
+    other = client(),
+    guest = client();
+  async function register(browser, phone, role) {
+    const response = await browser.request("/api/auth/register", {
+      name: "Support Fixture",
+      phone,
+      role,
+      password: "support-test-password",
+    });
+    assert.equal(response.status, 201);
+    return (await response.json()).user.id;
+  }
+  const ownerId = await register(owner, "09123456752", "customer");
+  const specialistId = await register(
+    specialist,
+    "09123456753",
+    "professional",
+  );
+  const otherId = await register(other, "09123456754", "customer");
+  db.prepare(
+    "INSERT OR REPLACE INTO professional_profiles (user_id,city,specialties,accepting) VALUES(?,?,?,1)",
+  ).run(specialistId, "تهران", '["plumbing"]');
+  for (const [id, customer, status, selected] of [
+    ["complete", ownerId, "completed", "chosen"],
+    ["open", ownerId, "open", null],
+    ["other", otherId, "open", null],
+  ]) {
+    db.prepare(
+      `INSERT INTO work_requests (id,customer,service,title,description,city,created,status,selected)
+      VALUES(?,?,'plumbing',?,'example description','تهران','2026-12-03T08:00:00Z',?,?)`,
+    ).run(id, customer, id, status, selected);
+  }
+  db.prepare(
+    "INSERT INTO work_conversations(id,work,professional,created) VALUES('chosen','complete',?,'2026-12-03T08:00:00Z')",
+  ).run(specialistId);
+  const options = "/api/support/requests";
+  assert.equal((await guest.request(options)).status, 401);
+  const ids = async (browser) =>
+    (await (await browser.request(options)).json()).map((work) => work.id);
+  assert.deepEqual(await ids(owner), ["complete", "open"]);
+  assert.deepEqual(await ids(specialist), ["complete"]);
+  const create = (browser, requestId) =>
+    browser.request("/api/support/tickets", {
+      requestId,
+      subject: "Example",
+      body: "Help with this request",
+    });
+  assert.equal((await create(owner, "other")).status, 400);
+  assert.equal((await create(specialist, "open")).status, 400);
+  const created = await create(specialist, "complete");
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  db.prepare("INSERT INTO site_support VALUES(?)").run(otherId);
+  const ticket = await (await other.request(`/api/staff/tickets/${id}`)).json();
+  assert.equal(ticket.requesterRole, "professional");
+  assert.equal(ticket.requestId, "complete");
+  assert.equal(ticket.requestTitle, "complete");
+  const general = await create(owner, "");
+  assert.equal(general.status, 201);
+});
+
 test("support tickets isolate owners and support staff cannot edit the site", async (t) => {
   const { db, client } = await startTestApp(t);
   const owner = client(),
@@ -72,13 +137,23 @@ test("support tickets isolate owners and support staff cannot edit the site", as
   assert.equal(
     (await agent.request(`${inbox}/${id}/status`, { closed: true }, {}, "PUT"))
       .status,
+    403,
+  );
+  assert.equal((await agent.request("/api/workspace")).status, 403);
+  assert.equal((await agent.request("/api/admin/users")).status, 403);
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(user.id);
+  const staffDetail = await (await agent.request(`${inbox}/${id}`)).json();
+  assert.equal(staffDetail.messages[1].staffAuthor, user.name);
+  assert.equal((await agent.request("/api/admin/users")).status, 200);
+  assert.equal(
+    (await agent.request(`${inbox}/${id}/status`, { closed: true }, {}, "PUT"))
+      .status,
     200,
   );
   assert.equal(
     (await owner.request(`${tickets}/${id}`, { body: "Closed ticket" })).status,
     409,
   );
-  db.prepare("INSERT INTO site_admins VALUES (?)").run(user.id);
   assert.equal(
     (
       await agent.request(

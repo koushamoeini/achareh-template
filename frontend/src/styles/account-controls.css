@@ -1,0 +1,218 @@
+.header-account-controls {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.account-trigger,
+.account-bell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  color: var(--ink);
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+.account-menu-anchor {
+  position: relative;
+  min-width: 154px;
+}
+.account-trigger {
+  width: 100%;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: var(--surface);
+}
+.account-trigger[aria-expanded="true"] {
+  border-color: var(--brand);
+}
+.account-trigger > svg {
+  color: var(--muted);
+}
+.account-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.account-bell {
+  width: 44px;
+  background: var(--surface);
+}
+.header-account-controls > .theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+.header-account-controls > .theme-toggle svg {
+  display: block;
+  margin: 0;
+}
+.header-account-controls > .theme-toggle:hover {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.account-bell:hover,
+.account-trigger:hover,
+.header-account-controls button[aria-expanded="true"] {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.account-initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.account-trigger-label {
+  display: grid;
+  min-width: 0;
+  text-align: start;
+  line-height: 1.5;
+}
+.account-trigger-label strong {
+  max-width: 108px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.account-trigger-label small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.account-popover {
+  position: absolute;
+  z-index: 85;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: min(254px, calc(100vw - 64px));
+  max-height: min(520px, 72dvh);
+  overflow: hidden auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel, #fff);
+  color: var(--ink);
+  box-shadow: 0 4px 10px #15251c12, 0 16px 34px #15251c1c;
+  font-size: 14px;
+}
+.account-menu-anchor .account-popover {
+  width: 100%;
+}
+.account-popover-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 5px 7px;
+}
+.account-popover-links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  min-height: 40px;
+  border-radius: 7px;
+}
+.account-popover-links svg,
+.account-sign-out svg {
+  flex: none;
+}
+.account-popover-footer {
+  border-block-start: 1px solid var(--line);
+  padding: 5px 7px;
+}
+.account-sign-out {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding-inline: 8px;
+  border-radius: 7px;
+  color: var(--gold-ink);
+  text-align: start;
+}
+.account-sign-out:hover {
+  background: var(--gold-wash);
+}
+.account-popover-footer p {
+  margin: 4px 8px 8px;
+  color: var(--gold-ink);
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-popover {
+    animation: account-popover-enter 150ms ease-out both;
+  }
+  .account-trigger > svg {
+    transition: transform 150ms ease-out;
+  }
+}
+@keyframes account-popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.account-popover-links a:hover {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+.theme-toggle.theme-toggle-labeled {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 40px;
+  padding-inline: 8px;
+  border-radius: 7px;
+}
+.account-notifications {
+  padding: 12px;
+}
+.account-notifications p {
+  color: var(--muted);
+  margin-block: 8px 0;
+}
+@media (max-width: 780px) {
+  .account-menu-anchor {
+    min-width: 0;
+  }
+  .account-menu-anchor .account-popover {
+    min-width: 154px;
+  }
+  .account-trigger-label,
+  .account-trigger > svg {
+    display: none;
+  }
+  .account-trigger {
+    padding: 4px 6px;
+  }
+  .dashboard-topbar-tools .dashboard-site-link {
+    display: none;
+  }
+}

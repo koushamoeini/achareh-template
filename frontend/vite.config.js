@@ -10,5 +10,10 @@ export default defineConfig({
   worker: { format: "es" },
   test: { environment: "jsdom", include: ["src/tests/**/*.test.jsx"] },
   plugins: [react()],
-  server: { proxy: { "/api": "http://127.0.0.1:3001" } },
+  server: {
+    proxy: {
+      "/api/saved-services": "http://127.0.0.1:8000",
+      "/api": "http://127.0.0.1:3001",
+    },
+  },
 });

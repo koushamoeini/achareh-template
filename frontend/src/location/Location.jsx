@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 import { useAuth } from "../account/Auth";
-import { api, readSaved, writeSaved } from "../shared/lib";
+import { api, navigate, readSaved, signupPath, writeSaved } from "../shared/lib";
 import { cityCenters, parseLocation } from "../../../shared/location";
 import { cityDistricts } from "../../../shared/districts";
 import { Icon } from "../shared/ui";
@@ -46,7 +46,9 @@ function guestAddress() {
 }
 export function LocationProvider({ children }) {
   const { user: account, loading: authLoading } = useAuth();
-  const user = account?.role === "professional" ? null : account;
+  const user = account?.role === "professional" || account?.admin || account?.support
+    ? null
+    : account;
   const [city, setCityState] = useState("تهران"),
     [active, setActive] = useState(null),
     [addresses, setAddresses] = useState([]),
@@ -190,16 +192,9 @@ export function LocationProvider({ children }) {
         } catch {}
       }
     } else {
-      chosen = {
-        ...parseLocation(address),
-        title: address.title || "نشانی انتخاب‌شده",
-      };
-      try {
-        sessionStorage.setItem(
-          "khaneyar-guest-address",
-          JSON.stringify(chosen),
-        );
-      } catch {}
+      setDialog(null);
+      navigate(signupPath("/account?tab=addresses"));
+      return;
     }
     if (accountId.current !== owner) return;
     activate(chosen);
@@ -536,6 +531,7 @@ function AddressEditor({ seed, close }) {
     [suggestion, setSuggestion] = useState(""),
     [geoError, setGeoError] = useState("");
   const alive = useRef(true);
+  const suggestedDistrict = useRef("");
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -554,13 +550,17 @@ function AddressEditor({ seed, close }) {
       });
       if (!alive.current) return;
       setSuggestion(result.street || "");
-      if (result.street)
-        setFields((old) => ({
+      const previousDistrict = suggestedDistrict.current;
+      suggestedDistrict.current = result.district || "";
+      setFields((old) => ({
           ...old,
           street:
-            !old.street || old.street === suggestion
+            result.street && (!old.street || old.street === suggestion)
               ? result.street
               : old.street,
+          district: !old.district || old.district === previousDistrict
+            ? result.district || ""
+            : old.district,
         }));
     } catch {
       if (alive.current)
@@ -725,8 +725,7 @@ function AddressEditor({ seed, close }) {
               ))}
             </select>
             <small>
-              منطقه را بر اساس نشانی انتخاب کنید؛ از روی نقشه به‌طور خودکار
-              تعیین نمی‌شود.
+              اگر نقشه منطقه را پیشنهاد داد، آن را بررسی و در صورت نیاز اصلاح کنید.
             </small>
           </div>
           <div className="form-group">

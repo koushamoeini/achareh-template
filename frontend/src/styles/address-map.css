@@ -1,0 +1,34 @@
+.map-picker-modern .location-map .leaflet-tile-pane {
+  filter: saturate(0.58);
+}
+.map-picker-modern .location-map {
+  cursor: grab;
+}
+.map-picker-modern .location-map:active {
+  cursor: grabbing;
+}
+.map-picker-modern .map-area-label {
+  pointer-events: none;
+}
+.map-picker-modern .map-zoom-controls,
+.map-picker-modern .locate-button {
+  border-color: var(--line);
+  background: var(--panel, #fff);
+  color: var(--brand-ink);
+}
+.map-picker-modern .map-zoom-controls button {
+  color: inherit;
+}
+.map-picker-modern .map-zoom-controls button + button {
+  border-color: var(--line);
+}
+.map-picker-modern .map-zoom-controls button:hover,
+.map-picker-modern .locate-button:hover {
+  background: var(--brand-wash);
+}
+.map-picker-modern .map-zoom-controls button:focus-visible {
+  outline-offset: -3px;
+}
+.map-picker-modern .map-zoom-controls button:disabled {
+  opacity: 0.5;
+}
