@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { services } from "../../../server/catalog";
+import { services } from "../../../server/catalog/catalog";
 import { illustrationFor } from "../catalog/HomeIllustration";
 import { specialtyArtwork } from "../catalog/SpecialtyIllustration";
 import { existsSync, statSync } from "node:fs";

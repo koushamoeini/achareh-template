@@ -172,8 +172,20 @@
   padding-block-start: 18px;
 }
 .work-filters {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   margin-block-end: 12px;
+}
+.work-browse-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--line);
+}
+.work-browse-fields > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 .work-search {
   position: relative;
@@ -193,7 +205,6 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
-  scrollbar-gutter: stable;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -203,7 +214,6 @@
 .dashboard-specialties .work-result {
   position: relative;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 10px;
   min-height: 43px;
@@ -214,9 +224,49 @@
 .work-result span {
   overflow-wrap: anywhere;
 }
+.work-result-action {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--brand-ink);
+  font-size: 12px;
+}
+.work-result:has(input:disabled) .work-result-action {
+  visibility: hidden;
+}
+.work-result-group + .work-result-group {
+  margin-block-start: 8px;
+}
+.work-result-group h4 {
+  margin: 0 0 4px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  font-size: 13px;
+}
+.work-result-subgroup {
+  margin-block: 6px 4px;
+  margin-inline-start: 10px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line);
+}
+.work-result-subgroup h5 {
+  margin: 0;
+  padding: 6px 10px 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .work-result svg {
   flex-shrink: 0;
   color: var(--brand-ink);
+}
+.work-result-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
 }
 .work-result input {
   position: absolute;
@@ -284,7 +334,7 @@
   }
 }
 @media (max-width: 500px) {
-  .work-filters {
+  .work-browse-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -427,4 +477,27 @@
 }
 .work-area-options input {
   width: auto;
+}
+.identity-recording {
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-block: 16px;
+}
+.identity-recording video,
+.identity-review-media :is(img, video) {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  max-height: 340px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.identity-recording blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--brand-wash);
+  border-radius: 8px;
 }

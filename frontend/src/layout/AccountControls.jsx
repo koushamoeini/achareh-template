@@ -103,7 +103,11 @@ export default function AccountControls({ user, route, logout }) {
           onClick={() => setOpen(open === "account" ? null : "account")}
         >
           <span className="account-initials" aria-hidden="true">
-            {initials}
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt="" className="account-portrait" />
+            ) : (
+              initials
+            )}
           </span>
           <span className="account-trigger-label">
             <strong>{user.name}</strong>

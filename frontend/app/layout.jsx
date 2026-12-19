@@ -2,7 +2,10 @@ import React from "react";
 import Script from "next/script";
 
 export const metadata = {
-  icons: { icon: "/assets/khaneyar-mark-blue-orange.svg" },
+  icons: { icon: "/assets/hame-fan-harif-mark.svg" },
+  ...(process.env.GOOGLE_SITE_VERIFICATION && {
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  }),
 };
 export const viewport = { themeColor: "#f5f9fc" };
 

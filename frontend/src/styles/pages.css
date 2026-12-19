@@ -180,3 +180,21 @@
     gap: 8px 12px;
   }
 }
+.service-pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  margin-block: 0.75rem 1.5rem;
+}
+.service-pricing-table :is(th, td) {
+  padding: 0.65rem 0.8rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+.service-pricing-table th {
+  background: var(--surface);
+}
+.service-pricing-table tfoot {
+  font-size: 0.85rem;
+  color: var(--muted);
+}

@@ -1,7 +1,8 @@
-import { validDistrict } from "../shared/districts.js";
+import { serviceCity } from "../../shared/location.js";
+import { validDistrict } from "../../shared/districts.js";
 import express from "express";
 import { randomUUID } from "node:crypto";
-import { cities } from "./pricing.js";
+import { cities } from "../catalog/pricing.js";
 import { createConversationEvents } from "./conversation-events.js";
 
 const fail = (res, status, error) => res.status(status).json({ error });
@@ -18,7 +19,14 @@ const activeStates = [
   "awaiting_confirmation",
 ];
 
-export function installWorkspace(app, db, auth, activeServices, serviceName) {
+export function installWorkspace(
+  app,
+  db,
+  auth,
+  activeServices,
+  serviceName,
+  identity,
+) {
   db.exec(`CREATE TABLE IF NOT EXISTS work_requests (
     id TEXT PRIMARY KEY, customer TEXT NOT NULL REFERENCES users(id), service TEXT NOT NULL,
     title TEXT NOT NULL, description TEXT NOT NULL, city TEXT NOT NULL, created TEXT NOT NULL,
@@ -97,8 +105,13 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
     FROM work_requests w WHERE w.customer=? ORDER BY w.created DESC LIMIT 100`);
   const board =
     db.prepare(`SELECT id,service,title,description,city,created,status, (SELECT district FROM work_request_districts d WHERE d.work=work_requests.id) AS district FROM work_requests
-    WHERE status='open' AND (? IS NULL OR id=?) AND (? IS NULL OR city=?) AND EXISTS (SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=work_requests.city AND s.value=work_requests.service) AND EXISTS (SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=work_requests.city AND a.district=d.district WHERE d.work=work_requests.id AND a.user_id=?) ORDER BY created DESC LIMIT 100`);
-  const history = db.prepare(`SELECT w.id,w.service,w.title,w.city,w.created,w.status
+    WHERE status='open' AND (? IS NULL OR id=?) AND city=?
+    AND EXISTS (SELECT 1 FROM professional_profiles p, json_each(p.specialties) s
+      WHERE p.user_id=? AND s.value=work_requests.service)
+    AND (? IS NULL OR EXISTS (SELECT 1 FROM work_request_districts d
+      WHERE d.work=work_requests.id AND d.district=?)) ORDER BY created DESC LIMIT 100`);
+  const history =
+    db.prepare(`SELECT w.id,w.service,w.title,w.city,w.created,w.status
     FROM work_requests w LEFT JOIN work_conversations c ON c.id=w.selected AND c.work=w.id
     WHERE (?='customer' AND w.customer=? AND w.status IN ('completed','closed'))
        OR (?='professional' AND c.professional=? AND w.status='completed')
@@ -124,6 +137,16 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
   const showcase = db.prepare(
     "SELECT id,caption FROM specialist_showcase WHERE user_id=? ORDER BY rowid",
   );
+  // A legacy booking is confirmed complete only when the customer reviews it.
+  const completedServices = db.prepare(`
+    SELECT service, COUNT(*) AS count FROM (
+      SELECT w.service FROM work_conversations c
+      JOIN work_requests w ON w.id=c.work AND w.selected=c.id
+      WHERE c.professional=? AND w.status='completed'
+      UNION ALL
+      SELECT b.service FROM booking_reviews r JOIN bookings b ON b.id=r.booking
+      WHERE r.professional=?
+    ) GROUP BY service ORDER BY count DESC, service`);
   const withService = (w) => ({
     ...w,
     serviceName: serviceName(w.service) || w.service,
@@ -145,18 +168,23 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
   app.get("/api/workspace", signedIn, (req, res) => {
     const { id, role } = req.user;
     if (req.query.view === "history")
-      return res.json({ requests: history.all(role, id, role, id).map((w) => ({
-        ...w, serviceName: serviceName(w.service) || w.service,
-      })) });
+      return res.json({
+        requests: history.all(role, id, role, id).map((w) => ({
+          ...w,
+          serviceName: serviceName(w.service) || w.service,
+        })),
+      });
     if (req.query.view === "conversations")
       return res.json({ threads: conversationList.all(id, id) });
-    const city = cities.includes(req.query.city) ? req.query.city : null;
+    const district = validDistrict(serviceCity, req.query.district)
+      ? req.query.district
+      : null;
     const requestId =
       typeof req.query.request === "string" ? req.query.request : null;
     res.json({
       requests: (role === "customer"
         ? feed.all(id)
-        : board.all(requestId, requestId, city, city, id, id)
+        : board.all(requestId, requestId, serviceCity, id, district, district)
       ).map((w) => ({
         ...withService(w),
         ...(role === "customer"
@@ -183,11 +211,6 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
     (req, res) => {
       const w = request.get(req.params.id);
       if (!w) return missing(res);
-      const matchesArea = !!db
-        .prepare(
-          "SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=? AND a.district=d.district WHERE d.work=? AND a.user_id=?",
-        )
-        .get(w.city, w.id, req.user.id);
       const eligible =
         req.user.role === "customer"
           ? w.customer === req.user.id
@@ -197,12 +220,12 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
               )
               .get(w.id, req.user.id) ||
             (w.status === "open" &&
-              matchesArea &&
+              w.city === serviceCity &&
               !!db
                 .prepare(
-                  `SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND p.city=? AND s.value=?`,
+                  `SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=?`,
                 )
-                .get(req.user.id, w.city, w.service));
+                .get(req.user.id, w.service));
       if (!eligible) return missing(res);
       const image = db
         .prepare(
@@ -370,23 +393,15 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
           return res.json(already);
         }
         if (
+          w.city !== serviceCity ||
           !db
             .prepare(
-              "SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=? AND a.district=d.district WHERE d.work=? AND a.user_id=?",
+              "SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=?",
             )
-            .get(w.city, w.id, req.user.id) ||
-          !db
-            .prepare(
-              "SELECT 1 FROM professional_profiles p,json_each(p.specialties) s WHERE p.user_id=? AND s.value=? AND p.city=?",
-            )
-            .get(req.user.id, w.service, w.city)
+            .get(req.user.id, w.service)
         ) {
           db.exec("ROLLBACK");
-          return fail(
-            res,
-            409,
-            "تخصص و شهر فعالیت شما باید با درخواست مطابقت داشته باشد.",
-          );
+          return fail(res, 409, "درخواست باید در تهران و مطابق تخصص شما باشد.");
         }
         const opened = db
           .prepare(
@@ -433,6 +448,13 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
   const canMessage = (t) =>
     t.status === "open" ||
     (activeStates.includes(t.status) && t.selected === t.id);
+  const messageParticipants = db.prepare(`
+    SELECT COUNT(DISTINCT m.sender) AS count FROM work_messages m
+    WHERE m.thread=? AND m.sender IN (?,?)
+      AND NOT EXISTS (SELECT 1 FROM work_phone_shares s WHERE s.message=m.id)
+  `);
+  const hasExchange = (t) =>
+    messageParticipants.get(t.id, t.customer, t.professional).count === 2;
   const live = createConversationEvents({
     session: auth.session,
     canRead: (id, accountId) => Boolean(thread.get(id, accountId)),
@@ -464,6 +486,10 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
           return previous
             ? res.json({ id: previous.message })
             : fail(res, 409, "این گفتگو بسته شده است.");
+        }
+        if (!hasExchange(t)) {
+          db.exec("ROLLBACK");
+          return fail(res, 409, "اول مشتری و متخصص هرکدام یک پیام بفرستند.");
         }
         const label = sender === t.professional ? "متخصص" : "مشتری";
         const { lastInsertRowid: id } = db
@@ -511,11 +537,18 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
       messages: messages.slice(0, 50).reverse(),
       hasOlder: messages.length > 50,
       writable: canMessage(t),
+      hasExchange: hasExchange(t),
       status: t.status,
       selected: t.selected,
       phoneShared: Boolean(phoneShare.get(t.id, req.user.id)),
       accepted: Boolean(t.accepted),
       customerAccepted: t.selected === t.id && t.status !== "open",
+      ...(req.user.id === t.customer && {
+        canReviewProfessional:
+          t.status === "completed" &&
+          t.selected === t.id &&
+          !db.prepare("SELECT 1 FROM work_reviews WHERE work=?").get(t.work),
+      }),
       ...(req.user.id === t.professional && {
         canRateCustomer:
           t.status === "completed" &&
@@ -635,6 +668,8 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
         (t.selected && t.selected !== t.id)
       )
         return fail(res, 409, "این درخواست قابل پذیرش نیست.");
+      if (t.status === "open" && !hasExchange(t))
+        return fail(res, 409, "اول مشتری و متخصص هرکدام یک پیام بفرستند.");
       const profile = db
         .prepare(
           "SELECT specialties FROM professional_profiles WHERE user_id=?",
@@ -648,10 +683,10 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
         db.prepare("UPDATE work_conversations SET accepted=1 WHERE id=?").run(
           t.id,
         );
-        if (t.selected === t.id)
-          db.prepare("UPDATE work_requests SET status='hired' WHERE id=?").run(
-            t.work,
-          );
+        if (t.selected === t.id && t.status === "awaiting_acceptance")
+          db.prepare(
+            "UPDATE work_requests SET status='hired' WHERE id=? AND selected=? AND status='awaiting_acceptance'",
+          ).run(t.work, t.id);
         db.exec("COMMIT");
       } catch (e) {
         db.exec("ROLLBACK");
@@ -704,26 +739,27 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
       typeof conversation === "string"
     ) {
       const t = thread.get(conversation, req.user.id);
-      if (
-        !t ||
-        t.work !== w.id ||
-        !db
-          .prepare("SELECT 1 FROM work_messages WHERE thread=? AND sender=?")
-          .get(t.id, t.professional)
-      )
-        return fail(res, 400, "ابتدا پاسخ متخصص را در گفتگو دریافت کنید.");
-      state = t.accepted ? "hired" : "awaiting_acceptance";
+      if (!t || t.work !== w.id || !hasExchange(t))
+        return fail(res, 400, "ابتدا مشتری و متخصص در گفتگو پیام بفرستند.");
+      if (!t.accepted)
+        return fail(res, 409, "ابتدا متخصص آمادگی خود را در گفتگو اعلام کند.");
+      state = "hired";
       selected = t.id;
-    } else if (action === "complete" && w.status === "awaiting_confirmation")
+    } else if (
+      action === "complete" &&
+      ["hired", "awaiting_confirmation"].includes(w.status)
+    )
       state = "completed";
     else if (action === "cancel" && activeStates.includes(w.status))
       state = "closed";
     else return fail(res, 409, "تغییر وضعیت این درخواست ممکن نیست.");
-    db.prepare("UPDATE work_requests SET status=?,selected=? WHERE id=?").run(
-      state,
-      selected,
-      w.id,
-    );
+    const changed = db
+      .prepare(
+        "UPDATE work_requests SET status=?,selected=? WHERE id=? AND status=?",
+      )
+      .run(state, selected, w.id, w.status);
+    if (!changed.changes)
+      return fail(res, 409, "وضعیت درخواست تغییر کرده است. دوباره بررسی کنید.");
     for (const { id } of db
       .prepare("SELECT id FROM work_conversations WHERE work=?")
       .all(w.id))
@@ -811,12 +847,19 @@ export function installWorkspace(app, db, auth, activeServices, serviceName) {
       .get(person.id, person.id);
     res.json({
       id: person.id,
+      avatarUrl: identity.portraitUrl(person.id),
       name: person.name,
-      city: person.city,
+      city: serviceCity,
       bio: person.bio,
       experience: person.experience,
-      verified: false,
+      verified: identity.verification(person.id) === "approved",
       specialties: specialties.map(serviceName),
+      completedServices: completedServices
+        .all(person.id, person.id)
+        .map(({ service, count }) => ({
+          name: serviceName(service) || "سایر خدمات",
+          count,
+        })),
       reviews,
       showcase: showcase.all(person.id),
       rates: db

@@ -26,6 +26,10 @@
   --accent: var(--brand);
   --accent-dark: #0b2d46;
   --accent-pale: var(--gold-wash);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --control-transition:
+    color 180ms ease, background-color 220ms ease, border-color 200ms ease,
+    box-shadow 240ms var(--ease-out);
 }
 * {
   box-sizing: border-box;
@@ -55,12 +59,13 @@ a {
   color: inherit;
   text-decoration: none;
 }
-a,
-button {
-  transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
+:where(a, button, input, select, textarea, summary),
+.header-search form,
+.date-options > label,
+.slot-options > label,
+.work-area-options label,
+.work-area-check {
+  transition: var(--control-transition);
 }
 img {
   display: block;
@@ -702,10 +707,7 @@ html {
   background: #f3f4f6;
   color: #667280;
   border: 1px solid #eceef2;
-  transition: transform 0.2s;
-}
-.category-shortcuts > a:hover .shortcut-icon {
-  transform: translateY(-4px);
+  transition: transform 240ms var(--ease-out);
 }
 .category-shortcuts strong {
   font-size: 11px;
@@ -803,9 +805,7 @@ html {
   overflow: hidden;
   background: white;
   min-width: 0;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+  transition: var(--control-transition);
 }
 .service-card:hover {
   border-color: #d2d6dd;

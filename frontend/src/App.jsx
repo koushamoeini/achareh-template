@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from "react";
 import Header from "./layout/Header";
-import ThemeToggle from "./layout/ThemeToggle";
 import ActionProgress from "./layout/ActionProgress";
 import Home from "./catalog/Home";
 import Blog from "./catalog/Blog";
 import Catalog from "./catalog/Catalog";
 import Detail from "./catalog/Detail";
-import Checkout from "./orders/Checkout";
-import Orders from "./orders/Orders";
 import Info from "./catalog/Info";
 import Account from "./account/Account";
 import StaffWorkspace from "./admin/StaffWorkspace";
@@ -16,10 +13,11 @@ import { ProfessionalOrders } from "./orders/OrderHistory";
 import { AuthProvider, useAuth } from "./account/Auth";
 import { LocationProvider, useLocation } from "./location/Location";
 import { Brand, Empty, Icon, Loading } from "./shared/ui";
-import { api, signupPath } from "./shared/lib";
+import { api, fa, signupPath } from "./shared/lib";
 import { useSavedServices } from "./catalog/useSavedServices";
 import { seoFor } from "../../shared/seo";
-import { categoryIdForSlug, findService } from "../../shared/service-routes";
+import { findService, launchCatalog } from "../../shared/service-routes";
+import { siteHref, siteRoute } from "../../shared/site-routes";
 import "./styles/style.css";
 import "./styles/theme.css";
 import "./styles/marketplace.css";
@@ -33,30 +31,61 @@ import "./styles/readability.css";
 import "./styles/colorful.css";
 import "./styles/specialty-illustrations.css";
 import "./styles/interface-polish.css";
+import "./styles/home-polish.css";
+import "./styles/footer.css";
 function AppShell({
   initialCatalog = null,
   initialBlog,
   initialRoute = "/",
   initialSiteUrl = "http://127.0.0.1:3001",
   initialIndexable = false,
+  publicProfile,
+  cityProfiles,
 }) {
   const [catalog, setCatalog] = useState(initialCatalog),
     [error, setError] = useState(""),
     [route, setRoute] = useState(initialRoute);
-  const { city, setCity } = useLocation();
+  const { city } = useLocation();
   const { user, loading: authLoading } = useAuth();
   const staff = user?.admin || user?.support;
   const savedServices = useSavedServices(staff ? null : user?.id);
   const professional = user?.role === "professional";
-  const [path, search = ""] = route.split("?"),
-    params = new URLSearchParams(search),
-    [page, id, extra] = path.split("/").filter(Boolean);
+  const resolved = siteRoute(route, catalog);
+  const params = new URLSearchParams(resolved.query);
+  const { type, id } = resolved;
+  const page = ({
+    home: undefined, category: "services", search: "services",
+    panel: "account", pro: "professional", request: "account", cityService: "service",
+    service: "service", login: params.get("role") === "professional" ? "professional" : "account",
+    register: params.get("role") === "professional" ? "professional" : "account",
+    faq: "help", missing: "not-found",
+  })[type] ?? (type === "home" ? undefined : type);
+  if (resolved.tab) params.set("tab", resolved.tab);
+  if (type === "login" || type === "register") params.set("mode", type);
+  if (type === "request" && resolved.path !== "/request/") {
+    const service = resolved.service;
+    if (service) params.set("service", service.id);
+  }
   const supportPage = page === "support" && !id;
+  const serviceHistory = professional ? "/orders" : "/account?tab=history";
+  const legacyCustomerPath =
+    page === "booking"
+      ? `/account?tab=requests&service=${encodeURIComponent(id || "")}`
+      : page === "payment-result" || (page === "orders" && !professional)
+        ? serviceHistory
+        : "";
   const guestSignup = !authLoading && !user && (
-    ["booking", "orders", "saved"].includes(page) || supportPage ||
+    page === "saved" || supportPage ||
     (page === "account" && ["requests", "conversations"].includes(params.get("tab")) &&
       !params.has("mode"))
   );
+  useEffect(() => {
+    if (!authLoading && legacyCustomerPath) {
+      const destination = siteHref(legacyCustomerPath);
+      window.history.replaceState({}, "", destination);
+      setRoute(destination);
+    }
+  }, [authLoading, legacyCustomerPath]);
   useEffect(() => {
     if (guestSignup) {
       const destination = signupPath(route);
@@ -72,7 +101,7 @@ function AppShell({
   const load = () => {
     setError("");
     api("/services")
-      .then(setCatalog)
+      .then((data) => setCatalog(launchCatalog(data)))
       .catch(() => setError("خدمات دریافت نشد. اتصال به سرور را بررسی کنید."));
   };
   useEffect(() => {
@@ -103,12 +132,13 @@ function AppShell({
         href.startsWith("//") ||
         href.startsWith("/api/") ||
         href.startsWith("/assets/") ||
-        /^\/blog(?:[/?]|$)/.test(href) ||
-        /^\/blog(?:\/|$)/.test(window.location.pathname)
+        /^\/(?:blog|pros)(?:[/?]|$)/.test(href) ||
+        /^\/(?:blog|pros)(?:\/|$)/.test(window.location.pathname) ||
+        /^\/services\/[^/]+\/[^/]+\//.test(href)
       )
         return;
       e.preventDefault();
-      window.history.pushState({}, "", href);
+      window.history.pushState({}, "", siteHref(href));
       change();
     };
     if (window.location.hash.startsWith("#/")) {
@@ -129,6 +159,8 @@ function AppShell({
       indexable: initialIndexable,
       catalog,
       post: page === "blog" && id ? initialBlog : null,
+      publicProfile,
+      cityProfiles,
     });
     document.title = meta.title;
     const setMeta = (name, content, property = false) => {
@@ -163,8 +195,8 @@ function AppShell({
     const structured = document.getElementById("structured-data");
     if (structured) structured.textContent = JSON.stringify(meta.schema);
   }, [route, initialSiteUrl, initialIndexable, catalog, initialBlog, page, id]);
-  if (staff || page === "admin") return <StaffWorkspace route={route} />;
-  if (guestSignup) return <Loading />;
+  if (staff || page === "admin") return <StaffWorkspace route={route.split("?")[0].replace(/\/$/, "")} />;
+  if (guestSignup || legacyCustomerPath) return <Loading />;
   const shared = {
     catalog,
     city,
@@ -188,41 +220,35 @@ function AppShell({
   else if (page === "saved" && !savedServices.ready && !savedServices.error) {
     content = <Loading />;
   } else if (page === "services" || page === "saved") {
-    const category =
-      page === "services" && id
-        ? categoryIdForSlug(catalog.categories, id)
-        : null;
-    if (category) params.set("category", category);
-    content =
-      page === "services" && id && (!category || extra) ? (
-        <Info page="not-found" />
-      ) : (
-        <Catalog {...shared} params={params} saved={page === "saved"} />
-      );
+    if (resolved.category) params.set("category", resolved.category);
+    content = <Catalog {...shared} params={params} saved={page === "saved"} />;
   } else if (page === "service")
     content = (
-      <Detail {...shared} service={findService(catalog.services, id)} />
-    );
-  else if (page === "booking")
-    content = (
-      <Checkout
-        key={id}
+      <Detail
         {...shared}
-        setCity={setCity}
-        service={catalog.services.find((s) => s.id === id)}
+        service={findService(catalog.services, resolved.service?.id)}
+        cityPage={type === "cityService" ? catalog.activeCities?.[resolved.city] : null}
+        cityProfiles={cityProfiles}
       />
+    );
+  else if (page === "pros" && publicProfile)
+    content = (
+      <article className="container page-content info-page">
+        {publicProfile.avatarUrl && <img className="specialist-avatar" src={publicProfile.avatarUrl} alt="" />}
+        <h1>{publicProfile.name}</h1>
+        <p>{publicProfile.city}</p>
+        {publicProfile.bio && <p>{publicProfile.bio}</p>}
+        {publicProfile.rating?.count > 0 && <p>
+          امتیاز {fa(Number(publicProfile.rating.average.toFixed(1)))} از ۵ ({fa(publicProfile.rating.count)} نظر)
+        </p>}
+        <h2>تخصص‌ها</h2>
+        <ul>{catalog.services.filter((service) => publicProfile.specialties.includes(service.id))
+          .map((service) => <li key={service.id}><a href={siteHref(`/services/${service.slug}/`)}>{service.name}</a></li>)}</ul>
+      </article>
     );
   else if (page === "orders" && authLoading) content = <Loading />;
   else if (page === "orders" && professional)
     content = <ProfessionalOrders key={user.id} userId={user.id} />;
-  else if (page === "orders" || page === "payment-result")
-    content = (
-      <Orders
-        key={`${route}:${user?.id || "guest"}`}
-        params={params}
-        result={page === "payment-result"}
-      />
-    );
   else if (page === "account" || page === "professional" || (supportPage && user)) {
     const role =
       page === "professional" || (supportPage && professional)
@@ -240,7 +266,7 @@ function AppShell({
   else
     content = (
       <Info
-        page={(page === "guide" ? extra : id) ? "not-found" : page}
+        page={page}
         id={id}
       />
     );
@@ -269,22 +295,11 @@ function AppShell({
       </main>
       {!dashboardPage && (
         <footer className="site-footer">
-          <div className="container footer-top">
-            <Brand />
-            <button
-              className="button secondary back-top"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            >
-              بازگشت به بالا
-              <Icon name="ArrowUp" size={16} />
-            </button>
-          </div>
           <div className="container footer-grid">
             <div className="footer-about">
-              <h2>کارهای خانه، کمی ساده‌تر.</h2>
+              <Brand />
               <p>
-                خدمت مورد نیازتان را پیدا کنید، هزینه و شرایط را ببینید و زمان
-                مناسب‌تان را انتخاب کنید.
+                خدمات منزل و تعمیرات را پیدا کنید و برای هماهنگی با متخصص درخواست بفرستید.
               </p>
               <span className="footer-demo">
                 پروژه نمونه‌کار؛ خدمات و پرداخت آزمایشی
@@ -305,26 +320,26 @@ function AppShell({
                 <small>لینک شبکه‌های اجتماعی به‌زودی اضافه می‌شود.</small>
               </div>
             </div>
-            <div>
-              <h3>خانه‌یار</h3>
-              <a href="/about">درباره ما</a>
-              <a href="/help">راهنمای سفارش</a>
-              <a href="/blog">مجله خانه‌یار</a>
-              <a href="/terms">شرایط و حریم خصوصی</a>
+            <div className="footer-links">
+              <h3>درباره سایت</h3>
+              <a href="/about/">درباره ما</a>
+              <a href="/faq/">راهنمای سفارش</a>
+              <a href="/blog/">مجله همه فن حریف</a>
+              <a href="/contact/">تماس با ما</a>
             </div>
-            <div>
+            <div className="footer-links">
               <h3>دسترسی سریع</h3>
-              <a href="/services">همه خدمات</a>
-              <a href="/orders">سفارش‌های من</a>
+              <a href="/category/">همه خدمات</a>
+              <a href={serviceHistory}>{professional ? "سفارش‌های من" : "سوابق خدمات"}</a>
               {user && <a href="/saved">خدمات ذخیره‌شده</a>}
-              <a href="/professional">ورود و ثبت‌نام متخصص</a>
+              <a href="/login/?role=professional">ورود متخصص</a>
               {user && <a href="/support">پشتیبانی</a>}
               {user?.admin && <a href="/admin">مدیریت سایت</a>}
               {(user?.admin || user?.support) && (
                 <a href="/admin/support">صندوق پشتیبانی</a>
               )}
             </div>
-            <div className="footer-payment">
+            {professional && <div className="footer-payment">
               <h3>پرداخت آزمایشی</h3>
               <div>
                 <span className="zarinpal-mark">Z</span>
@@ -335,14 +350,25 @@ function AppShell({
               <p>
                 بدون برداشت وجه واقعی.
                 <br />
-                اطلاعات کارت در خانه‌یار دریافت نمی‌شود.
+                اطلاعات کارت در همه فن حریف دریافت نمی‌شود.
               </p>
-            </div>
+            </div>}
           </div>
           <div className="container footer-bottom">
-            <span>خانه‌یار · نمونه‌کار مستقل بازار خدمات منزل</span>
-            {!user && <ThemeToggle labeled />}
-            <span>طراحی و توسعه برای وب فارسی</span>
+            <nav aria-label="شرایط و حریم خصوصی">
+              <a href="/terms/">شرایط استفاده</a>
+              <a href="/privacy/">حریم خصوصی</a>
+            </nav>
+            <button
+              type="button"
+              className="button secondary back-top"
+              onClick={() => window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+              })}
+            >
+              <Icon name="ArrowUp" size={16} /> بازگشت به بالا
+            </button>
           </div>
         </footer>
       )}
@@ -351,7 +377,7 @@ function AppShell({
           {[
             ["/", "House", "خانه"],
             ["/services", "LayoutGrid", "خدمات"],
-            ["/orders", "ClipboardList", "سفارش‌ها"],
+            [serviceHistory, "ClipboardList", professional ? "سفارش‌ها" : "سوابق خدمات"],
             ...(user ? [["/saved", "Bookmark", "ذخیره‌ها"]] : []),
             [
               professional ? "/professional" : "/account",
@@ -361,7 +387,7 @@ function AppShell({
           ].map(([href, icon, label]) => (
             <a
               className={
-                (href === "/" ? !page : path.startsWith(href)) ? "active" : ""
+                (href === "/" ? !page : resolved.path.startsWith(siteHref(href).split("?")[0])) ? "active" : ""
               }
               href={href}
               key={href}

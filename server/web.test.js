@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createApp } from "./app.js";
-import { categories, services } from "./catalog.js";
+import { categories, services } from "./catalog/catalog.js";
 import { seoFor } from "../shared/seo.js";
-import servicePhotos from "./service-photos.json" with { type: "json" };
+import { launchCatalog } from "../shared/service-routes.js";
+import servicePhotos from "./catalog/service-photos.json" with { type: "json" };
 import { attachWeb } from "./web.js";
 import { render } from "../dist/server/entry-server.js";
 async function setup(t, indexable = true, googleVerification) {
@@ -32,7 +33,7 @@ test("public crawl entry points render canonical metadata and valid internal lin
   const options = {
     siteUrl: base,
     indexable: true,
-    catalog: { categories, services },
+    catalog: launchCatalog({ categories, services }),
   };
   const sitemap = await (await request("/sitemap.xml")).text();
   for (const [, location] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
@@ -43,17 +44,17 @@ test("public crawl entry points render canonical metadata and valid internal lin
   }
   for (const path of [
     "/",
-    "/services",
-    "/services/building?page=2",
-    "/service/plumbing",
-    "/guide/clean",
+    "/category/",
+    "/category/building/?page=2",
+    "/services/faucet-installation-repair/",
+    "/faq/",
   ]) {
     const page = await request(path);
     assert.equal(page.status, 200, path);
     const html = await page.text();
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, path);
     assert.ok(
-      html.includes(`<link rel="canonical" href="${base + path}">`),
+      html.includes(`<link rel="canonical" href="${base + path.split("?")[0]}">`),
       path,
     );
     assert.equal(
@@ -69,36 +70,40 @@ test("public crawl entry points render canonical metadata and valid internal lin
       assert.equal(seoFor(link, options).status, 200, `${path} → ${link}`);
     }
     if (path === "/") {
-      assert.match(html, /\/images\/home-services-v2\/hero-finished-v3\.webp/);
+      const hero = "/images/home-services-v2/blue-orange-hero-repair.webp";
+      assert.ok(html.includes(`<img src="${hero}"`));
+      const image = await request(hero);
+      assert.equal(image.status, 200);
+      assert.match(image.headers.get("content-type"), /image\/webp/);
       assert.doesNotMatch(
         html,
-        /\/images\/home-services-v2\/hero-clean-v2\.webp/,
+        /\/images\/home-services-v2\/blue-orange-hero-(cleaning|painting|computer)\.webp/,
       );
     }
   }
   assert.equal(
-    (await request("/services/building?page=999")).headers.get("x-robots-tag"),
+    (await request("/category/building/?page=999")).headers.get("x-robots-tag"),
     "noindex,follow",
   );
   assert.equal((await request("/help/missing")).status, 404);
 });
 test("production HTML contains plumbing content, clean links, canonical and honest JSON-LD without JavaScript", async (t) => {
   const request = await setup(t);
-  const r = await request("/service/plumbing");
+  const r = await request("/services/faucet-installation-repair/");
   assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /<title>تعمیر لوله‌کشی و رفع نشتی آب/);
-  assert.match(html, /تعمیر اتصالات قابل دسترس/);
-  assert.match(html, /تعمیر لوله‌کشی، رفع نشتی آب/);
-  assert.match(html, /href="\/account\?tab=requests&amp;service=plumbing"/);
+  assert.match(html, /<title>قیمت و راهنمای نصب و تعمیر شیر آلات/);
+  assert.match(html, /هزینه تعمیر لوله‌کشی/);
+  assert.match(html, /نصب و تعمیر شیر آلات/);
+  assert.match(html, /href="\/request\/faucet-installation-repair\/"/);
   assert.doesNotMatch(html, /href="#\//);
   assert.match(
     html,
-    /<link rel="canonical" href="https:\/\/kmoeini.ir\/service\/plumbing"/,
+    /<link rel="canonical" href="https:\/\/kmoeini.ir\/services\/faucet-installation-repair\/"/,
   );
   assert.equal((html.match(/name="description"/g) || []).length, 1);
   assert.equal((html.match(/name="robots"/g) || []).length, 1);
-  assert.match(html, /name="robots" content="index,follow"/);
+  assert.match(html, /name="robots" content="noindex,follow"/);
   const schema = JSON.parse(
     html.match(/id="structured-data"[^>]*>([\s\S]*?)<\/script>/)[1],
   );
@@ -149,11 +154,11 @@ test("each retained catalog photo serves its own credited JPEG", async (t) => {
     files.add(digest);
   }
   assert.equal(files.size, 107);
-  const html = await (await request("/service/plumbing")).text();
+  const html = await (await request("/services/faucet-installation-repair/")).text();
   assert.match(html, /illustration-a10/);
   assert.match(
     html,
-    /property="og:image" content="https:\/\/kmoeini\.ir\/images\/services\/plumbing\.jpg"/,
+    /property="og:image" content="https:\/\/kmoeini\.ir\/images\/home-services-v2\/marketplace-social-preview\.webp"/,
   );
 });
 test("all specialty artwork sheets are compressed, cacheable and served as WebP", async (t) => {
@@ -171,31 +176,23 @@ test("all specialty artwork sheets are compressed, cacheable and served as WebP"
     hashes.add(createHash("sha256").update(bytes).digest("hex"));
   }
   assert.equal(hashes.size, 53);
-  const html = await (await request("/services")).text();
+  const html = await (await request("/category/")).text();
   assert.match(html, /catalog-specialty-\d\d-v1\.webp/);
   assert.match(html, /loading="lazy"/);
 });
 test("sitemap uses the fixed domain, excludes private routes; unknown routes really return 404", async (t) => {
   const request = await setup(t);
   const sitemap = await (await request("/sitemap.xml")).text();
-  assert.match(sitemap, /https:\/\/kmoeini.ir\/service\/plumbing/);
-  assert.match(sitemap, /\/service\/decor-61a95b9e73/);
+  assert.match(sitemap, /https:\/\/kmoeini.ir\/category\/facilities\//);
+  assert.doesNotMatch(sitemap, /\/services\//);
   assert.doesNotMatch(sitemap, /\/(admin|support)</);
-  for (const path of ["/admin", "/admin/support", "/support"]) {
+  for (const path of ["/admin/", "/admin/support/", "/support/"]) {
     const response = await request(path);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("x-robots-tag"), "noindex,nofollow");
     assert.match(response.headers.get("cache-control"), /no-store/);
   }
   assert.doesNotMatch(sitemap, /\/orders|\/booking\/|\/payment-result|\/saved/);
-  assert.equal(
-    [
-      ...sitemap.matchAll(
-        /<loc>https:\/\/kmoeini.ir\/services\/[a-z-]+<\/loc>/g,
-      ),
-    ].length,
-    87,
-  );
   assert.doesNotMatch(sitemap, /category=/);
   assert.equal((await request("/does-not-exist")).status, 404);
   assert.equal((await request("/service/unknown")).status, 404);
@@ -205,92 +202,69 @@ test("sitemap uses the fixed domain, excludes private routes; unknown routes rea
   const robots = await (await request("/robots.txt")).text();
   assert.match(robots, /Sitemap: https:\/\/kmoeini.ir\/sitemap.xml/);
 });
-test("all service categories use canonical paths and old filter links keep their search", async (t) => {
+test("the launch URL map separates categories, services, cities and search", async (t) => {
   const request = await setup(t);
-  for (const [path, service] of [
-    ["building-systems", "plumbing"],
-    ["cleaning", "home-clean"],
-    ["appliance-repair", "washer"],
+  for (const [before, after] of [
+    ["/services/building-systems", "/category/facilities/building-facilities/"],
+    ["/service/plumbing", "/services/faucet-installation-repair/"],
+    ["/service/building-painting", "/services/building-painting/"],
+    ["/services/logo-design/tehran/", "/services/logo-design/"],
+    ["/services/refrigerator-repair", "/services/refrigerator-repair/"],
   ]) {
-    const r = await request("/services/" + path);
-    assert.equal(r.status, 200);
-    assert.equal(r.headers.get("X-Robots-Tag"), "index,follow");
-    const html = await r.text();
-    assert.ok(
-      html.includes(
-        'rel="canonical" href="https://kmoeini.ir/services/' + path + '"',
-      ),
-    );
-    assert.ok(html.includes('href="/service/' + service + '"'));
-    assert.match(html, /"@type":"CollectionPage"/);
+    const response = await request(before);
+    assert.equal(response.status, 301, before);
+    assert.equal(response.headers.get("location"), after);
+    assert.equal((await request(after)).status, 200);
   }
-  const legacy = await request("/services?category=install&q=pipe&nearby=1");
-  assert.equal(legacy.status, 301);
-  assert.equal(
-    legacy.headers.get("location"),
-    "/services/plumbing?q=pipe&nearby=1",
-  );
-  const filtered = await request(legacy.headers.get("location"));
-  assert.equal(filtered.headers.get("X-Robots-Tag"), "noindex,follow");
-  assert.equal((await request("/services/missing")).status, 404);
-  const removed = await request("/service/building-painting");
-  assert.equal(removed.headers.get("location"), "/service/decor-61a95b9e73");
-  assert.equal(
-    (await request("/service/decor-61a95b9e73")).headers.get("X-Robots-Tag"),
-    "index,follow",
-  );
+  for (const path of [
+    "/services/refrigerator-repair/karaj/",
+    "/services/ambulance-service/",
+    "/category/repair/house-painting/",
+  ]) assert.equal((await request(path)).status, 404, path);
+
+  const search = await request("/services?category=install&q=pipe&nearby=1");
+  assert.equal(search.status, 301);
+  const target = new URL(search.headers.get("location"), "https://kmoeini.ir");
+  assert.equal(target.pathname, "/search/");
+  assert.equal(target.searchParams.get("q"), "pipe");
+  assert.equal(target.searchParams.get("category"), "install");
+  assert.equal((await request(target.pathname + target.search)).headers.get("x-robots-tag"), "noindex,follow");
   const home = await (await request("/")).text();
-  assert.match(home, /property="og:site_name"/);
-  assert.match(home, /rel="icon"[^>]+khaneyar-mark/);
-  assert.match(home, /href="\/service\/plumbing"/);
-  assert.match(
-    home,
-    /href="\/services\/automotive"[^>]*>[\s\S]*?<strong>تعمیرات خودرو<\/strong>/,
-  );
-  const automotive = await request("/services/automotive");
-  assert.equal(automotive.status, 200);
-  const automotivePage = await automotive.text();
-  assert.match(automotivePage, /<h1>تعمیرات خودرو<\/h1>/);
-  assert.match(
-    automotivePage,
-    /<link rel="canonical" href="https:\/\/kmoeini\.ir\/services\/automotive"/,
-  );
+  assert.match(home, /rel="icon"[^>]+hame-fan-harif-mark/);
+  assert.match(home, /همه فن حریف/);
 });
-test("the Word catalog paginates service cards and keeps empty subcategories navigable", async (t) => {
+test("the launch catalog paginates one canonical category and removes retired categories", async (t) => {
   const request = await setup(t);
-  const first = await (await request("/services/building")).text();
-  const second = await (await request("/services/building?page=2")).text();
+  const first = await (await request("/category/building/")).text();
+  const second = await (await request("/category/building/?page=2")).text();
   assert.equal((first.match(/class="service-card"/g) || []).length, 24);
   assert.equal((second.match(/class="service-card"/g) || []).length, 24);
-  assert.match(first, /href="\/services\/building\?page=2"/);
-  assert.match(first, /href="\/services\/painting"/);
-  const empty = await request("/services/tutoring");
-  assert.equal(empty.status, 200);
-  assert.equal(empty.headers.get("X-Robots-Tag"), "noindex,follow");
-  assert.match(await empty.text(), /فهرست خدمات این زیرگروه در حال تکمیل است/);
+  assert.match(first, /href="\/category\/building\/\?page=2"/);
+  assert.match(first, /href="\/category\/building\/house-painting\/"/);
+  assert.equal((await request("/services/tutoring")).status, 404);
 });
 test("staging, search and private pages cannot be indexed; query strings cannot inject scripts", async (t) => {
   const request = await setup(t);
   for (const path of [
-    "/orders",
-    "/admin",
-    "/saved",
-    "/booking/plumbing",
-    "/payment-result",
-    "/services?q=plumbing",
+    "/orders/",
+    "/admin/",
+    "/saved/",
+    "/request/faucet-installation-repair/",
+    "/payment-result/",
+    "/search/?q=plumbing",
   ]) {
     const r = await request(path);
     assert.match(r.headers.get("x-robots-tag"), /noindex/);
   }
   const injection = await (
     await request(
-      "/services?q=" + encodeURIComponent("</h1><script>alert(1)</script>"),
+      "/search/?q=" + encodeURIComponent("</h1><script>alert(1)</script>"),
     )
   ).text();
   assert.doesNotMatch(injection, /<script>alert\(1\)<\/script>/);
   const preview = await setup(t, false);
   assert.match(
-    (await preview("/service/plumbing")).headers.get("x-robots-tag"),
+    (await preview("/services/faucet-installation-repair/")).headers.get("x-robots-tag"),
     /noindex/,
   );
   assert.doesNotMatch(await (await preview("/sitemap.xml")).text(), /<loc>/);

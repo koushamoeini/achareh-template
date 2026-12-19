@@ -7,7 +7,48 @@ const empty = {
   category: "",
   subcategory: "",
   active: true,
+  slug: "",
+  service_area: "local",
+  general_indexable: false,
+  city_indexable: false,
 };
+
+function PriceRange({ title, value, onChange }) {
+  function change(field, input) {
+    const updated = {
+      ...(value || {}),
+      [field]: input === "" ? null : Number(input),
+    };
+    onChange(updated.min == null && updated.max == null ? null : updated);
+  }
+  return (
+    <fieldset className="workspace-pair">
+      <legend>{title}</legend>
+      <label>
+        از (تومان)
+        <input
+          type="number"
+          min="1"
+          max="1000000000"
+          required={value?.max != null}
+          value={value?.min ?? ""}
+          onChange={(event) => change("min", event.target.value)}
+        />
+      </label>
+      <label>
+        تا (تومان)
+        <input
+          type="number"
+          min={value?.min || 1}
+          max="1000000000"
+          required={value?.min != null}
+          value={value?.max ?? ""}
+          onChange={(event) => change("max", event.target.value)}
+        />
+      </label>
+    </fieldset>
+  );
+}
 
 export default function ServiceManager() {
   const [catalog, setCatalog] = useState(null);
@@ -133,7 +174,6 @@ export default function ServiceManager() {
                   گروه
                   <select
                     required
-                    disabled={Boolean(draft.id)}
                     value={draft.category}
                     onChange={(event) =>
                       update({ category: event.target.value, subcategory: "" })
@@ -151,7 +191,6 @@ export default function ServiceManager() {
                   زیرگروه
                   <select
                     required
-                    disabled={Boolean(draft.id)}
                     value={draft.subcategory}
                     onChange={(event) =>
                       update({ subcategory: event.target.value })
@@ -167,6 +206,35 @@ export default function ServiceManager() {
                 </label>
               </div>
               <label>
+                اسلاگ خدمت
+                <input
+                  dir="ltr"
+                  required
+                  maxLength={100}
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  value={draft.slug}
+                  onChange={(event) => update({ slug: event.target.value })}
+                />
+                {draft.id && (
+                  <small>
+                    با تغییر اسلاگ، آدرس قبلی به آدرس جدید منتقل می‌شود.
+                  </small>
+                )}
+              </label>
+              <label>
+                نوع ارائه
+                <select
+                  disabled={Boolean(draft.id)}
+                  value={draft.service_area}
+                  onChange={(event) =>
+                    update({ service_area: event.target.value })
+                  }
+                >
+                  <option value="local">محلی</option>
+                  <option value="national">سراسری</option>
+                </select>
+              </label>
+              <label>
                 توضیح کوتاه
                 <textarea
                   maxLength={500}
@@ -174,6 +242,40 @@ export default function ServiceManager() {
                   onChange={(event) => update({ summary: event.target.value })}
                 />
               </label>
+              <label className="staff-service-active">
+                <input
+                  type="checkbox"
+                  checked={Boolean(draft.general_indexable)}
+                  onChange={(event) =>
+                    update({ general_indexable: event.target.checked })
+                  }
+                />
+                محتوای صفحه راهنما برای ایندکس تأیید شده است
+              </label>
+              <PriceRange
+                title="بازه قیمت عمومی"
+                value={draft.public_price}
+                onChange={(public_price) => update({ public_price })}
+              />
+              {draft.service_area === "local" && (
+                <PriceRange
+                  title="بازه قیمت تهران"
+                  value={draft.tehran_price}
+                  onChange={(tehran_price) => update({ tehran_price })}
+                />
+              )}
+              {draft.service_area === "local" && (
+                <label className="staff-service-active">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.city_indexable)}
+                    onChange={(event) =>
+                      update({ city_indexable: event.target.checked })
+                    }
+                  />
+                  محتوای صفحه تهران برای ایندکس تأیید شده است
+                </label>
+              )}
               <label className="staff-service-active">
                 <input
                   type="checkbox"

@@ -1,16 +1,25 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useAuth } from "./Auth";
 import { api, digits, navigate } from "../shared/lib";
 import { Breadcrumb, Icon, Loading } from "../shared/ui";
 import ProfessionalPanel from "./ProfessionalPanel";
 import CustomerPanel from "./CustomerPanel";
+import { siteHref, siteRoute } from "../../../shared/site-routes";
 export function safeNext(value) {
   return typeof value === "string" &&
-    /^\/(?:account|booking\/[a-z0-9-]+|orders|saved|support|admin(?:\/(?:orders|identity|ads|support))?)(?:\?[^#]*)?$/.test(
-      value,
-    )
-    ? value
-    : "/account";
+    /^\/(?!\/)[a-z0-9/-]+(?:\?[^#]*)?$/.test(value) &&
+    ([
+      "panel",
+      "request",
+      "orders",
+      "saved",
+      "support",
+      "admin",
+      "blog",
+    ].includes(siteRoute(value).type) ||
+      /^\/request\/[a-z0-9-]+\/(?:\?|$)/.test(value))
+    ? siteHref(value)
+    : "/panel/";
 }
 export default function Account({
   params = new URLSearchParams(),
@@ -33,17 +42,40 @@ export default function Account({
     [error, setError] = useState(""),
     [show, setShow] = useState(false);
   const [challenge, setChallenge] = useState(null);
+  const phoneField = useRef(null);
   const next = safeNext(params.get("next"));
   const adminLogin = next?.split("?")[0].split("/")[1] === "admin";
-  const mode = adminLogin ? "login" : selectedMode ??
-    (params.get("mode") === "register" ? "register" : "login");
+  const mode = adminLogin
+    ? "login"
+    : (selectedMode ??
+      (params.get("mode") === "register" ? "register" : "login"));
   const professional = role === "professional";
+  function authPath(targetMode, targetRole) {
+    const query = new URLSearchParams();
+    if (targetRole === "professional") query.set("role", targetRole);
+    if (params.get("next")) query.set("next", next);
+    return `/${targetMode}/${query.size ? `?${query}` : ""}`;
+  }
+  function switchMode(targetMode) {
+    setMode(targetMode);
+    setChallenge(null);
+    setError("");
+    navigate(authPath(targetMode, role));
+  }
   const customerSignup = mode === "register" && !professional;
   const specialistSignup =
     mode === "register" && professional && specialistSignupSandbox;
   const smsConfirmed = Boolean(challenge?.confirmedCode);
+  const nationalConfirmed = Boolean(challenge?.nationalConfirmed);
   const useSms =
     smsSandbox || (customerSignup && customerSignupSandbox) || specialistSignup;
+  const showOwnershipNotice = mode === "register" && professional;
+  function changePhone() {
+    setChallenge(null);
+    setError("");
+    phoneField.current?.focus();
+    phoneField.current?.select();
+  }
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -80,8 +112,19 @@ export default function Account({
         setChallenge({ ...challenge, confirmedCode: smsCode });
         return;
       }
-      if (mode !== "register" || customerSignup || specialistSignup)
-        delete data.nationalId;
+      if (specialistSignup && !nationalConfirmed) {
+        await api("/auth/sms/confirm-national-id", {
+          method: "POST",
+          body: JSON.stringify({
+            phone: data.phone,
+            challengeId: challenge.challengeId,
+            nationalId: digits(data.nationalId),
+          }),
+        });
+        setChallenge({ ...challenge, nationalConfirmed: true });
+        return;
+      }
+      if (mode !== "register" || customerSignup) delete data.nationalId;
       else data.nationalId = digits(data.nationalId || "");
       if (useSms) data.challengeId = challenge.challengeId;
       if (useSms)
@@ -98,6 +141,10 @@ export default function Account({
               ? "&service=" + encodeURIComponent(params.get("service"))
               : "")
           : next;
+      if (siteRoute(next).type === "blog") {
+        window.location.assign(next);
+        return;
+      }
       const conversations = new URLSearchParams({ tab: "conversations" });
       if (params.get("thread"))
         conversations.set("thread", params.get("thread"));
@@ -187,11 +234,11 @@ export default function Account({
             src={
               !professional
                 ? mode === "register"
-                  ? "/images/illustrations/customer-signup-photo.webp"
-                  : "/images/illustrations/customer-login-photo.webp"
+                  ? "/images/illustrations/customer-signup-photo-v2.webp"
+                  : "/images/illustrations/customer-login-photo-v2.webp"
                 : mode === "register"
-                  ? "/images/illustrations/specialist-signup-photo.webp"
-                  : "/images/illustrations/specialist-login-photo.webp"
+                  ? "/images/illustrations/specialist-signup-photo-v2.webp"
+                  : "/images/illustrations/specialist-login-photo-v2.webp"
             }
             alt=""
             width={768}
@@ -211,14 +258,14 @@ export default function Account({
                   ? "ثبت‌نام متخصص"
                   : "ورود متخصص"
                 : mode === "register"
-                  ? "ساخت حساب خانه‌یار"
-                  : "ورود به خانه‌یار"}
+                  ? "ساخت حساب همه فن حریف"
+                  : "ورود به همه فن حریف"}
           </h1>
           <p>
             {adminLogin
               ? "با حسابی وارد شوید که دسترسی مدیریت سایت دارد."
               : professional
-                ? "تخصص‌ها و شهر فعالیت خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
+                ? "تخصص‌های خود را در پنل کاری مدیریت کنید. هر شماره موبایل به یک حساب متصل است."
                 : next.startsWith("/booking/")
                   ? "برای ثبت سفارش، ابتدا وارد حساب خود شوید."
                   : "سفارش‌ها و نشانی‌هایتان را در حساب خود نگه دارید."}
@@ -228,13 +275,13 @@ export default function Account({
               <nav className="role-switch" aria-label="نوع حساب">
                 <a
                   aria-current={!professional ? "page" : undefined}
-                  href="/account"
+                  href={authPath(mode, "customer")}
                 >
                   مشتری
                 </a>
                 <a
                   aria-current={professional ? "page" : undefined}
-                  href="/professional"
+                  href={authPath(mode, "professional")}
                 >
                   متخصص
                 </a>
@@ -243,22 +290,14 @@ export default function Account({
                 <button
                   className={mode === "login" ? "active" : ""}
                   disabled={busy}
-                  onClick={() => {
-                    setMode("login");
-                    setChallenge(null);
-                    setError("");
-                  }}
+                  onClick={() => switchMode("login")}
                 >
                   ورود
                 </button>
                 <button
                   className={mode === "register" ? "active" : ""}
                   disabled={busy}
-                  onClick={() => {
-                    setMode("register");
-                    setChallenge(null);
-                    setError("");
-                  }}
+                  onClick={() => switchMode("register")}
                 >
                   ساخت حساب
                 </button>
@@ -266,6 +305,15 @@ export default function Account({
             </>
           )}
           <form onSubmit={submit} key={mode}>
+            {showOwnershipNotice && (
+              <div className="auth-ownership-notice" id="auth-ownership-notice">
+                <Icon name="ShieldCheck" size={20} />
+                <div>
+                  <strong>سیم‌کارت باید به نام خودتان باشد</strong>
+                  <span>کد ملی و شماره موبایل باید متعلق به یک نفر باشند.</span>
+                </div>
+              </div>
+            )}
             {mode === "register" && (
               <div className="form-group">
                 <label htmlFor="account-name">نام</label>
@@ -293,18 +341,46 @@ export default function Account({
               <label htmlFor="account-phone">شماره موبایل</label>
               <input
                 id="account-phone"
+                ref={phoneField}
                 name="phone"
                 type="tel"
                 dir="ltr"
                 inputMode="tel"
                 autoComplete="username"
                 readOnly={!!challenge}
+                className={
+                  specialistSignup && challenge
+                    ? "auth-phone-locked"
+                    : undefined
+                }
+                aria-describedby={
+                  showOwnershipNotice ? "auth-ownership-notice" : undefined
+                }
                 required
                 pattern="[0۰٠][9۹٩][0-9۰-۹٠-٩]{9}"
                 placeholder="09123456789"
               />
+              {specialistSignup && challenge && (
+                <div className="auth-phone-actions">
+                  {smsConfirmed && (
+                    <span role="status">
+                      <Icon name="CheckCircle2" size={15} /> شماره تأیید شد
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={changePhone}
+                    disabled={busy}
+                  >
+                    <Icon name="ArrowRight" size={15} /> بازگشت و تغییر شماره
+                  </button>
+                </div>
+              )}
             </div>
-            {((mode === "register" && professional && !specialistSignup) ||
+            {((mode === "register" &&
+              professional &&
+              (!specialistSignup || smsConfirmed)) ||
               (mode === "login" && smsSandbox)) && (
               <div className="form-group">
                 <label htmlFor="national-id">
@@ -316,7 +392,7 @@ export default function Account({
                   inputMode="numeric"
                   dir="ltr"
                   autoComplete="off"
-                  readOnly={!!challenge}
+                  readOnly={mode === "login" ? !!challenge : nationalConfirmed}
                   required
                   maxLength={10}
                   pattern="[0-9۰-۹٠-٩]{10}"
@@ -328,6 +404,13 @@ export default function Account({
                   <small id="national-id-hint">
                     برای تست، فقط این کد نمونه را وارد کنید:{" "}
                     <bdi>0000000019</bdi>
+                  </small>
+                )}
+                {specialistSignup && (
+                  <small>
+                    کد ملی خودتان را وارد کنید. بین استعلام‌ها ۳۰ ثانیه فاصله و
+                    برای هر شماره حداکثر ۳ تلاش در ۲۴ ساعت وجود دارد.
+                    {nationalConfirmed && " کد ملی در سندباکس تأیید شد."}
                   </small>
                 )}
               </div>
@@ -372,10 +455,7 @@ export default function Account({
                 </span>
               </label>
             )}
-            {specialistSignup && smsConfirmed && (
-              <p role="status">شماره موبایل در سندباکس تأیید شد.</p>
-            )}
-            {useSms && challenge && (
+            {useSms && challenge && (!specialistSignup || !smsConfirmed) && (
               <div className="auth-sms">
                 {!challenge.confirmedCode && (
                   <>
@@ -398,17 +478,16 @@ export default function Account({
                     </div>
                   </>
                 )}
-                <button
-                  className="text-link"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setChallenge(null);
-                    setError("");
-                  }}
-                >
-                  تغییر شماره یا دریافت کد جدید
-                </button>
+                {!specialistSignup && (
+                  <button
+                    className="text-link"
+                    type="button"
+                    disabled={busy}
+                    onClick={changePhone}
+                  >
+                    تغییر شماره یا دریافت کد جدید
+                  </button>
+                )}
               </div>
             )}
             {error && (
@@ -423,9 +502,11 @@ export default function Account({
                   ? "دریافت کد آزمایشی"
                   : specialistSignup && !smsConfirmed
                     ? "تأیید کد پیامک"
-                    : mode === "register"
-                      ? "ساخت حساب و ادامه"
-                      : "ورود و ادامه"}
+                    : specialistSignup && !nationalConfirmed
+                      ? "استعلام آزمایشی کد ملی"
+                      : mode === "register"
+                        ? "ساخت حساب و ادامه"
+                        : "ورود و ادامه"}
               <Icon name="ArrowLeft" size={17} />
             </button>
           </form>

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
-import { createZarinpal } from "./zarinpal.js";
+import { createZarinpal } from "./payments/zarinpal.js";
 import { startTestApp, testAddress } from "./test-support.js";
 
 test("Zarinpal HTTP 401/code -51 is definitive failure; server errors remain unverified", async () => {
@@ -36,8 +36,8 @@ test("Zarinpal HTTP 401/code -51 is definitive failure; server errors remain unv
   );
 });
 
-async function setup(t, gateway) {
-  const { client, db } = await startTestApp(t, { gateway });
+async function setup(t, gateway, legacyBookingPayments = true) {
+  const { client, db } = await startTestApp(t, { gateway, legacyBookingPayments });
   const account = client();
   await account.request("/api/auth/register", {
     name: "کاربر آزمایش",
@@ -66,6 +66,12 @@ async function setup(t, gateway) {
   return { request, book, db };
 }
 const authority = "S00000000000000000000000000000000001";
+test("customer booking payments are disabled in the marketplace", async (t) => {
+  const { request, book, db } = await setup(t, undefined, false);
+  const order = await book();
+  assert.equal((await request(`/api/bookings/${order.id}/payments`, {})).status, 410);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM payments").get().count, 0);
+});
 test("simultaneous payment clicks create only one gateway request", async (t) => {
   let release,
     started,

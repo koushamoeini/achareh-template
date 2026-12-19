@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { serviceName } from "./catalog.js";
+import { serviceName } from "../catalog/catalog.js";
 
 const withName = (row) => ({
   ...row,

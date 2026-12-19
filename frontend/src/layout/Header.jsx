@@ -3,13 +3,10 @@ import { Brand, Icon } from "../shared/ui";
 import { catalogLink, normalize, navigate } from "../shared/lib";
 import { servicePath } from "../../../shared/service-routes";
 import { useAuth } from "../account/Auth";
-import { useLocation } from "../location/Location";
 import AccountControls from "./AccountControls";
 import ThemeToggle from "./ThemeToggle";
 export default function Header({ catalog, route }) {
   const { user, loading, logout } = useAuth();
-  const { city, active: address, openPicker } = useLocation();
-  const addressCity = address?.city || city || "تهران";
   const [open, setOpen] = useState(false),
     [active, setActive] = useState("building"),
     [query, setQuery] = useState(""),
@@ -90,7 +87,7 @@ export default function Header({ catalog, route }) {
               </span>
               {suggestions.length ? (
                 suggestions.map((s) => (
-                  <a key={s.id} href={servicePath(s.id)}>
+                  <a key={s.id} href={servicePath(s)}>
                     <Icon name={s.icon} />
                     <span>{s.name}</span>
                     <Icon name="ChevronLeft" size={15} />
@@ -111,7 +108,7 @@ export default function Header({ catalog, route }) {
           ) : (
             <>
               <ThemeToggle />
-              <a className="login-link" href="/account">
+              <a className="login-link" href="/login/">
                 <Icon name="UsersRound" size={18} />
                 <span>{loading ? "حساب کاربری" : "ورود / ثبت‌نام"}</span>
               </a>
@@ -208,40 +205,22 @@ export default function Header({ catalog, route }) {
                 : "ثبت درخواست"}
             </a>
             {user?.role !== "professional" && (
-              <a href="/professional">
+              <a href="/become-a-pro/">
                 <Icon name="BriefcaseBusiness" size={16} /> متخصص شوید
               </a>
             )}
-            <a href="/help">
+            <a href="/blog/">
+              <Icon name="Megaphone" size={16} /> مجله همه فن حریف
+            </a>
+            <a className="header-nav-help" href="/faq/">
               <Icon name="Info" size={16} /> راهنمای سفارش
             </a>
+            {user && (
+              <a href="/support/">
+                <Icon name="Headphones" size={16} /> پشتیبانی
+              </a>
+            )}
           </nav>
-          {user?.role !== "professional" && (
-            <button
-              type="button"
-              className="header-address-control"
-              onClick={() => openPicker()}
-              aria-haspopup="dialog"
-              aria-label={
-                address
-                  ? `تغییر نشانی، ${addressCity}، ${address.street}، پلاک ${address.plaque}`
-                  : `انتخاب نشانی در ${addressCity}`
-              }
-            >
-              <span className="header-address-icon">
-                <Icon name="MapPin" size={19} />
-              </span>
-              <span className="header-address-copy">
-                <strong>{addressCity}</strong>
-                <small>
-                  {address
-                    ? `${address.street}، پلاک ${address.plaque}`
-                    : "انتخاب نشانی"}
-                </small>
-              </span>
-              <Icon name="ChevronDown" size={14} />
-            </button>
-          )}
         </div>
       </div>
     </header>

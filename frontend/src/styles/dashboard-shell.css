@@ -4,6 +4,8 @@ body:has(.dashboard-shell) {
 }
 .dashboard-shell {
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: #f7f8fb;
   color: var(--ink);
 }
@@ -63,15 +65,16 @@ body:has(.dashboard-shell) {
   display: none;
 }
 .dashboard {
+  flex: 1;
   grid-template-columns: 236px minmax(0, 1fr);
   gap: 0;
   max-width: none;
-  min-height: calc(100dvh - 80px);
 }
 .dashboard-sidebar {
   position: sticky;
   top: 0;
-  height: calc(100dvh - 1px);
+  align-self: stretch;
+  height: auto;
   max-height: 100dvh;
   border: 0;
   border-inline-end: 1px solid var(--line);
@@ -249,8 +252,7 @@ body:has(.dashboard-shell) {
 .workspace-inbox small {
   color: var(--muted);
 }
-.dashboard-shell .dashboard-specialties > .showcase-editor {
-  margin-block-start: 24px;
+.dashboard-shell .specialist-work-profile .showcase-editor {
   padding: clamp(14px, 2vw, 24px);
   background: var(--surface);
 }
@@ -676,7 +678,6 @@ body:has(.dashboard-shell) {
   }
   .dashboard {
     display: block;
-    min-height: calc(100dvh - 61px);
   }
   .dashboard-sidebar {
     display: none;

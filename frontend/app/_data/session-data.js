@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { previewOrigins } from "../../shared/preview-origins";
+import { previewOrigins } from "../../../shared/preview-origins";
 
 const { backend } = previewOrigins();
 const accountCookieNames = ["khaneyar_account", "__Host-khaneyar_account"];

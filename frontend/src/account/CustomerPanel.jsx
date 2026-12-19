@@ -3,7 +3,6 @@ import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
 import { AddressBook } from "../location/Location";
 import { api } from "../shared/lib";
-import Orders from "../orders/Orders";
 import WorkWorkspace from "../work/WorkWorkspace";
 import ServiceHistory from "../work/ServiceHistory";
 
@@ -41,9 +40,9 @@ const tabs = [
   },
   {
     id: "history",
-    label: "سوابق سفارش‌ها",
+    label: "سوابق خدمات",
     icon: "ClipboardList",
-    description: "سفارش‌ها، رسیدها و وضعیت پرداخت را ببینید.",
+    description: "درخواست‌های انجام‌شده و بسته‌شده را ببینید.",
   },
 ];
 
@@ -192,17 +191,12 @@ export default function CustomerPanel({
               />
             )
           );
-        if (view === "history") return (
-          <div className="history-stack">
-            <ServiceHistory />
-            <section><h2>سوابق خرید و رزرو</h2><Orders params={params} embedded /></section>
-          </div>
-        );
+        if (view === "history") return <ServiceHistory />;
         return (
           <>
             <AccountForm key={view} user={user} setUser={setUser} />
             <PasswordForm />
-            {next !== "/account" && (
+            {next !== "/panel/" && (
               <a className="text-link dashboard-continue" href={next}>
                 ادامه به صفحه درخواستی
               </a>

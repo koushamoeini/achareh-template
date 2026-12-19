@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Breadcrumb, Empty, Icon } from "../shared/ui";
-import { catalogLink, fa, normalize } from "../shared/lib";
+import { catalogLink, fa, navigate, normalize } from "../shared/lib";
 import ServiceCard from "./ServiceCard";
 import { useLocation } from "../location/Location";
 import {
@@ -19,8 +19,8 @@ export default function Catalog({
   saved = false,
 }) {
   const { active, nearby, openPicker } = useLocation();
-  const [sort, setSort] = useState("popular"),
-    [filterOpen, setFilterOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const sort = params.get("sort") === "name" ? "name" : "popular";
   const category = params.get("category") || "all",
     query = params.get("q") || "";
   const current = catalogCategories(catalog.categories).find(
@@ -54,12 +54,13 @@ export default function Catalog({
   const page = Number.isSafeInteger(requestedPage)
     ? Math.max(1, Math.min(pageCount, requestedPage))
     : 1;
-  function pageLink(value) {
+  function pageLink(value, order = sort) {
     const url = new URL(
-      saved ? "/saved" : catalogLink(category, query, nearbyOnly),
+      saved ? "/saved/" : catalogLink(category, query, params.get("nearby") === "1"),
       "https://local.invalid",
     );
     if (value > 1) url.searchParams.set("page", value);
+    if (order === "name") url.searchParams.set("sort", order);
     return url.pathname + url.search;
   }
   return (
@@ -75,7 +76,7 @@ export default function Catalog({
           <h1>{title}</h1>
           <p>
             {fa(services.length)} خدمت در {city}{" "}
-            {saved ? "· ذخیره‌شده در همین مرورگر" : ""}
+            {saved ? "· ذخیره‌شده در حساب شما" : ""}
           </p>
         </div>
         <button
@@ -155,9 +156,9 @@ export default function Catalog({
             <select
               aria-label="مرتب‌سازی خدمات"
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => navigate(pageLink(1, e.target.value))}
             >
-              <option value="popular">پیشنهاد خانه‌یار</option>
+              <option value="popular">پیشنهاد همه فن حریف</option>
               <option value="name">ترتیب الفبا</option>
             </select>
             {query && (

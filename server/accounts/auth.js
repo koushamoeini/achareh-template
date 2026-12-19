@@ -7,9 +7,10 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { rateLimit } from "express-rate-limit";
-import { latinDigits } from "../shared/location.js";
+import { latinDigits } from "../../shared/location.js";
 import { installSmsSandbox } from "./sms-sandbox.js";
-import { nationalIdValid } from "../shared/national-id.js";
+import { nationalIdValid } from "../../shared/national-id.js";
+import { createNationalMatchChecker } from "./national-match.js";
 const scrypt = promisify(scryptCallback),
   digest = (value) => createHash("sha256").update(value).digest("hex");
 const ttl = 30 * 86400000;
@@ -48,6 +49,9 @@ export function installAuth(
     claimGuestOrders = () => {},
     registerIdentity,
     identityAvailable = false,
+    requireSpecialistOnboarding = false,
+    nationalMatchProvider,
+    portraitUrl = () => null,
   } = {},
 ) {
   const sandbox = !production && smsSandbox;
@@ -55,6 +59,9 @@ export function installAuth(
     local: sandbox,
     customerSignup: customerSignupSandbox,
     specialistSignup: specialistSignupSandbox,
+    checkNationalId: specialistSignupSandbox
+      ? createNationalMatchChecker(db, nationalMatchProvider)
+      : undefined,
   });
   db.exec(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS account_sessions (hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
@@ -85,6 +92,12 @@ export function installAuth(
   const canReviewIdentity = db.prepare(
     "SELECT 1 FROM identity_reviewers WHERE user_id=?",
   );
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS suspended_accounts (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)",
+  );
+  const suspended = db.prepare(
+    "SELECT 1 FROM suspended_accounts WHERE user_id=?",
+  );
   const cookieOptions = {
     path: "/",
     httpOnly: true,
@@ -102,7 +115,7 @@ export function installAuth(
     return (
       db
         .prepare(
-          "SELECT s.hash,u.id,u.name,u.phone,u.role FROM account_sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>?",
+          "SELECT s.hash,u.id,u.name,u.phone,u.role FROM account_sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=? AND s.expires_at>? AND NOT EXISTS (SELECT 1 FROM suspended_accounts x WHERE x.user_id=u.id)",
         )
         .get(digest(raw), Date.now()) || null
     );
@@ -114,6 +127,9 @@ export function installAuth(
           name: row.name,
           phone: row.phone,
           role: row.role,
+          ...(row.role === "professional" && {
+            avatarUrl: portraitUrl(row.id),
+          }),
           admin: !!hasAdmin.get(row.id),
           ...(hasSupport.get(row.id) && { support: true }),
           ...(canReviewIdentity.get(row.id) && { identityReviewer: true }),
@@ -133,14 +149,18 @@ export function installAuth(
       Date.now() + ttl,
     );
     res.cookie(cookieName, token, { ...cookieOptions, maxAge: ttl });
-    if (user.role === "customer" && !hasAdmin.get(user.id) && !hasSupport.get(user.id))
+    if (
+      user.role === "customer" &&
+      !hasAdmin.get(user.id) &&
+      !hasSupport.get(user.id)
+    )
       claimGuestOrders(req, user.id);
   }
   function required(req, res, next) {
     const user = session(req);
     if (!user)
       return res.status(401).json({
-        error: "برای ثبت و پرداخت سفارش، ابتدا وارد حساب خود شوید.",
+        error: "برای ادامه ابتدا وارد حساب خود شوید.",
         code: "AUTH_REQUIRED",
       });
     req.user = user;
@@ -216,6 +236,16 @@ export function installAuth(
       return res
         .status(503)
         .json({ error: "ثبت اطلاعات هویتی موقتاً در دسترس نیست." });
+    if (
+      role === "professional" &&
+      requireSpecialistOnboarding &&
+      !specialistSignupSandbox
+    )
+      return res
+        .status(503)
+        .json({
+          error: "ثبت‌نام متخصص تا اتصال سرویس تأیید موبایل در دسترس نیست.",
+        });
     if (db.prepare("SELECT id FROM users WHERE phone=?").get(phone))
       return res.status(409).json({
         error: "با این اطلاعات ثبت‌نام ممکن نشد. اگر حساب دارید، وارد شوید.",
@@ -239,7 +269,8 @@ export function installAuth(
         registerIdentity(id, {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
-          nationalId: specialistSignupSandbox ? null : nationalId,
+          nationalId,
+          onboarding: specialistSignupSandbox,
         });
       db.exec("COMMIT");
     } catch (e) {
@@ -254,35 +285,43 @@ export function installAuth(
     createSession(req, res, user);
     res.status(201).json({ user });
   });
-  app.post(["/api/auth/login", "/api/auth/staff-login"], loginLimit, async (req, res) => {
-    const phone = latinDigits(req.body?.phone).trim(),
-      password = req.body?.password;
-    if (
-      typeof password !== "string" ||
-      password.length > 128 ||
-      Buffer.byteLength(password, "utf8") > 256
-    )
-      return res
-        .status(401)
-        .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
-    const user = /^09\d{9}$/.test(phone)
-      ? db.prepare("SELECT * FROM users WHERE phone=?").get(phone)
-      : null;
-    const valid = await checkPassword(password, user?.password_hash || dummy);
-    if (
-      !user ||
-      !valid ||
-      (req.path === "/api/auth/staff-login" && !hasAdmin.get(user.id) && !hasSupport.get(user.id)) ||
-      (req.body?.role !== undefined && req.body.role !== user.role)
-    )
-      return res
-        .status(401)
-        .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
-    if (!verifySms(req, res, { phone, role: user.role, purpose: "login" }))
-      return;
-    createSession(req, res, user);
-    res.json({ user: publicUser(user) });
-  });
+  app.post(
+    ["/api/auth/login", "/api/auth/staff-login"],
+    loginLimit,
+    async (req, res) => {
+      const phone = latinDigits(req.body?.phone).trim(),
+        password = req.body?.password;
+      if (
+        typeof password !== "string" ||
+        password.length > 128 ||
+        Buffer.byteLength(password, "utf8") > 256
+      )
+        return res
+          .status(401)
+          .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
+      const user = /^09\d{9}$/.test(phone)
+        ? db.prepare("SELECT * FROM users WHERE phone=?").get(phone)
+        : null;
+      const valid = await checkPassword(password, user?.password_hash || dummy);
+      if (
+        !user ||
+        !valid ||
+        (req.path === "/api/auth/staff-login" &&
+          !hasAdmin.get(user.id) &&
+          !hasSupport.get(user.id)) ||
+        (req.body?.role !== undefined && req.body.role !== user.role)
+      )
+        return res
+          .status(401)
+          .json({ error: "شماره موبایل یا رمز عبور نادرست است." });
+      if (!verifySms(req, res, { phone, role: user.role, purpose: "login" }))
+        return;
+      if (suspended.get(user.id))
+        return res.status(403).json({ error: "این حساب غیرفعال است." });
+      createSession(req, res, user);
+      res.json({ user: publicUser(user) });
+    },
+  );
   app.post("/api/auth/logout", (req, res) => {
     const current = session(req);
     if (current)
@@ -292,7 +331,9 @@ export function installAuth(
   });
   app.put("/api/auth/profile", only("customer"), (req, res) => {
     if (hasAdmin.get(req.user.id) || hasSupport.get(req.user.id))
-      return res.status(403).json({ error: "این حساب فقط برای پنل کارکنان است." });
+      return res
+        .status(403)
+        .json({ error: "این حساب فقط برای پنل کارکنان است." });
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     if (
       name.length < 3 ||
@@ -330,6 +371,7 @@ export function installAuth(
   return {
     session,
     isAdmin: (id) => Boolean(hasAdmin.get(id)),
+    canReviewIdentity: (id) => Boolean(canReviewIdentity.get(id)),
     isStaff: (id) => Boolean(hasAdmin.get(id) || hasSupport.get(id)),
     required,
     support: (req, res, next) =>

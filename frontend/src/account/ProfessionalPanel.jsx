@@ -1,10 +1,13 @@
-import { cityDistricts } from "../../../shared/districts";
 import React, { useEffect, useState } from "react";
 import { api, fa, normalize } from "../shared/lib";
 import { Icon } from "../shared/ui";
 import { matchesCategory } from "../../../shared/service-routes";
 import { SpecialistDetails } from "../work/SpecialistProfile";
-import WorkWorkspace, { ShowcaseEditor, SpecialistCard } from "../work/WorkWorkspace";
+import PublicProfileSettings from "../work/PublicProfileSettings";
+import WorkWorkspace, {
+  ShowcaseEditor,
+  SpecialistCard,
+} from "../work/WorkWorkspace";
 import ServiceHistory from "../work/ServiceHistory";
 import Dashboard from "./Dashboard";
 import DashboardOverview from "./DashboardOverview";
@@ -28,16 +31,23 @@ const tabs = [
     description: "موجودی و تراکنش‌های آزمایشی کیف پول",
   },
   {
-    id: "specialties",
+    id: "profile",
     label: "پروفایل کاری",
     icon: "BriefcaseBusiness",
-    description: "تخصص‌ها و شهر فعالیت خود را مدیریت کنید.",
+    description:
+      "خودتان را معرفی کنید و ببینید مشتری‌ها چه اطلاعاتی از شما می‌بینند.",
+  },
+  {
+    id: "specialties",
+    label: "تخصص‌ها",
+    icon: "MapPin",
+    description: "خدماتی را که انجام می‌دهید انتخاب کنید.",
   },
   {
     id: "details",
     label: "مشخصات فردی",
-    icon: "UsersRound",
-    description: "نام، کد ملی، سابقه کاری و معرفی خود را به‌روز کنید.",
+    icon: "BriefcaseBusiness",
+    description: "اطلاعات هویتی و رمز عبور حساب را مدیریت کنید.",
   },
   {
     id: "documents",
@@ -49,7 +59,7 @@ const tabs = [
     id: "requests",
     label: "درخواست‌های مرتبط",
     icon: "ClipboardList",
-    description: "درخواست‌های متناسب با تخصص و محدوده کاری‌تان را ببینید.",
+    description: "درخواست‌های متناسب با تخصص شما در تهران را ببینید.",
   },
   {
     id: "conversations",
@@ -81,12 +91,11 @@ export default function ProfessionalPanel({
   threadId,
 }) {
   const [profile, setProfile] = useState({
-    city: catalog.cities[0],
     specialties: [],
-    areas: [],
     accepting: true,
   });
   const [category, setCategory] = useState("all");
+  const [subcategory, setSubcategory] = useState("all");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
@@ -94,7 +103,9 @@ export default function ProfessionalPanel({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [savedSpecialties, setSavedSpecialties] = useState([]);
+  const [hasCoverage, setHasCoverage] = useState(false);
+  const [previewVersion, setPreviewVersion] = useState(0);
+  const refreshPreview = () => setPreviewVersion((value) => value + 1);
   const [verification, setVerification] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -104,9 +115,9 @@ export default function ProfessionalPanel({
     api("/professional/profile", { signal: controller.signal })
       .then(({ profile: saved, verification: state }) => {
         if (controller.signal.aborted) return;
+        setHasCoverage(Boolean(saved));
         if (saved) {
-          setProfile({ ...saved, areas: saved.areas || [] });
-          setSavedSpecialties(saved.specialties);
+          setProfile({ specialties: saved.specialties, accepting: saved.accepting });
         }
         setReady(true);
         setVerification(state || "incomplete");
@@ -119,11 +130,33 @@ export default function ProfessionalPanel({
       });
     return () => controller.abort();
   }, [attempt]);
-  const visible = catalog.services.filter(
-    (s) =>
-      matchesCategory(s, category) &&
-      normalize(s.name).includes(normalize(query)),
+  const search = normalize(query);
+  const activeCategory = catalog.categories?.find(({ id }) => id === category);
+  const subcategories = (activeCategory?.subcategories || []).filter(
+    ({ count }) => count > 0,
   );
+  const browsing =
+    Boolean(search) ||
+    (category !== "all" &&
+      (subcategory !== "all" || subcategories.length === 0));
+  const visible =
+    tab === "specialties" && browsing
+      ? catalog.services.filter((service) =>
+          search
+            ? normalize(service.name).includes(search)
+            : matchesCategory(service, category) &&
+              matchesCategory(service, subcategory),
+        )
+      : [];
+  const specialtyGroups = new Map();
+  for (const service of visible) {
+    if (!specialtyGroups.has(service.category))
+      specialtyGroups.set(service.category, new Map());
+    const subgroups = specialtyGroups.get(service.category);
+    if (!subgroups.has(service.subcategory))
+      subgroups.set(service.subcategory, []);
+    subgroups.get(service.subcategory).push(service);
+  }
   const selected = catalog.services.filter((s) =>
     profile.specialties.includes(s.id),
   );
@@ -149,9 +182,9 @@ export default function ProfessionalPanel({
         method: "PUT",
         body: JSON.stringify(profile),
       });
-      setProfile(result.profile);
-      setSavedSpecialties(result.profile.specialties);
-      setMessage("پروفایل کاری ذخیره شد.");
+      setProfile({ specialties: result.profile.specialties, accepting: result.profile.accepting });
+      setHasCoverage(true);
+      setMessage("تخصص‌ها ذخیره شدند.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -167,19 +200,39 @@ export default function ProfessionalPanel({
         ...item,
         disabled:
           !["received", "approved"].includes(verification) &&
-          !["overview", "details", "documents"].includes(item.id),
+          !["overview", "profile", "details", "documents"].includes(item.id),
       }))}
       tab={
         verification !== null &&
         !["received", "approved"].includes(verification) &&
         ((startInDocuments && !tab) ||
-          ![undefined, null, "overview", "details", "documents", "support"].includes(tab))
+          ![
+            undefined,
+            null,
+            "overview",
+            "profile",
+            "details",
+            "documents",
+            "support",
+          ].includes(tab))
           ? "documents"
           : tab
       }
       logout={logout}
     >
       {(view) => {
+        if (verification === null && error)
+          return (
+            <div role="alert">
+              <p className="error">{error}</p>
+              <button
+                className="button secondary"
+                onClick={() => setAttempt(attempt + 1)}
+              >
+                تلاش دوباره
+              </button>
+            </div>
+          );
         if (verification === null)
           return <p role="status">در حال دریافت وضعیت حساب…</p>;
         if (view === "overview") return <DashboardOverview user={user} />;
@@ -191,10 +244,6 @@ export default function ProfessionalPanel({
                 onUpdated={() => setAttempt((value) => value + 1)}
                 key={view}
                 view={view}
-                specialties={catalog.services.filter((s) =>
-                  savedSpecialties.includes(s.id),
-                )}
-                loadingSpecialties={loading}
                 user={user}
               />
               {view === "details" && <PasswordForm />}
@@ -215,109 +264,57 @@ export default function ProfessionalPanel({
           return (
             <div className="history-stack">
               <ServiceHistory />
-              <section><h2>سوابق سفارش‌های ارجاعی</h2><ProfessionalOrders userId={user.id} embedded /></section>
+              <section>
+                <h2>سوابق سفارش‌های ارجاعی</h2>
+                <ProfessionalOrders userId={user.id} embedded />
+              </section>
             </div>
           );
-        if (view === "reviews") return <SpecialistCard id={user.id} />;
+        const preview = hasCoverage ? (
+          <SpecialistCard key={previewVersion} id={user.id} />
+        ) : (
+          <div className="workspace-tile">
+            <p>
+              برای نمایش پروفایل به مشتری‌ها، ابتدا تخصص‌هایتان را ثبت کنید.
+            </p>
+            <a className="text-link" href="/professional?tab=specialties">
+              انتخاب تخصص‌ها <Icon name="ChevronLeft" size={16} />
+            </a>
+          </div>
+        );
+        if (view === "reviews") return preview;
+        if (view === "profile")
+          return (
+            <div className="specialist-work-profile">
+              <div className="specialist-profile-editors">
+                <SpecialistDetails view="profile" onUpdated={refreshPreview} />
+                <ShowcaseEditor user={user} onUpdated={refreshPreview} />
+                {ready && <PublicProfileSettings />}
+              </div>
+              <section
+                className="specialist-preview"
+                aria-label="پیش‌نمایش مشتری"
+              >
+                <h2>نمای پروفایل برای مشتری</h2>
+                {preview}
+              </section>
+            </div>
+          );
         return (
           <div className="dashboard-specialties">
             {loading ? (
-              <p role="status">در حال دریافت پروفایل…</p>
+              <p role="status">در حال دریافت تخصص‌ها…</p>
             ) : ready ? (
               <form className="workspace-form" onSubmit={submit}>
                 <fieldset disabled={busy}>
-                  <div className="work-preferences">
-                    <div className="work-coverage-heading">
-                      <span className="work-coverage-icon" aria-hidden="true">
-                        <Icon name="MapPin" size={21} />
-                      </span>
-                      <div>
-                        <h3>محدوده فعالیت</h3>
-                        <p>
-                          شهر و مناطقی که در آن‌ها کار می‌کنید را انتخاب کنید.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="work-field">
-                      <label htmlFor="work-city">شهر فعالیت</label>
-                      <select
-                        id="work-city"
-                        value={profile.city}
-                        onChange={(e) =>
-                          update({ city: e.target.value, areas: [] })
-                        }
-                      >
-                        {catalog.cities.map((city) => (
-                          <option key={city}>{city}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="work-field work-area-selection">
-                    <div className="work-area-heading">
-                      <div>
-                        <strong>مناطق فعالیت در {profile.city}</strong>
-                        <p>
-                          درخواست‌های مرتبط با مناطق انتخاب‌شده را دریافت
-                          می‌کنید.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        className="work-area-toggle"
-                        onClick={() => {
-                          const areas = cityDistricts[profile.city] || [];
-                          update({
-                            areas:
-                              profile.areas?.length === areas.length
-                                ? []
-                                : [...areas],
-                          });
-                        }}
-                      >
-                        {profile.areas?.length ===
-                        (cityDistricts[profile.city] || []).length
-                          ? "حذف انتخاب‌ها"
-                          : "انتخاب همه"}
-                      </button>
-                    </div>
-                    <div className="work-area-options">
-                      {(cityDistricts[profile.city] || []).map((area) => (
-                        <label key={area}>
-                          <input
-                            type="checkbox"
-                            checked={(profile.areas || []).includes(area)}
-                            onChange={(e) =>
-                              update({
-                                areas: e.target.checked
-                                  ? [...(profile.areas || []), area]
-                                  : (profile.areas || []).filter(
-                                      (value) => value !== area,
-                                    ),
-                              })
-                            }
-                          />
-                          <span className="work-area-check" aria-hidden="true">
-                            <Icon name="Check" size={13} />
-                          </span>
-                          <span>{area}</span>
-                        </label>
-                      ))}
-                    </div>
-                    {!(profile.areas || []).length && (
-                      <small>
-                        حداقل یک منطقه انتخاب کنید تا درخواست دریافت کنید.
-                      </small>
-                    )}
-                  </div>
                   <div className="work-specialties-heading">
                     <div>
                       <h3>تخصص‌های من</h3>
-                      <p>خدماتی که می‌توانید انجام دهید را انتخاب کنید.</p>
+                      <p>
+                        خدمت‌هایی را انتخاب کنید که می‌خواهید برایشان درخواست
+                        دریافت کنید.
+                      </p>
                     </div>
-                    <span>
-                      {fa(profile.specialties.length)} از ۲۰ انتخاب شده
-                    </span>
                   </div>
                   <div className="work-picker">
                     <section
@@ -332,42 +329,62 @@ export default function ProfessionalPanel({
                               id="work-search"
                               type="search"
                               value={query}
-                              placeholder="مثلاً طراحی سایت"
-                              onChange={(e) => {
-                                setQuery(e.target.value);
-                              }}
+                              placeholder="مثلاً تعمیر یخچال"
+                              onChange={(e) => setQuery(e.target.value)}
                             />
                             <Icon name="Search" size={17} />
                           </div>
                         </div>
-                        <div className="work-field">
-                          <label htmlFor="work-category">دسته تخصص</label>
-                          <select
-                            id="work-category"
-                            value={category}
-                            onChange={(e) => {
-                              setCategory(e.target.value);
-                            }}
-                          >
-                            <option value="all">همه خدمات</option>
-                            {catalog.categories
-                              .filter((group) => group.id !== "all")
-                              .map((group) => (
-                                <optgroup key={group.id} label={group.name}>
-                                  <option value={group.id}>
-                                    همه خدمات {group.name}
+                        {!search && (
+                          <div className="work-browse-fields">
+                            <p>یا از دسته‌بندی خدمات انتخاب کنید</p>
+                            <div className="work-field">
+                              <label htmlFor="work-category">دسته خدمات</label>
+                              <select
+                                id="work-category"
+                                value={category}
+                                onChange={(e) => {
+                                  setCategory(e.target.value);
+                                  setSubcategory("all");
+                                }}
+                              >
+                                <option value="all" disabled>
+                                  انتخاب دسته
+                                </option>
+                                {catalog.categories
+                                  .filter((group) => group.id !== "all")
+                                  .map((group) => (
+                                    <option key={group.id} value={group.id}>
+                                      {group.name}
+                                    </option>
+                                  ))}
+                              </select>
+                            </div>
+                            {category !== "all" && subcategories.length > 0 && (
+                              <div className="work-field">
+                                <label htmlFor="work-subcategory">
+                                  زیردسته خدمات
+                                </label>
+                                <select
+                                  id="work-subcategory"
+                                  value={subcategory}
+                                  onChange={(e) =>
+                                    setSubcategory(e.target.value)
+                                  }
+                                >
+                                  <option value="all" disabled>
+                                    انتخاب زیردسته
                                   </option>
-                                  {group.subcategories
-                                    ?.filter((sub) => sub.count > 0)
-                                    .map((sub) => (
-                                      <option key={sub.id} value={sub.id}>
-                                        {sub.name}
-                                      </option>
-                                    ))}
-                                </optgroup>
-                              ))}
-                          </select>
-                        </div>
+                                  {subcategories.map((sub) => (
+                                    <option key={sub.id} value={sub.id}>
+                                      {sub.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div
                         className="work-results"
@@ -377,30 +394,91 @@ export default function ProfessionalPanel({
                         tabIndex={0}
                       >
                         {visible.length ? (
-                          visible.map((s) => (
-                            <label key={s.id} className="work-result">
-                              <input
-                                type="checkbox"
-                                checked={profile.specialties.includes(s.id)}
-                                disabled={
-                                  profile.specialties.length >= 20 &&
-                                  !profile.specialties.includes(s.id)
-                                }
-                                onChange={() => toggle(s.id)}
-                              />
-                              <span>{s.name}</span>
-                              <Icon
-                                name={
-                                  profile.specialties.includes(s.id)
-                                    ? "Check"
-                                    : "Plus"
-                                }
-                                size={17}
-                              />
-                            </label>
-                          ))
+                          Array.from(
+                            specialtyGroups,
+                            ([groupId, subgroups]) => {
+                              const group = catalog.categories.find(
+                                ({ id }) => id === groupId,
+                              );
+                              return (
+                                <section
+                                  className="work-result-group"
+                                  key={groupId}
+                                >
+                                  <h4>{group?.name || groupId}</h4>
+                                  {Array.from(
+                                    subgroups,
+                                    ([subId, services]) => {
+                                      const sub = group?.subcategories?.find(
+                                        ({ id }) => id === subId,
+                                      );
+                                      return (
+                                        <div
+                                          className="work-result-subgroup"
+                                          key={subId}
+                                        >
+                                          {sub && <h5>{sub.name}</h5>}
+                                          {services.map((s) => (
+                                            <label
+                                              key={s.id}
+                                              className="work-result"
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                checked={profile.specialties.includes(
+                                                  s.id,
+                                                )}
+                                                disabled={
+                                                  profile.specialties.length >=
+                                                    20 &&
+                                                  !profile.specialties.includes(
+                                                    s.id,
+                                                  )
+                                                }
+                                                onChange={() => toggle(s.id)}
+                                              />
+                                              <span
+                                                className="work-result-check"
+                                                aria-hidden="true"
+                                              >
+                                                {profile.specialties.includes(
+                                                  s.id,
+                                                ) && (
+                                                  <Icon
+                                                    name="Check"
+                                                    size={13}
+                                                  />
+                                                )}
+                                              </span>
+                                              <span>{s.name}</span>
+                                              <span
+                                                className="work-result-action"
+                                                aria-hidden="true"
+                                              >
+                                                {profile.specialties.includes(
+                                                  s.id,
+                                                )
+                                                  ? "انتخاب شد"
+                                                  : "افزودن"}
+                                              </span>
+                                            </label>
+                                          ))}
+                                        </div>
+                                      );
+                                    },
+                                  )}
+                                </section>
+                              );
+                            },
+                          )
                         ) : (
-                          <p>تخصصی پیدا نشد.</p>
+                          <p>
+                            {browsing
+                              ? "خدمتی پیدا نشد. عبارت دیگری جست‌وجو کنید."
+                              : category === "all"
+                                ? "نام خدمت را جست‌وجو کنید یا یک دسته را انتخاب کنید."
+                                : "یک زیردسته انتخاب کنید تا خدمات آن را ببینید."}
+                          </p>
                         )}
                       </div>
                     </section>
@@ -436,10 +514,10 @@ export default function ProfessionalPanel({
                 <button
                   className="button primary"
                   disabled={
-                    busy || !selected.length || !(profile.areas || []).length
+                    busy || !selected.length
                   }
                 >
-                  {busy ? "در حال ذخیره…" : "ذخیره پروفایل"}
+                  {busy ? "در حال ذخیره…" : "ذخیره تخصص‌ها"}
                 </button>
               </form>
             ) : (
@@ -460,7 +538,6 @@ export default function ProfessionalPanel({
                 {error}
               </p>
             )}
-            {ready && <ShowcaseEditor user={user} />}
           </div>
         );
       }}

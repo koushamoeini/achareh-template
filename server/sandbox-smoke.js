@@ -1,7 +1,7 @@
 // Explicitly opt-in network check. Never completes a charge, even in sandbox.
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
-import { createZarinpal } from "./zarinpal.js";
+import { createZarinpal } from "./payments/zarinpal.js";
 import { testAddress } from "./test-support.js";
 const { app, db } = createApp(":memory:", {
   gateway: createZarinpal({ merchantId: process.env.ZARINPAL_MERCHANT_ID }),

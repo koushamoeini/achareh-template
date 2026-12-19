@@ -11,12 +11,6 @@
 .marketplace-header .main-nav > nav a:focus-visible {
   color: var(--brand-ink);
 }
-.marketplace-header .header-address-copy strong {
-  font-size: 14px;
-}
-.marketplace-header .header-address-copy small {
-  font-size: 13px;
-}
 .marketplace-header .mega-categories > button,
 .marketplace-header .mega-service-links > a {
   font-size: 14px;

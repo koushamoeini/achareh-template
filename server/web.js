@@ -2,9 +2,11 @@ import express from "express";
 import compression from "compression";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { categories, services } from "./catalog.js";
-import { cities, timeSlots } from "./pricing.js";
+import { categories, services } from "./catalog/catalog.js";
+import { cities, timeSlots } from "./catalog/pricing.js";
 import { seoFor, publicPaths } from "../shared/seo.js";
+import { launchCatalog } from "../shared/service-routes.js";
+import { privatePaths, siteHref } from "../shared/site-routes.js";
 const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -38,7 +40,7 @@ export function attachWeb(
   )
     throw Error("Indexing requires a real HTTPS SITE_URL.");
   const template = readFileSync(resolve(dist, "index.html"), "utf8");
-  const catalog = { categories, services, cities, timeSlots };
+  const catalog = launchCatalog({ categories, services, cities, timeSlots });
   const sitemap = indexable ? publicPaths(catalog) : [];
   if (googleVerification && !/^[A-Za-z0-9_-]{1,256}$/.test(googleVerification))
     throw new Error(
@@ -49,7 +51,7 @@ export function attachWeb(
     res
       .type("text/plain")
       .send(
-        `User-agent: *\nAllow: /\nDisallow: /api/\n${indexable ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`,
+        `User-agent: *\n${indexable ? `Allow: /\n${privatePaths.map((path) => `Disallow: ${path}\n`).join("")}Sitemap: ${origin}/sitemap.xml\n` : "Disallow: /\n"}`,
       ),
   );
   app.get("/sitemap.xml", (req, res) =>
@@ -94,32 +96,13 @@ export function attachWeb(
       req.path.includes("/.")
     )
       return res.sendStatus(404);
-    if (req.path.length > 1 && req.path.endsWith("/"))
-      return res.redirect(
-        301,
-        req.path.replace(/\/+$/, "") +
-          (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""),
-      );
     const meta = seoFor(req.originalUrl, {
       siteUrl: origin,
       indexable,
       catalog,
     });
-    if (
-      meta.status === 200 &&
-      (req.path === "/services" || req.path.startsWith("/services/"))
-    ) {
-      const pathname = new URL(meta.canonical).pathname;
-      if (pathname !== req.path) {
-        const params = new URL(req.originalUrl, origin).searchParams;
-        params.delete("category");
-        return res.redirect(301, pathname + (params.size ? `?${params}` : ""));
-      }
-    }
-    if (meta.status === 200 && req.path.startsWith("/service/")) {
-      const pathname = new URL(meta.canonical).pathname;
-      if (pathname !== req.path) return res.redirect(301, pathname);
-    }
+    const canonical = siteHref(req.originalUrl, catalog);
+    if (meta.status === 200 && canonical !== req.originalUrl) return res.redirect(301, canonical);
     try {
       const nonce = res.locals.cspNonce;
       const head = `<title>${escape(meta.title)}</title><meta name="description" content="${escape(meta.description)}"><meta name="robots" content="${meta.robots}"><link rel="canonical" href="${escape(meta.canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="${escape(meta.siteName)}"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${escape(meta.title)}"><meta property="og:description" content="${escape(meta.description)}"><meta property="og:url" content="${escape(meta.canonical)}"><meta property="og:image" content="${escape(meta.image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(meta.title)}"><meta name="twitter:description" content="${escape(meta.description)}"><meta name="twitter:image" content="${escape(meta.image)}"><script id="structured-data" type="application/ld+json" nonce="${nonce}">${safeJSON(meta.schema)}</script>`;

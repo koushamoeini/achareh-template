@@ -1,4 +1,4 @@
-# خانه‌یار | Khaneyar
+# همه فن حریف | Hame Fan Harif
 
 An original Persian RTL home-services marketplace portfolio project. Inspired by familiar Iranian marketplace navigation, with independent branding and no affiliation with Achareh or Sanjagh.
 
@@ -44,7 +44,7 @@ To manage homepage ads, register an ordinary customer account. From the app dire
 
 ## Zarinpal sandbox
 
-The customer specialties are imported from `customer files/4574316747930935043_2513751326103907.xlsx` using `python scripts/import-specialties.py`. The importer reads the source without modifying it, accounts for every non-empty cell, retains original cell references/names and fixes six obvious typos. Generated data lives in `server/customer-specialties.json`; the raw customer workbook is excluded from Git. The matching 14 original demo services retain their IDs and demonstration pricing from `server/demo-catalog.js`. New specialties have no fabricated prices/ratings; they show pending pricing, and booking/payment stays disabled until rates are configured. Existing demo prices are not customer-approved rates.
+The customer specialties are imported from `customer files/4574316747930935043_2513751326103907.xlsx` using `python scripts/import-specialties.py`. The importer reads the source without modifying it, accounts for every non-empty cell, retains original cell references/names and fixes six obvious typos. Generated data lives in `server/catalog/customer-specialties.json`; the raw customer workbook is excluded from Git. The matching 14 original demo services retain their IDs and demonstration pricing from `server/catalog/demo-catalog.js`. New specialties have no fabricated prices/ratings; they show pending pricing, and booking/payment stays disabled until rates are configured. Existing demo prices are not customer-approved rates.
 
 The catalog and persistent dark mode were deployed together on 2026-11-20 as `customer-dark-20261120-r1` at **https://achareh.kmoeini.ir**. Backup: `/opt/kmoeini-achareh/.deploy-backups/customer-dark-20261120-r1`. Only the existing application unit restarted; its environment/service/shared Nginx checksums, root resume page and neighboring PIDs were unchanged. The existing booking was retained. 48 automated checks passed (19 API, 25 component/theme, 4 production SSR), including saved/device theme preferences, blocked storage, pre-paint initialization and strict CSP delivery. Live HTTPS checks verified 191 specialties/19 categories, unpriced-service guards, theme assets/control, accounts, addresses and order access; exact generated QA records were removed afterward. A browser was unavailable for visual/device review.
 
@@ -98,9 +98,9 @@ It creates an isolated in-memory order, requests a sandbox authority, confirms a
 | Reservation, orders and receipts     | `rontend/frontend/src/orders/Checkout.jsx`, `rontend/frontend/src/orders/Orders.jsx`                |
 | Help, articles and policies          | `rontend/frontend/src/catalog/Info.jsx`                                      |
 | Shared UI, formatting and API client | `rontend/frontend/src/shared/ui.jsx`, `rontend/frontend/src/shared/lib.js`                          |
-| Catalog and pricing                  | `server/catalog.js`, `server/pricing.js`            |
+| Catalog and pricing                  | `server/catalog/catalog.js`, `server/catalog/pricing.js`            |
 | SQLite API and migrations            | `server/app.js`                                     |
-| Zarinpal sandbox adapter             | `server/zarinpal.js`                                |
+| Zarinpal sandbox adapter             | `server/payments/zarinpal.js`                                |
 
 Production public pages are server-rendered and use real paths such as `/service/plumbing`. Express must serve the app, including deep links; a static `dist/` upload will not provide SSR or the booking API. Legacy hash links are migrated in the browser. Payment callbacks use a real server route and redirect back to the app. A partial unique index prevents multiple pending payments for the same booking. Request timeouts, write throttling, parameterized SQL, hashed order tokens and no-store API responses are included.
 

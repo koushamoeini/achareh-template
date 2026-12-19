@@ -85,7 +85,7 @@ export function installWallet(app, db, auth, { gateway, origin }) {
         const payment = await gateway.request({
           amountToman: amount,
           callbackUrl: `${origin}/api/wallet/callback`,
-          description: `شارژ آزمایشی کیف پول خانه‌یار ${id}`,
+          description: `شارژ آزمایشی کیف پول همه فن حریف ${id}`,
         });
         db.prepare(
           "UPDATE wallet_payments SET authority=?,status='pending' WHERE id=?",

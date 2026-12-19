@@ -1,4 +1,5 @@
 import { validDistrict } from "../shared/districts.js";
+import { dirname, join } from "node:path";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -7,21 +8,23 @@ import {
   createHash,
   timingSafeEqual,
 } from "node:crypto";
-import { categories, services, serviceName } from "./catalog.js";
-import { quote, cities, timeSlots } from "./pricing.js";
-import { createZarinpal } from "./zarinpal.js";
+import { categories, services, serviceName } from "./catalog/catalog.js";
+import { quote, cities, timeSlots } from "./catalog/pricing.js";
+import { createZarinpal } from "./payments/zarinpal.js";
 import { protect } from "./security.js";
-import { installAuth } from "./auth.js";
+import { installAuth } from "./accounts/auth.js";
 import { parseLocation } from "../shared/location.js";
-import { installLocation } from "./location.js";
-import { installProfessional } from "./professional.js";
-import { installAdvertising } from "./advertising.js";
-import { installStaff } from "./staff.js";
-import { installAssignments } from "./assignments.js";
-import { installIdentity } from "./identity.js";
-import { installWorkspace } from "./workspace.js";
-import { installWallet } from "./wallet.js";
-import { installDashboard } from "./dashboard.js";
+import { installLocation } from "./work/location.js";
+import { installProfessional } from "./work/professional.js";
+import { installAdvertising } from "./staff/advertising.js";
+import { installStaff } from "./staff/staff.js";
+import { installAdminUsers } from "./staff/admin-users.js";
+import { installAssignments } from "./work/assignments.js";
+import { installIdentity } from "./accounts/identity.js";
+import { installWorkspace } from "./work/workspace.js";
+import { installPublicProfessionals } from "./work/public-professionals.js";
+import { installWallet } from "./payments/wallet.js";
+import { installDashboard } from "./accounts/dashboard.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
 const uuid = /^[a-f0-9-]{36}$/;
@@ -31,12 +34,16 @@ export function createApp(
   databasePath = ":memory:",
   {
     gateway = createZarinpal(),
+    legacyBookingPayments = false,
     baseUrl = "http://127.0.0.1:5173",
     production = false,
     trustedProxy = false,
     smsSandbox = false,
     customerSignupSandbox = false,
     specialistSignupSandbox = false,
+    requireSpecialistOnboarding = false,
+    nationalMatchProvider,
+    identityMediaDirectory = databasePath === ":memory:" ? undefined : join(dirname(databasePath), "private-identity"),
     geocoder,
     catalogOrigin,
     identityKey = databasePath === ":memory:" ? randomBytes(32) : undefined,
@@ -49,9 +56,12 @@ export function createApp(
   const catalogLabels = new Map();
   async function activeServices() {
     if (!catalogOrigin) return services;
-    const response = await fetch(new URL("/api/services", catalogOrigin), {
+    let response = await fetch(new URL("/api/catalog", catalogOrigin), {
       signal: AbortSignal.timeout(3000),
       redirect: "error",
+    });
+    if (response.status === 404) response = await fetch(new URL("/api/services", catalogOrigin), {
+      signal: AbortSignal.timeout(3000), redirect: "error",
     });
     if (!response.ok) throw new Error("فهرست خدمات در دسترس نیست.");
     const catalog = await response.json();
@@ -106,6 +116,9 @@ export function createApp(
   const auth = installAuth(app, db, {
     customerSignupSandbox,
     specialistSignupSandbox,
+    requireSpecialistOnboarding,
+    nationalMatchProvider,
+    portraitUrl: (id) => identity?.portraitUrl(id),
     identityAvailable:
       Buffer.isBuffer(identityKey) && identityKey.length === 32,
     registerIdentity: (id, values) => identity.register(id, values),
@@ -131,7 +144,7 @@ export function createApp(
     if (
       user && auth.isStaff(user.id) &&
       !/^\/(?:admin|staff)(?:\/|$)/.test(req.path) &&
-      !(["/services", "/site-notice"].includes(req.path) && req.method === "GET")
+      !((["/services", "/site-notice"].includes(req.path) || req.path.startsWith("/public/professional-portraits/")) && req.method === "GET")
     )
       return res.status(403).json({ error: "این حساب فقط برای پنل کارکنان است." });
     if (
@@ -142,20 +155,23 @@ export function createApp(
       !identity.ready(user.id)
     )
       return res.status(403).json({
-        error: "ابتدا تصویر کارت ملی و شناسنامه را بارگذاری کنید.",
+        error: "ابتدا پروندهٔ احراز هویت را تکمیل کنید و منتظر تأیید مدارک بمانید.",
       });
     next();
   });
   installLocation(app, db, auth, { geocoder });
   identity = installIdentity(app, db, auth, identityKey, {
     shahkarSandbox: specialistSignupSandbox,
+    mediaDirectory: identityMediaDirectory,
   });
-  installProfessional(app, db, auth, activeServices);
+  installProfessional(app, db, auth, activeServices, identity);
   installAdvertising(app, db, auth);
   installAssignments(app, db, auth);
-  installWorkspace(app, db, auth, activeServices, (id) => catalogLabels.get(id) || serviceName(id));
+  installWorkspace(app, db, auth, activeServices, (id) => catalogLabels.get(id) || serviceName(id), identity);
+  installPublicProfessionals(app, db, auth, identity);
   installStaff(app, db, auth);
   installWallet(app, db, auth, { gateway, origin });
+  installAdminUsers(app, db, auth, (id) => catalogLabels.get(id) || serviceName(id));
   installDashboard(app, db, auth, identity);
   function authorize(req, res, next) {
     const user = auth.session(req);
@@ -293,6 +309,8 @@ export function createApp(
     } catch (e) {
       return res.status(400).json({ error: e.message });
     }
+    if (!cities.includes(address.city))
+      return res.status(400).json({ error: "ثبت نشانی فقط در تهران امکان‌پذیر است." });
     if (req.body.district && !validDistrict(address.city, req.body.district))
       return res.status(400).json({ error: "منطقه شهر را بررسی کنید." });
     const count = db
@@ -454,6 +472,8 @@ export function createApp(
     auth.customer,
     authorize,
     async (req, res) => {
+      if (!legacyBookingPayments)
+        return res.status(410).json({ error: "پرداخت برای حساب مشتری فعال نیست." });
       const owner = db
         .prepare("SELECT user_id FROM user_orders WHERE booking_id=?")
         .get(req.order.id);
@@ -488,7 +508,7 @@ export function createApp(
         const result = await gateway.request({
           amountToman: order.deposit,
           callbackUrl: `${origin}/api/payments/callback`,
-          description: `رزرو آزمایشی خانه‌یار ${order.id}`,
+          description: `رزرو آزمایشی همه فن حریف ${order.id}`,
         });
         db.prepare(
           "UPDATE payments SET authority=?,status='pending' WHERE id=?",

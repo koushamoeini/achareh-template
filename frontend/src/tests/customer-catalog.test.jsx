@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import Detail from "../catalog/Detail";
 import Catalog from "../catalog/Catalog";
 import ServiceCard from "../catalog/ServiceCard";
-import { categories, services } from "../../../server/catalog";
+import { categories, services } from "../../../server/catalog/catalog";
 const catalog = { categories, services };
 afterEach(cleanup);
 it("uses the new service-specific photo only for the homepage card", () => {
@@ -46,7 +46,7 @@ it("new specialty detail does not offer payment or unavailable booking", () => {
     screen
       .getByRole("link", { name: /ثبت درخواست این خدمت/ })
       .getAttribute("href"),
-  ).toBe("/account?tab=requests&service=" + service.id);
+  ).toBe("/request/web-design/");
   expect(
     container.querySelector(`a[href="/booking/${service.id}"]`),
   ).toBeNull();

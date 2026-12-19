@@ -17,6 +17,7 @@ import {
   Headphones,
   CalendarCheck,
   LayoutGrid,
+  Megaphone,
   Sparkles,
   Wrench,
   Hammer,
@@ -88,6 +89,7 @@ const icons = {
   Headphones,
   CalendarCheck,
   LayoutGrid,
+  Megaphone,
   Sparkles,
   Wrench,
   Hammer,
@@ -149,26 +151,9 @@ export function Icon({ name, size = 20, ...props }) {
 }
 export function Brand() {
   return (
-    <a className="brand" href="/" aria-label="خانه‌یار، صفحه اصلی">
-      <svg
-        className="brand-mark"
-        viewBox="0 0 80 80"
-        width="40"
-        height="40"
-        aria-hidden="true"
-      >
-        <rect width="80" height="80" rx="20" fill="var(--brand)" />
-        <path
-          d="M18 47 40 24 62 47"
-          fill="none"
-          stroke="white"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="40" cy="58" r="6" fill="var(--gold)" />
-      </svg>
-      <span>خانه‌یار</span>
+    <a className="brand" href="/" aria-label="همه فن حریف، صفحه اصلی">
+      <img className="brand-mark" src="/assets/hame-fan-harif-mark.svg" width="40" height="40" alt="" />
+      <span>همه فن حریف</span>
     </a>
   );
 }

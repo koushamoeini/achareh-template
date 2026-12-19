@@ -42,7 +42,10 @@ export default function Dashboard({
             "کار و سفارش",
             ["overview", "requests", "conversations", "history", "reviews"],
           ],
-          ["پروفایل حرفه‌ای", ["specialties", "details", "documents"]],
+          [
+            "پروفایل حرفه‌ای",
+            ["profile", "specialties", "details", "documents"],
+          ],
           ["مالی", ["wallet"]],
         ]
       : [

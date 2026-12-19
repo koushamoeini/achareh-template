@@ -134,7 +134,7 @@ export default function MapPicker({
         setLocating(false);
         if (!validPoint(city, latitude, longitude)) {
           setError(
-            "موقعیت فعلی در شهر انتخاب‌شده نیست. ابتدا شهر را اصلاح کنید.",
+            "موقعیت فعلی خارج از محدودهٔ خدمات است. یک نشانی در تهران انتخاب کنید.",
           );
           return;
         }

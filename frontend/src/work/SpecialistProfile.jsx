@@ -1,16 +1,20 @@
 ﻿import React, { useEffect, useState } from "react";
 import { api, digits } from "../shared/lib";
 import { Icon } from "../shared/ui";
+import IdentityRecording from "./IdentityRecording";
+import { useAuth } from "../account/Auth";
 
 const docTypes = [
   ["national-card", "عکس کارت ملی"],
   ["birth-certificate", "عکس شناسنامه"],
+  ["portrait", "عکس پرسنلی"],
 ];
 const states = {
   incomplete: "اطلاعات و مدارک ناقص",
   received: "مدارک دریافت شد؛ دسترسی حساب فعال است",
   approved: "مدارک دریافت شد؛ دسترسی حساب فعال است",
   rejected: "مدارک نیاز به اصلاح دارند",
+  submitted: "در انتظار بررسی پشتیبانی",
 };
 async function documentData(file) {
   if (
@@ -45,11 +49,20 @@ async function documentData(file) {
 }
 
 export function SpecialistDetails({ view, onUpdated, user }) {
+  const { user: account, setUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState("");
+  useEffect(() => {
+    if (
+      profile?.avatarUrl &&
+      account &&
+      account.avatarUrl !== profile.avatarUrl
+    )
+      setUser({ ...account, avatarUrl: profile.avatarUrl });
+  }, [profile?.avatarUrl, account, setUser]);
   useEffect(() => {
     const controller = new AbortController();
     api("/professional/details", { signal: controller.signal })
@@ -76,15 +89,17 @@ export function SpecialistDetails({ view, onUpdated, user }) {
   function save(e) {
     e.preventDefault();
     const form = e.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
+    const submitted = Object.fromEntries(new FormData(form));
     run(async () => {
       setProfile(
         await api("/professional/details", {
           method: "PUT",
           body: JSON.stringify({
-            ...values,
-            experience: Number(digits(values.experience)),
-            nationalId: digits(values.nationalId || ""),
+            firstName: submitted.firstName ?? profile.firstName,
+            lastName: submitted.lastName ?? profile.lastName,
+            bio: submitted.bio ?? profile.bio,
+            experience: Number(profile.experience ?? 0),
+            nationalId: digits(submitted.nationalId || ""),
           }),
         }),
       );
@@ -108,6 +123,7 @@ export function SpecialistDetails({ view, onUpdated, user }) {
       setUploading("");
     });
   }
+  const locked = ["submitted", "approved"].includes(profile?.verification);
   return (
     <div className="workspace-section dashboard-form-group">
       {error && (
@@ -120,55 +136,78 @@ export function SpecialistDetails({ view, onUpdated, user }) {
         !error && <p>در حال دریافت پروفایل…</p>
       ) : (
         <>
+          {view === "profile" && (
+            <>
+              <section className="specialist-profile-intro">
+                <span className="work-coverage-icon" aria-hidden="true">
+                  <Icon name="Eye" size={21} />
+                </span>
+                <div>
+                  <h2>پروفایل شما برای مشتری‌ها</h2>
+                  <p>خودتان و خدماتتان را به مشتری‌ها معرفی کنید.</p>
+                </div>
+              </section>
+              <form className="workspace-form" onSubmit={save}>
+                {profile.firstName && profile.lastName ? (
+                  <label>
+                    نام و نام خانوادگی
+                    <input
+                      value={`${profile.firstName} ${profile.lastName}`}
+                      readOnly
+                    />
+                  </label>
+                ) : (
+                  <div className="workspace-pair">
+                    <label>
+                      نام
+                      <input
+                        name="firstName"
+                        autoComplete="given-name"
+                        defaultValue={profile.firstName}
+                        minLength={2}
+                        maxLength={60}
+                        required
+                      />
+                    </label>
+                    <label>
+                      نام خانوادگی
+                      <input
+                        name="lastName"
+                        autoComplete="family-name"
+                        defaultValue={profile.lastName}
+                        minLength={2}
+                        maxLength={60}
+                        required
+                      />
+                    </label>
+                  </div>
+                )}
+                <div className="work-field">
+                  <label htmlFor="specialist-bio">درباره من</label>
+                  <textarea
+                    id="specialist-bio"
+                    name="bio"
+                    defaultValue={profile.bio}
+                    maxLength={1200}
+                    rows={5}
+                    aria-describedby="specialist-bio-limit"
+                    placeholder="تخصص، تجربه و شیوه کاری خود را برای مشتری‌ها توضیح دهید."
+                  />
+                  <small id="specialist-bio-limit">حداکثر ۱۲۰۰ نویسه</small>
+                </div>
+                <button className="button primary" disabled={busy}>
+                  {busy ? "در حال ذخیره…" : "ذخیره پروفایل کاری"}
+                </button>
+              </form>
+            </>
+          )}
           {view === "details" && (
             <form className="workspace-form" onSubmit={save}>
-              <div className="workspace-pair">
-                <label>
-                  نام
-                  <input
-                    name="firstName"
-                    autoComplete="given-name"
-                    defaultValue={profile.firstName}
-                    required
-                    minLength={2}
-                    maxLength={60}
-                  />
-                </label>
-                <label>
-                  نام خانوادگی
-                  <input
-                    name="lastName"
-                    autoComplete="family-name"
-                    defaultValue={profile.lastName}
-                    required
-                    minLength={2}
-                    maxLength={60}
-                  />
-                </label>
-              </div>
+              <h2>اطلاعات شخصی و هویتی</h2>
+              <p>مشخصات عمومی خود را در بخش «پروفایل کاری» مدیریت کنید.</p>
               <label>
                 شماره موبایل حساب
                 <input dir="ltr" value={user?.phone || ""} readOnly />
-              </label>
-              <label>
-                سابقه کار (سال)
-                <input
-                  name="experience"
-                  type="number"
-                  min="0"
-                  max="80"
-                  defaultValue={profile.experience}
-                  required
-                />
-              </label>
-              <label>
-                درباره من
-                <textarea
-                  name="bio"
-                  defaultValue={profile.bio}
-                  maxLength={1200}
-                  rows={4}
-                />
               </label>
               {profile.uploadsAvailable && !profile.shahkarSandbox && (
                 <label>
@@ -188,7 +227,7 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                 </label>
               )}
               <button className="button primary" disabled={busy}>
-                {busy ? "در حال ذخیره مشخصات…" : "ذخیره مشخصات"}
+                {busy ? "در حال ذخیره…" : "ذخیره کد ملی"}
               </button>
             </form>
           )}
@@ -198,11 +237,12 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                 <Icon name="ShieldCheck" size={21} />
                 <strong>{states[profile.verification]}</strong>
               </div>
-              {!["received", "approved"].includes(profile.verification) && (
-                <p>
-                  با تأیید کد ملی و بارگذاری کارت ملی و شناسنامه، انتخاب تخصص و
-                  کارهای در انتظار بلافاصله فعال می‌شوند.
-                </p>
+              <p>
+                پس از ارسال پرونده، پشتیبانی آن را بررسی می‌کند. امکانات کاری
+                حساب تازه پس از تأیید فعال می‌شوند.
+              </p>
+              {profile.reviewNote && (
+                <p className="error">توضیح پشتیبانی: {profile.reviewNote}</p>
               )}
               <button
                 type="button"
@@ -222,9 +262,11 @@ export function SpecialistDetails({ view, onUpdated, user }) {
               ) : (
                 <>
                   <p>
-                    مدارک فقط برای بررسی هویت در اختیار مدیر مجاز قرار می‌گیرند.
-                    تصویر خوانای JPG یا PNG انتخاب کنید. حجم تصویر هنگام ارسال
-                    کاهش می‌یابد.
+                    کارت ملی و شناسنامه را کامل، خوانا و بدون انعکاس نور عکس
+                    بگیرید. عکس پرسنلی باید واضح، روبه‌رو و فقط شامل خودتان
+                    باشد. عکس پرسنلی پس از تأیید در پروفایل نمایش داده می‌شود و
+                    برای همه قابل مشاهده است. سه مدرک دیگر فقط به کارکنان بخش
+                    بررسی نشان داده می‌شوند.
                   </p>
                   {!profile.hasNationalId && profile.shahkarSandbox && (
                     <form
@@ -259,8 +301,8 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                         />
                       </label>
                       <small>
-                        برای آزمایش، کد ملی نمونه <bdi>0000000019</bdi> را وارد
-                        کنید. استعلام واقعی انجام نمی‌شود.
+                        کد ملی ۱۰ رقمی خودتان را وارد کنید. استعلام در حال حاضر
+                        آزمایشی است.
                       </small>
                       <button className="button primary" disabled={busy}>
                         تأیید کد ملی آزمایشی
@@ -291,9 +333,11 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                         </span>
                         <strong>{label}</strong>
                         <span className="dashboard-document-label">
-                          {profile.documents.includes(key)
-                            ? "دریافت شد"
-                            : "هنوز بارگذاری نشده"}
+                          {locked
+                            ? "ثبت شد"
+                            : profile.documents.includes(key)
+                              ? "دریافت شد"
+                              : "هنوز بارگذاری نشده"}
                         </span>
                         <span className="dashboard-document-upload">
                           <Icon name="Upload" size={17} />{" "}
@@ -315,12 +359,45 @@ export function SpecialistDetails({ view, onUpdated, user }) {
                           type="file"
                           aria-label={label}
                           accept="image/jpeg,image/png"
-                          disabled={busy || !profile.hasNationalId}
+                          disabled={busy || locked || !profile.hasNationalId}
                           onChange={(e) => upload(key, e.currentTarget)}
                         />
                       </label>
                     ))}
                   </div>
+                  {!locked && (
+                    <>
+                      <IdentityRecording
+                        disabled={busy || !profile.hasNationalId}
+                        saved={profile.documents.includes("video")}
+                        onSaved={setProfile}
+                      />
+                      <button
+                        type="button"
+                        className="button primary"
+                        disabled={
+                          busy ||
+                          ![...docTypes.map(([kind]) => kind), "video"].every(
+                            (kind) => profile.documents.includes(kind),
+                          )
+                        }
+                        onClick={() =>
+                          run(
+                            async () =>
+                              setProfile(
+                                await api("/professional/identity/submit", {
+                                  method: "POST",
+                                  body: "{}",
+                                }),
+                              ),
+                            "پرونده برای بررسی ارسال شد.",
+                          )
+                        }
+                      >
+                        ارسال پرونده برای بررسی
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </section>

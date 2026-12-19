@@ -104,7 +104,7 @@ export default function DashboardOverview({ user }) {
               </h3>
               <p>
                 {pro
-                  ? "تخصص و شهر فعالیتتان را مشخص کنید تا درخواست‌های مرتبط را ببینید و با مشتری‌ها گفتگو کنید."
+                  ? "تخصص‌هایتان را مشخص کنید تا درخواست‌های مرتبط را ببینید و با مشتری‌ها گفتگو کنید."
                   : "خدمت مورد نیازتان را انتخاب کنید، مشکل را توضیح دهید و با متخصص‌ها گفتگو کنید."}
               </p>
               <a
@@ -178,7 +178,7 @@ export default function DashboardOverview({ user }) {
               <a className="dashboard-quick-link" href="/services">
                 <Icon name="LayoutGrid" size={21} />
                 <span>
-                  خدمات خانه‌یار<small>پیدا کردن خدمت مورد نیاز</small>
+                  خدمات همه فن حریف<small>پیدا کردن خدمت مورد نیاز</small>
                 </span>
               </a>
             </>

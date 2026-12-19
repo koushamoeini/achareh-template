@@ -149,7 +149,7 @@ it("redirects guests to signup before saving an address", async () => {
   await user.click(screen.getByRole("button", { name: /ثبت و انتخاب نشانی/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(sessionStorage.getItem("khaneyar-guest-address")).toBeNull();
-  expect(new URLSearchParams(location.search).get("mode")).toBe("register");
+  expect(location.pathname).toBe("/register/");
   expect(fetch.mock.calls.some(([u]) => u === "/api/addresses")).toBe(false);
 });
 it("selects an existing account address without requesting the map again", async () => {

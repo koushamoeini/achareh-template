@@ -7,6 +7,38 @@ import {
   approveSpecialist,
 } from "./test-support.js";
 
+test("admin account filters and suspension preserve the account but end its sessions", async (t) => {
+  const { db, client } = await startTestApp(t);
+  const admin = client();
+  const customer = client();
+  const password = "account-management-test";
+  const register = async (browser, phone, name) =>
+    (await (await browser.request("/api/auth/register", { name, phone, password })).json()).user;
+  const manager = await register(admin, "09123456880", "Test Admin");
+  const target = await register(customer, "09123456881", "Test Customer");
+  db.prepare("INSERT INTO site_admins VALUES (?)").run(manager.id);
+  const base = "/api/admin/users";
+  const path = `${base}/${target.id}`;
+  assert.equal((await customer.request(path)).status, 403);
+  const filtered = await (await admin.request(`${base}?page=1&role=customer&q=09123456881`)).json();
+  assert.deepEqual(filtered.rows.map(({ id }) => id), [target.id]);
+  const details = await (await admin.request(path)).json();
+  assert.equal(details.user.password_hash, undefined);
+  assert.equal(details.wallet, null);
+  const changes = {
+    name: "Edited Customer", admin: false, support: false,
+    identityReviewer: false, suspended: true, revokeSessions: false,
+  };
+  assert.equal((await admin.request(path, changes, {}, "PATCH")).status, 200);
+  assert.equal((await customer.request("/api/dashboard")).status, 401);
+  assert.equal((await customer.request("/api/auth/login", { phone: target.phone, password })).status, 403);
+  assert.equal((await admin.request(path, { ...changes, suspended: false }, {}, "PATCH")).status, 200);
+  assert.equal((await customer.request("/api/auth/login", { phone: target.phone, password })).status, 200);
+  const restored = await (await admin.request(path)).json();
+  assert.equal(restored.user.name, "Edited Customer");
+  assert.equal(restored.activity.length, 2);
+});
+
 test("support links are restricted to the customer's requests or specialist's completed jobs", async (t) => {
   const { db, client } = await startTestApp(t);
   const owner = client(),
@@ -466,7 +498,6 @@ test("professional accounts manage their own profile apart from customer orders 
     city: "تهران",
     specialties: ["plumbing"],
     accepting: true,
-    areas: ["منطقه 1"],
   };
   const route = "/api/professional/profile";
   assert.equal((await guest.request(route)).status, 401);

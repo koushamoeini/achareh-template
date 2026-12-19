@@ -1,13 +1,13 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
-import { latinDigits } from "../shared/location.js";
+import { latinDigits } from "../../shared/location.js";
 
 const TEST_ID = "0000000019";
 const lifetime = 5 * 60_000;
 
 export function installSmsSandbox(
   app,
-  { local, customerSignup, specialistSignup },
+  { local, customerSignup, specialistSignup, checkNationalId },
 ) {
   if (!local && !customerSignup && !specialistSignup) return () => true;
   const challenges = new Map();
@@ -84,9 +84,13 @@ export function installSmsSandbox(
           consume &&
           specialistSignup &&
           isSpecialistSignup({ role, purpose }) &&
-          !challenge.confirmed
+          (!challenge.confirmed ||
+            !challenge.nationalId ||
+            challenge.nationalId !== latinDigits(req.body?.nationalId).trim())
         ) {
-          res.status(400).json({ error: "ابتدا کد پیامک را تأیید کنید." });
+          res
+            .status(400)
+            .json({ error: "ابتدا کد پیامک و کد ملی را تأیید کنید." });
           return false;
         }
         if (consume) challenges.delete(key);
@@ -112,6 +116,53 @@ export function installSmsSandbox(
         )
       )
         res.json({ ok: true });
+    });
+  if (specialistSignup)
+    app.post("/api/auth/sms/confirm-national-id", limit, async (req, res) => {
+      const phone = latinDigits(req.body?.phone).trim();
+      const nationalId = latinDigits(req.body?.nationalId).trim();
+      const challenge = challenges.get(`${phone}:professional:register`);
+      if (
+        !challenge?.confirmed ||
+        challenge.id !== req.body?.challengeId ||
+        challenge.expiresAt <= Date.now()
+      )
+        return res.status(400).json({ error: "ابتدا کد پیامک را تأیید کنید." });
+      if (!/^\d{10}$/.test(nationalId))
+        return res
+          .status(400)
+          .json({ error: "کد ملی خود را به‌صورت ۱۰ رقم وارد کنید." });
+      if (challenge.nationalId)
+        return challenge.nationalId === nationalId
+          ? res.json({ ok: true })
+          : res.status(409).json({ error: "کد ملی این مرحله تأیید شده است." });
+      if (challenge.checking)
+        return res.status(409).json({ error: "استعلام در حال انجام است." });
+      challenge.checking = true;
+      try {
+        const result = await checkNationalId(phone, nationalId);
+        if (result === "limited")
+          return res
+            .status(429)
+            .json({
+              error:
+                "بین استعلام‌ها ۳۰ ثانیه صبر کنید. حداکثر ۳ استعلام در ۲۴ ساعت مجاز است.",
+            });
+        if (result !== "matched")
+          return res
+            .status(400)
+            .json({ error: "کد ملی با مالک شمارهٔ موبایل مطابق نیست." });
+        challenge.nationalId = nationalId;
+        return res.json({ ok: true });
+      } catch {
+        return res
+          .status(503)
+          .json({
+            error: "استعلام هویت در دسترس نیست. کمی بعد دوباره تلاش کنید.",
+          });
+      } finally {
+        challenge.checking = false;
+      }
     });
   return verify;
 }

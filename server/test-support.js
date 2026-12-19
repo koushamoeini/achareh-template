@@ -10,7 +10,7 @@ export function approveSpecialist(db, id) {
   ).run(id);
   for (const kind of ["national-card", "birth-certificate"])
     db.prepare(
-      "INSERT OR IGNORE INTO specialist_documents VALUES (?,?,?,?)",
+      "INSERT OR IGNORE INTO specialist_documents (user_id,kind,mime,contents) VALUES (?,?,?,?)",
     ).run(id, kind, "image/png", Buffer.from("test-fixture"));
 }
 export const testAddress = {

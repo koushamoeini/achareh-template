@@ -141,7 +141,7 @@ it.each([false, true])(
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     if (!account) {
       expect(sessionStorage.getItem("khaneyar-guest-address")).toBeNull();
-      expect(new URLSearchParams(location.search).get("mode")).toBe("register");
+      expect(location.pathname).toBe("/register/");
       return;
     }
     const result = saved;

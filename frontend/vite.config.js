@@ -1,6 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { djangoApiPaths, previewOrigins } from "../shared/preview-origins.js";
+
+const { backend, catalog, django } = previewOrigins();
+
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
   build: {
@@ -12,8 +16,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api/saved-services": "http://127.0.0.1:8000",
-      "/api": "http://127.0.0.1:3001",
+      ...Object.fromEntries(
+        djangoApiPaths.map((path) => [`^${path}(?:[/?]|$)`, django]),
+      ),
+      "^/api/services(?:[?]|$)": catalog,
+      "/api": backend,
     },
   },
 });

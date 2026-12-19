@@ -10,7 +10,7 @@ Homepage banners use the following Pexels photographs, resized and compressed.
 | banners/computer.jpg | [Opened Laptop Motherboard Close-Up View](https://www.pexels.com/photo/opened-laptop-motherboard-close-up-view-32602486/)                       |
 
 Service catalog photographs are listed by service ID in
-[`server/service-photos.json`](../../server/service-photos.json). The catalog
+[`server/catalog/service-photos.json`](../../server/catalog/service-photos.json). The catalog
 files have been resized and compressed for web delivery. Wikimedia Commons
 credits and license links also appear beneath the relevant service photos.
 

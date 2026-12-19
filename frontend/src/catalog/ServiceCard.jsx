@@ -1,7 +1,8 @@
 import React from "react";
 import { Icon } from "../shared/ui";
+import { fa } from "../shared/lib";
 import { homePhotoFor, homePhotoPath } from "./home-service-photos";
-import { servicePath } from "../../../shared/service-routes";
+import { requestPath, servicePath } from "../../../shared/service-routes";
 import HomeIllustration, { illustrationFor } from "./HomeIllustration";
 import SpecialtyIllustration, {
   specialtyArtwork,
@@ -12,10 +13,17 @@ export default function ServiceCard({
   toggleFavorite,
   homePhotography = false,
 }) {
+  const rating =
+    typeof s.rating === "number" && s.rating > 0 && s.rating <= 5
+      ? s.rating
+      : null;
+  const orders = Number.isSafeInteger(s.orderCount) && s.orderCount >= 0
+    ? s.orderCount
+    : null;
   return (
     <article className="service-card">
       <div className="service-photo">
-        <a href={servicePath(s.id)} tabIndex={-1} aria-hidden="true">
+        <a href={servicePath(s)} tabIndex={-1} aria-hidden="true">
           {homePhotography && homePhotoFor(s.id) ? (
             <img
               src={homePhotoPath(homePhotoFor(s.id))}
@@ -50,15 +58,38 @@ export default function ServiceCard({
         )}
       </div>
       <div className="service-card-content">
-        <a href={servicePath(s.id)} className="service-name">
+        <a href={servicePath(s)} className="service-name">
           {s.name}
         </a>
-        <p aria-hidden="true" />
+        {homePhotography && (rating !== null || orders !== null) ? (
+          <div className="home-service-metrics">
+            {rating !== null && (
+              <span>
+                <Icon name="Star" size={14} /> {fa(rating)} از ۵
+              </span>
+            )}
+            {orders !== null && <span>{fa(orders)} سفارش</span>}
+          </div>
+        ) : (
+          <p aria-hidden="true" />
+        )}
         <div className="service-price">
-          <span>ثبت درخواست</span>
-          <a href={servicePath(s.id)} aria-label={`جزئیات ${s.name}`}>
-            <Icon name="ArrowLeft" size={19} />
-          </a>
+          {homePhotography ? (
+            <a
+              className="home-service-action"
+              href={requestPath(s)}
+              aria-label={`ثبت درخواست ${s.name}`}
+            >
+              ثبت درخواست <Icon name="ArrowLeft" size={17} />
+            </a>
+          ) : (
+            <>
+              <span>ثبت درخواست</span>
+              <a href={servicePath(s)} aria-label={`جزئیات ${s.name}`}>
+                <Icon name="ArrowLeft" size={19} />
+              </a>
+            </>
+          )}
         </div>
       </div>
     </article>

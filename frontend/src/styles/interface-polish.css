@@ -1,4 +1,12 @@
 /* Shared page and dashboard details use the same brand and theme tokens. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .icon-button, .theme-toggle, .login-link, .text-link,
+      .account-trigger, .account-bell, .dashboard-nav a, .staff-sidebar a,
+      .admin-tool-card, .work-result) {
+    transition: background-color 160ms ease, color 160ms ease,
+      border-color 160ms ease, box-shadow 160ms ease;
+  }
+}
 .dashboard-shell {
   background: var(--page);
 }
@@ -347,10 +355,94 @@
     padding-inline: 12px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(.page-content, .dashboard-shell, .home-page, .marketplace-header)
-    .button {
-    transition: none;
+/* Feedback stays on the control, not the surrounding layout. */
+.marketplace-header .header-search form:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-ink) 12%, transparent);
+}
+.save-button:not(.is-saved) svg {
+  fill: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .button,
+    .icon-button,
+    .round-button,
+    .theme-toggle,
+    .save-button,
+    .login-link
+  ) {
+    transition:
+      var(--control-transition),
+      scale 160ms var(--ease-out);
+  }
+  :is(
+      .button,
+      .icon-button,
+      .round-button,
+      .theme-toggle,
+      .save-button,
+      .login-link
+    ):not(:disabled, [aria-disabled="true"]):active {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+  .save-button svg {
+    transition: fill 200ms ease;
+  }
+  .hero-dots button > span {
+    transition:
+      width 280ms var(--ease-out),
+      background-color 220ms ease;
+  }
+  .search-popover,
+  .mega-menu {
+    animation: reveal-menu 170ms var(--ease-out);
+  }
+  .orders-page .order-card > summary > svg {
+    transition: transform 220ms var(--ease-out);
+  }
+  .service-rail,
+  .category-shortcuts {
+    scroll-behavior: smooth;
+  }
+}
+@keyframes reveal-menu {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:is(.primary, .home-hero-action):not(
+      :disabled,
+      [aria-disabled="true"]
+    ):hover {
+    box-shadow:
+      0 5px 14px rgb(11 45 70 / 18%),
+      inset 0 1px rgb(255 255 255 / 16%);
+  }
+  .category-shortcuts > a:hover .shortcut-icon {
+    transform: translateY(-3px);
+  }
+  .service-photo > a {
+    transition: scale 380ms var(--ease-out);
+  }
+  .service-card:hover .service-photo > a {
+    scale: 1.035;
+  }
+  :is(
+      .home-hero-action,
+      .category-carousel-link,
+      .row-actions .text-link,
+      .service-price > a
+    )
+    > svg {
+    transition: translate 220ms var(--ease-out);
+  }
+  :is(.home-hero-action, .category-carousel-link, .row-actions .text-link):hover
+    > svg,
+  .service-card:hover .service-price > a > svg {
+    translate: -3px 0;
   }
 }
 @media (min-width: 1800px) {

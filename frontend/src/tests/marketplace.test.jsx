@@ -23,7 +23,7 @@ vi.mock("../location/MapPicker", () => ({
   ),
 }));
 const testAuth = {
-  user: { id: "test-user", name: "", phone: "" },
+  user: { id: "test-user", name: "", phone: "", role: "customer" },
   loading: false,
   logout: async () => {},
   refresh: async () => {},
@@ -56,8 +56,8 @@ import Home from "../catalog/Home";
 import Catalog from "../catalog/Catalog";
 import Checkout from "../orders/Checkout";
 import Orders from "../orders/Orders";
-import { categories, services } from "../../../server/catalog";
-import { quote, cities, timeSlots } from "../../../server/pricing";
+import { categories, services } from "../../../server/catalog/catalog";
+import { quote, cities, timeSlots } from "../../../server/catalog/pricing";
 const catalog = { categories, services, cities, timeSlots };
 function json(value, status = 200) {
   return Promise.resolve({ ok: status < 400, status, json: async () => value });
@@ -106,16 +106,10 @@ describe("marketplace navigation", () => {
       expect.objectContaining({ left: 260 }),
     );
   });
-  it("shows the selected address in the header and opens the shared picker", async () => {
-    const user = userEvent.setup(),
-      openPicker = vi.fn();
-    render(<Header catalog={catalog} route="/services/plumbing" />, openPicker);
-    const address = screen.getByRole("button", {
-      name: /تغییر نشانی، تهران، خیابان نمونه/,
-    });
-    expect(address.getAttribute("aria-haspopup")).toBe("dialog");
-    await user.click(address);
-    expect(openPicker).toHaveBeenCalledOnce();
+  it("omits the address picker from the signed-in customer header", () => {
+    render(<Header catalog={catalog} route="/services/plumbing" />);
+    expect(screen.queryByRole("button", { name: /انتخاب نشانی|تغییر نشانی/ })).toBeNull();
+    expect(screen.queryByText(/خیابان نمونه/)).toBeNull();
   });
   it("opens real category content, supports keyboard selection and Escape returns focus", async () => {
     const user = userEvent.setup();
@@ -132,7 +126,7 @@ describe("marketplace navigation", () => {
         screen
           .getByRole("link", { name: /تعمیر لوازم خانگی/ })
           .getAttribute("href"),
-      ).toBe("/services/appliance-repair"),
+      ).toBe("/category/repair/home-appliance-repair/"),
     );
     await user.keyboard("{Escape}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -152,12 +146,12 @@ describe("marketplace navigation", () => {
         .getByRole("link", { name: "لوله کشی ساختمان" })
         .getAttribute("href"),
     ).toBe(
-      `/service/${services.find((s) => s.name === "لوله کشی ساختمان").id}`,
+      "/services/building-plumbing/",
     );
   });
-  it("filters the selected category and sorts actual service prices", async () => {
+  it("filters the selected category and stores sorting in the URL", async () => {
     const user = userEvent.setup();
-    const { container } = render(
+    const { container, rerender } = render(
       <Catalog
         catalog={catalog}
         city="تهران"
@@ -169,6 +163,11 @@ describe("marketplace navigation", () => {
     await user.selectOptions(
       screen.getByRole("combobox", { name: "مرتب‌سازی خدمات" }),
       "name",
+    );
+    expect(window.location.search).toBe("?sort=name");
+    rerender(
+      <Catalog catalog={catalog} city="تهران"
+        params={new URLSearchParams("category=cleaning&sort=name")} favorites={[]} />,
     );
     expect(container.querySelector(".service-name").textContent).toBe(
       services

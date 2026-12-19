@@ -71,7 +71,7 @@ def main():
     services = [s for g in groups for s in g["specialties"]]
     assert len({s["id"] for s in services}) == len(services)
     output = {"source":SOURCE.name,"categoryCount":len(groups),"specialtyCount":len(services),"groups":groups}
-    (ROOT / "server/customer-specialties.json").write_text(json.dumps(output,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (ROOT / "server/catalog/customer-specialties.json").write_text(json.dumps(output,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Imported {len(groups)} categories / {len(services)} specialties; every non-empty source cell accounted for.")
 
 if __name__ == "__main__": main()

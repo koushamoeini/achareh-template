@@ -19,7 +19,7 @@ import {
   saveOrder,
   today,
 } from "../shared/lib";
-function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
+function CheckoutForm({ service: s, catalog, city: currentCity }) {
   const { user } = useAuth();
   const [step, setStep] = useState(1),
     [quantity, setQuantity] = useState(1),
@@ -189,18 +189,6 @@ function CheckoutForm({ service: s, catalog, city: currentCity, setCity }) {
             >
               <h2>برای چه زمانی نیاز دارید؟</h2>
               <p className="muted">بازه زمانی، زمان شروع مراجعه است.</p>
-              <div className="form-group">
-                <label htmlFor="booking-city">شهر دریافت خدمات</label>
-                <select
-                  id="booking-city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                >
-                  {catalog.cities.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
               <fieldset>
                 <legend>روز مراجعه</legend>
                 <div className="date-options">

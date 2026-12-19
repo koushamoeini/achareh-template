@@ -1,3 +1,5 @@
+import { serviceCity } from "../../shared/location.js";
+
 export function installDashboard(app, db, auth, identity) {
   app.get("/api/dashboard", (req, res) => {
     const user = auth.session(req);
@@ -19,8 +21,9 @@ export function installDashboard(app, db, auth, identity) {
     const open = pro
       ? ready
         ? count(
-            `SELECT COUNT(*) AS n FROM work_requests w JOIN professional_profiles p ON p.user_id=? WHERE w.status='open' AND w.city=p.city AND EXISTS (SELECT 1 FROM json_each(p.specialties) s WHERE s.value=w.service) AND EXISTS (SELECT 1 FROM work_request_districts d JOIN professional_work_areas a ON a.city=w.city AND a.district=d.district WHERE d.work=w.id AND a.user_id=p.user_id)`,
+            `SELECT COUNT(*) AS n FROM work_requests w JOIN professional_profiles p ON p.user_id=? WHERE w.status='open' AND w.city=? AND EXISTS (SELECT 1 FROM json_each(p.specialties) s WHERE s.value=w.service)`,
             user.id,
+            serviceCity,
           )
         : 0
       : count(

@@ -1,5 +1,7 @@
 import { services } from "./catalog.js";
-export const cities = ["تهران", "کرج", "اصفهان", "شیراز", "مشهد"];
+import { serviceCity } from "../../shared/location.js";
+
+export const cities = [serviceCity];
 export const timeSlots = ["09:00-12:00", "12:00-15:00", "15:00-18:00"];
 export function quote({ service, quantity = 1, coupon = "" } = {}) {
   const item = services.find((s) => s.id === service);

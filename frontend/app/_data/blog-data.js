@@ -1,12 +1,12 @@
 import { cache } from "react";
-import { previewOrigins } from "../../shared/preview-origins";
+import { previewOrigins } from "../../../shared/preview-origins";
 
 const { django } = previewOrigins();
 
 export const getBlog = cache(async (slug = "") => {
   try {
     const response = await fetch(
-        new URL(`/api/blog${slug ? `/${slug}` : ""}`, django),
+      new URL(`/api/blog${slug ? `/${slug}` : ""}`, django),
       {
         cache: "no-store",
         signal: AbortSignal.timeout(2500),

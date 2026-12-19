@@ -1,3 +1,5 @@
+export const serviceCity = "تهران";
+
 export const cityCenters = {
   تهران: [35.6892, 51.389],
   کرج: [35.84, 50.9391],

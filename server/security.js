@@ -30,6 +30,7 @@ export function protect(
           connectSrc: ["'self'", "https://tiles.openfreemap.org"],
           workerSrc: ["'self'"],
           objectSrc: ["'none'"],
+          mediaSrc: ["'self'", "blob:"],
           frameAncestors: ["'none'"],
           baseUri: ["'none'"],
           formAction: ["'self'"],
@@ -46,7 +47,7 @@ export function protect(
   app.use((req, res, next) => {
     res.set(
       "Permissions-Policy",
-      "camera=(), microphone=(), geolocation=(self), payment=()",
+      "camera=(self), microphone=(self), geolocation=(self), payment=()",
     );
     next();
   });
@@ -70,6 +71,8 @@ export function protect(
       req.get("Sec-Fetch-Site") === "cross-site"
     )
       return res.status(403).json({ error: "مبدأ درخواست مجاز نیست." });
+    if (req.method === "PUT" && req.path === "/professional/identity/video" && req.is(["video/webm", "video/mp4"]))
+      return next();
     if (!req.is("application/json"))
       return res
         .status(415)

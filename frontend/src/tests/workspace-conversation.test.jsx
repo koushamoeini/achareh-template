@@ -91,7 +91,7 @@ it("opens request details without charging and starts a conversation only after 
   ).toHaveLength(0);
   await user.click(screen.getByRole("button", { name: "ارسال پیام" }));
   await user.click(screen.getByRole("button", { name: "تأیید و شروع گفتگو" }));
-  expect(window.location.search).toBe("?tab=conversations&thread=thread");
+  expect(window.location.pathname + window.location.search).toBe("/pro/conversations/?thread=thread");
   rerender(page(null, "conversations", "thread"));
   expect(
     await screen.findByRole("region", { name: "گفتگوی خصوصی" }),
@@ -99,7 +99,7 @@ it("opens request details without charging and starts a conversation only after 
   expect(screen.queryByText("یخچال خنک نمی‌کند")).toBeNull();
   expect(await screen.findByRole("textbox", { name: "پیام" })).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "بازگشت از گفتگو" }));
-  expect(window.location.search).toBe("?tab=conversations");
+  expect(window.location.pathname + window.location.search).toBe("/pro/conversations/");
   rerender(page(null, "conversations"));
   const chat = await screen.findByRole("link", { name: /مشتری.*تعمیر یخچال/ });
   expect(new URL(chat.href).searchParams.get("thread")).toBe("thread");
@@ -113,7 +113,7 @@ it("opens request details without charging and starts a conversation only after 
     ),
   ).toHaveLength(1);
   await user.click(screen.getByRole("button", { name: "ادامه گفتگو" }));
-  expect(window.location.search).toBe("?tab=conversations&thread=thread");
+  expect(window.location.pathname + window.location.search).toBe("/pro/conversations/?thread=thread");
   rerender(page(null, "conversations", "thread"));
   expect(
     await screen.findByRole("region", { name: "گفتگوی خصوصی" }),

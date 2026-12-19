@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../account/Auth";
 import { api } from "../shared/lib";
+import { Icon } from "../shared/ui";
 import "../styles/staff.css";
 
 function send(path, data, method = "POST") {
   return api(path, { method, body: JSON.stringify(data) });
 }
 
-function Access({ title, path, allowed, children }) {
+function Access({ title, path, allowed, children, heading }) {
   const { user, loading } = useAuth();
   return (
     <div className="container page-content staff-page">
-      <h1>{title}</h1>
+      {heading || <h1>{title}</h1>}
       {loading ? (
         <p role="status">در حال بررسی دسترسی…</p>
       ) : !user ? (
@@ -95,24 +96,53 @@ function NoticeEditor() {
   );
 }
 
+const adminTools = [
+  ["/admin/services", "Wrench", "خدمات", "ویرایش و انتشار خدمات"],
+  ["/admin/users", "UsersRound", "کاربران", "فیلتر حساب‌ها، مشاهده پرونده و مدیریت دسترسی"],
+  ["/admin/orders", "ClipboardList", "سفارش‌ها", "ارجاع سفارش به متخصص"],
+  [
+    "/admin/support",
+    "Headphones",
+    "صندوق پشتیبانی",
+    "پیگیری و پاسخ به تیکت‌ها",
+  ],
+  ["/admin/blog", "FileText", "مجله", "مدیریت مقاله‌ها و پیش‌نویس‌ها"],
+  ["/admin/ads", "Megaphone", "تبلیغات", "ساخت و انتشار کمپین‌ها"],
+];
+
 export function AdminDesk() {
   return (
-    <Access title="مدیریت سایت" path="/admin" allowed={(user) => user.admin}>
-      <nav aria-label="ابزارهای مدیریت" className="staff-tools">
-        <a className="account-panel" href="/admin/ads">
-          <strong>تبلیغات</strong>
-          <span>ساخت و انتشار کمپین‌ها</span>
-        </a>
-        <a className="account-panel" href="/admin/orders">
-          <strong>سفارش‌ها</strong>
-          <span>ارجاع سفارش به متخصص</span>
-        </a>
-        <a className="account-panel" href="/admin/support">
-          <strong>صندوق پشتیبانی</strong>
-          <span>پیگیری و پاسخ به تیکت‌ها</span>
-        </a>
-      </nav>
-      <NoticeEditor />
+    <Access
+      title="مدیریت سایت"
+      path="/admin"
+      allowed={(user) => user.admin}
+      heading={
+        <header className="admin-desk-heading">
+          <span className="admin-desk-icon">
+            <Icon name="LayoutGrid" size={28} />
+          </span>
+          <h1>پیشخوان مدیریت</h1>
+        </header>
+      }
+    >
+      <div className="admin-desk-grid">
+        <nav
+          aria-label="ابزارهای مدیریت"
+          className="staff-tools admin-desk-links"
+        >
+          {adminTools.map(([href, icon, title, description]) => (
+            <a className="account-panel admin-tool-card" key={href} href={href}>
+              <span className="admin-desk-icon">
+                <Icon name={icon} size={21} />
+              </span>
+              <strong>{title}</strong>
+              <span className="admin-tool-description">{description}</span>
+              <Icon name="ChevronLeft" size={17} className="admin-tool-arrow" />
+            </a>
+          ))}
+        </nav>
+        <NoticeEditor />
+      </div>
     </Access>
   );
 }

@@ -6,14 +6,13 @@ import React, {
   useState,
 } from "react";
 import { useAuth } from "../account/Auth";
-import { api, navigate, readSaved, signupPath, writeSaved } from "../shared/lib";
-import { cityCenters, parseLocation } from "../../../shared/location";
+import { api, navigate, signupPath } from "../shared/lib";
+import { serviceCity, parseLocation } from "../../../shared/location";
 import { cityDistricts } from "../../../shared/districts";
 import { Icon } from "../shared/ui";
 import MapPicker from "./MapPicker";
 const fallback = {
-  city: "تهران",
-  setCity: () => {},
+  city: serviceCity,
   active: null,
   addresses: [],
   nearby: null,
@@ -31,7 +30,7 @@ function guestAddress() {
     const address = JSON.parse(
       sessionStorage.getItem("khaneyar-guest-address"),
     );
-    return address
+    return address?.city === serviceCity
       ? {
           ...parseLocation(address),
           title:
@@ -49,8 +48,8 @@ export function LocationProvider({ children }) {
   const user = account?.role === "professional" || account?.admin || account?.support
     ? null
     : account;
-  const [city, setCityState] = useState("تهران"),
-    [active, setActive] = useState(null),
+  const city = serviceCity;
+  const [active, setActive] = useState(null),
     [addresses, setAddresses] = useState([]),
     [loading, setLoading] = useState(true),
     [dialog, setDialog] = useState(null),
@@ -60,19 +59,6 @@ export function LocationProvider({ children }) {
   const version = useRef(0),
     accountId = useRef(null);
   accountId.current = user?.id || null;
-  function setCity(value) {
-    if (!cityCenters[value]) return;
-    setCityState(value);
-    writeSaved("khaneyar-city", value);
-    setActive((old) => (old?.city === value ? old : null));
-  }
-  function activate(address) {
-    setActive(address);
-    if (address) {
-      setCityState(address.city);
-      writeSaved("khaneyar-city", address.city);
-    }
-  }
   useEffect(() => {
     if (authLoading) return;
     const current = ++version.current;
@@ -80,20 +66,19 @@ export function LocationProvider({ children }) {
     setLoading(true);
     setDialog(null);
     setAddresses([]);
-    activate(null);
+    setActive(null);
     if (!user) {
       const guest = guestAddress();
-      if (guest) activate(guest);
-      else setCityState(readSaved("khaneyar-city", "تهران"));
+      if (guest) setActive(guest);
       setLoading(false);
       return;
     }
     Promise.all([api("/addresses"), api("/location/active")])
       .then(async ([list, result]) => {
         if (current !== version.current) return;
-        setAddresses(list);
-        if (result.address) {
-          activate(result.address);
+        setAddresses(list.filter((address) => address.city === serviceCity));
+        if (result.address?.city === serviceCity) {
+          setActive(result.address);
           try {
             sessionStorage.removeItem("khaneyar-guest-address");
           } catch {}
@@ -127,13 +112,13 @@ export function LocationProvider({ children }) {
         });
         if (current !== version.current || accountId.current !== user.id)
           return;
-        activate(selected.address);
+        setActive(selected.address);
         try {
           sessionStorage.removeItem("khaneyar-guest-address");
         } catch {}
       })
       .catch(() => {
-        if (current === version.current) activate(null);
+        if (current === version.current) setActive(null);
       })
       .finally(() => {
         if (current === version.current) setLoading(false);
@@ -197,7 +182,7 @@ export function LocationProvider({ children }) {
       return;
     }
     if (accountId.current !== owner) return;
-    activate(chosen);
+    setActive(chosen);
     setDialog(null);
     return chosen;
   }
@@ -221,7 +206,6 @@ export function LocationProvider({ children }) {
   }
   const value = {
     city,
-    setCity,
     active,
     addresses,
     loading,
@@ -511,10 +495,10 @@ function LocationDialog({ options, close }) {
   );
 }
 function AddressEditor({ seed, close }) {
-  const { city: currentCity, save } = useLocation();
+  const { save } = useLocation();
+  const city = serviceCity;
   const { user } = useAuth();
   const [step, setStep] = useState("map"),
-    [city, setCity] = useState(seed?.city || currentCity),
     [point, setPoint] = useState(
       seed ? { latitude: seed.latitude, longitude: seed.longitude } : null,
     ),
@@ -610,24 +594,6 @@ function AddressEditor({ seed, close }) {
               : "نشانی پیشنهادی را بررسی و تکمیل کنید."}
           </p>
         </div>
-        {step === "map" && (
-          <select
-            className="location-city-select"
-            aria-label="شهر نشانی"
-            value={city}
-            disabled={busy}
-            onChange={(e) => {
-              setCity(e.target.value);
-              setPoint(null);
-              setSuggestion("");
-              setFields((old) => ({ ...old, street: "", district: "" }));
-            }}
-          >
-            {Object.keys(cityCenters).map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        )}
       </header>
       {step === "map" ? (
         <>

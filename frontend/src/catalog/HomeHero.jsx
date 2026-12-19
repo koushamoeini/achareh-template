@@ -80,10 +80,11 @@ export default function HomeHero() {
     >
       <div className="home-hero-copy">
         <div className="home-hero-kicker">
-          <span aria-hidden="true" /> خانه‌یار، کنار شما
+          <span key={slide.image} aria-hidden="true" />{" "}
+          همه فن حریف، کنار شما
         </div>
         <h1 id="home-title" className="workspace-sr">
-          خانه‌یار، درخواست خدمات منزل و تعمیرات ساختمان
+          همه فن حریف، درخواست خدمات منزل و تعمیرات ساختمان
         </h1>
         <h2 className="home-slide-title">{slide.title}</h2>
         <a

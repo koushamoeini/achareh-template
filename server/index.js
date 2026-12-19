@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { createApp } from "./app.js";
-import { createReverseGeocoder } from "./location.js";
-import { createZarinpal } from "./zarinpal.js";
+import { createReverseGeocoder } from "./work/location.js";
+import { createZarinpal } from "./payments/zarinpal.js";
 import { attachWeb } from "./web.js";
 mkdirSync("data", { recursive: true, mode: 0o700 });
 const configuredIdentityKey = process.env.IDENTITY_ENCRYPTION_KEY;
@@ -40,6 +40,7 @@ const { app, db } = createApp("data/bookings.sqlite", {
     process.env.SPECIALIST_SIGNUP_SANDBOX === "true",
   trustedProxy: process.env.TRUST_PROXY,
   identityKey,
+  requireSpecialistOnboarding: true,
   baseUrl:
     process.env.APP_BASE_URL ||
     (process.argv.includes("--dev")

@@ -59,11 +59,6 @@ export function installStaff(app, db, auth) {
       FROM support_messages m JOIN users u ON u.id=m.author
       WHERE m.ticket=? AND m.id<? ORDER BY m.id DESC LIMIT 50`,
   );
-  const people = db.prepare(
-    `SELECT id,name,phone,role,created_at AS createdAt FROM users
-     WHERE name LIKE ? OR phone LIKE ?
-     ORDER BY created_at DESC,id DESC LIMIT 50 OFFSET ?`,
-  );
   const valid = (value, max) =>
     typeof value === "string" &&
     value.trim().length > 0 &&
@@ -74,10 +69,6 @@ export function installStaff(app, db, auth) {
     res.status(404).json({ error: "تیکت پیدا نشد." });
   const offset = (req) =>
     Math.max(0, Math.min(100000, Math.floor(Number(req.query.offset) || 0)));
-  app.get("/api/admin/users", auth.admin, (req, res) => {
-    const query = `%${String(req.query.q || "").trim().slice(0, 100)}%`;
-    res.json(people.all(query, query, offset(req)));
-  });
   app.get("/api/support/requests", auth.required, (req, res) =>
     res.json(requestOptions[req.user.role].list.all(req.user.id)),
   );

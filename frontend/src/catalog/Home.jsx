@@ -1,3 +1,4 @@
+import { matchesCategory } from "../../../shared/service-routes";
 import React from "react";
 import { Icon } from "../shared/ui";
 import { catalogLink, fa } from "../shared/lib";
@@ -30,18 +31,14 @@ export function ServiceRow({
           )}
           <button
             className="round-button"
-            onClick={() =>
-              ref.current?.scrollBy({ left: 320, behavior: "smooth" })
-            }
+            onClick={() => ref.current?.scrollBy({ left: 320 })}
             aria-label="خدمات قبلی"
           >
             <Icon name="ArrowRight" size={17} />
           </button>
           <button
             className="round-button"
-            onClick={() =>
-              ref.current?.scrollBy({ left: -320, behavior: "smooth" })
-            }
+            onClick={() => ref.current?.scrollBy({ left: -320 })}
             aria-label="خدمات بعدی"
           >
             <Icon name="ArrowLeft" size={17} />
@@ -89,13 +86,8 @@ function CategoryRail({ categories, services }) {
   }, []);
   function scroll(direction) {
     const el = rail.current;
-    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-      .matches
-      ? "instant"
-      : "smooth";
     el.scrollBy({
       left: direction * Math.max(112, el.clientWidth * 0.65),
-      behavior,
     });
   }
   return (
@@ -124,11 +116,12 @@ function CategoryRail({ categories, services }) {
             .map((c) => (
               <a key={c.id} href={catalogLink(c.id)}>
                 <span className={`shortcut-icon category-${c.id}`}>
-                  <Icon name={c.icon} size={31} />
+                  <Icon name={c.icon} size={33} />
                 </span>
                 <strong>{c.name}</strong>
                 <small>
-                  {fa(services.filter((s) => s.category === c.id).length)} خدمت
+                  <b>{fa(services.filter((s) => s.category === c.id).length)}</b>{" "}
+                  خدمت
                 </small>
               </a>
             ))}
@@ -174,7 +167,7 @@ export default function Home({ catalog, favorites, toggleFavorite, posts }) {
     .map((category) =>
       catalog.services.find(
         (service) =>
-          service.subcategory === category && homePhotoFor(service.id),
+          matchesCategory(service, category) && homePhotoFor(service.id),
       ),
     )
     .filter(Boolean);
@@ -232,7 +225,7 @@ export default function Home({ catalog, favorites, toggleFavorite, posts }) {
             [
               "ClipboardList",
               "سفارشت را گم نکن",
-              "پیگیری و رسید پرداخت در سفارش‌های من.",
+              "پیگیری وضعیت درخواست‌ها در حساب کاربری.",
             ],
           ].map(([icon, title, text]) => (
             <div key={icon}>
@@ -249,7 +242,7 @@ export default function Home({ catalog, favorites, toggleFavorite, posts }) {
             <h2>متخصص هستید؟</h2>
             <p>تخصصتان را ثبت کنید و درخواست‌های مرتبط با کارتان را ببینید.</p>
           </div>
-          <a className="button primary" href="/professional?mode=register">
+          <a className="button primary" href="/register/?role=professional">
             ثبت‌نام متخصص <Icon name="ArrowLeft" size={18} />
           </a>
         </section>

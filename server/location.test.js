@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { startTestApp, testAddress } from "./test-support.js";
-import { createReverseGeocoder, distanceKm } from "./location.js";
+import { createReverseGeocoder, distanceKm } from "./work/location.js";
 const address = { city: "تهران", title: "منزل", ...testAddress };
 const credentials = {
   name: "کاربر تست",

@@ -10,8 +10,8 @@ import {
   categories as customerCategories,
   specialtySource,
   serviceName,
-} from "./catalog.js";
-import { quote } from "./pricing.js";
+} from "./catalog/catalog.js";
+import { quote } from "./catalog/pricing.js";
 
 test("customer specialties retain all source groups and never price an unconfigured specialty", () => {
   assert.equal(specialtySource.categoryCount, 10);

@@ -1,7 +1,6 @@
-import { cities } from "./pricing.js";
-import { validDistrict } from "../shared/districts.js";
+import { serviceCity } from "../../shared/location.js";
 
-export function installProfessional(app, db, auth, activeServices) {
+export function installProfessional(app, db, auth, activeServices, identity) {
   db.exec(`CREATE TABLE IF NOT EXISTS professional_profiles (
     user_id TEXT PRIMARY KEY REFERENCES users(id),
     city TEXT NOT NULL,
@@ -11,13 +10,6 @@ export function installProfessional(app, db, auth, activeServices) {
   db.exec(
     `CREATE TABLE IF NOT EXISTS professional_work_areas (user_id TEXT NOT NULL REFERENCES users(id), city TEXT NOT NULL, district TEXT NOT NULL, PRIMARY KEY(user_id,city,district));`,
   );
-  const areasFor = (id, city) =>
-    db
-      .prepare(
-        "SELECT district FROM professional_work_areas WHERE user_id=? AND city=? ORDER BY district",
-      )
-      .all(id, city)
-      .map((r) => r.district);
   const read = db.prepare(
     "SELECT city,specialties,accepting FROM professional_profiles WHERE user_id=?",
   );
@@ -30,22 +22,16 @@ export function installProfessional(app, db, auth, activeServices) {
     res.json({
       profile: row
         ? {
-            city: row.city,
+            city: serviceCity,
             specialties: JSON.parse(row.specialties),
             accepting: !!row.accepting,
-            areas: areasFor(req.user.id, row.city),
           }
         : null,
-      verification:
-        db
-          .prepare(
-            "SELECT 'received' AS verification FROM specialist_details WHERE user_id=? AND national_id IS NOT NULL AND (SELECT COUNT(*) FROM specialist_documents WHERE user_id=?)=2",
-          )
-          .get(req.user.id, req.user.id)?.verification || "incomplete",
+      verification: identity.verification(req.user.id),
     });
   });
   app.put("/api/professional/profile", auth.professional, async (req, res) => {
-    const { city, specialties, accepting, areas } = req.body ?? {};
+    const { specialties, accepting } = req.body ?? {};
     let knownServices;
     try {
       knownServices = new Set((await activeServices()).map(({ id }) => id));
@@ -55,7 +41,6 @@ export function installProfessional(app, db, auth, activeServices) {
     const existing = read.get(req.user.id);
     const previous = existing ? JSON.parse(existing.specialties) : [];
     if (
-      !cities.includes(city) ||
       !Array.isArray(specialties) ||
       specialties.length < 1 ||
       specialties.length > 20 ||
@@ -63,45 +48,18 @@ export function installProfessional(app, db, auth, activeServices) {
       !specialties.every(
         (id) => knownServices.has(id) || previous.includes(id),
       ) ||
-      typeof accepting !== "boolean" ||
-      (areas !== undefined &&
-        (!Array.isArray(areas) ||
-          areas.length > 30 ||
-          new Set(areas).size !== areas.length ||
-          !areas.every((a) => validDistrict(city, a))))
+      typeof accepting !== "boolean"
     ) {
       return res
         .status(400)
-        .json({ error: "شهر و یک تا ۲۰ تخصص معتبر انتخاب کنید." });
+        .json({ error: "یک تا ۲۰ تخصص معتبر انتخاب کنید." });
     }
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      save.run(
-        req.user.id,
-        city,
-        JSON.stringify(specialties),
-        Number(accepting),
-      );
-      if (areas !== undefined || (existing && existing.city !== city)) {
-        db.prepare("DELETE FROM professional_work_areas WHERE user_id=?").run(
-          req.user.id,
-        );
-        const add = db.prepare(
-          "INSERT INTO professional_work_areas VALUES (?,?,?)",
-        );
-        for (const area of areas || []) add.run(req.user.id, city, area);
-      }
-      db.exec("COMMIT");
-    } catch (e) {
-      db.exec("ROLLBACK");
-      throw e;
-    }
+    save.run(req.user.id, serviceCity, JSON.stringify(specialties), Number(accepting));
     res.json({
       profile: {
-        city,
+        city: serviceCity,
         specialties,
         accepting,
-        areas: areasFor(req.user.id, city),
       },
     });
   });

@@ -10,7 +10,7 @@ import {
 import HomeHero from "../catalog/HomeHero";
 import Home from "../catalog/Home";
 import { renderToStaticMarkup } from "react-dom/server";
-import { categories, services } from "../../../server/catalog";
+import { categories, services } from "../../../server/catalog/catalog";
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal(
@@ -42,7 +42,7 @@ it("rotates through four service banners every five seconds and pauses on intera
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(title);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      "خانه‌یار، درخواست خدمات منزل و تعمیرات ساختمان",
+      "همه فن حریف، درخواست خدمات منزل و تعمیرات ساختمان",
     );
     expect(
       container.querySelectorAll(".hero-image > :not([hidden])"),
@@ -56,7 +56,7 @@ it("rotates through four service banners every five seconds and pauses on intera
     screen
       .getByRole("link", { name: "خدمات نقاشی ساختمان" })
       .getAttribute("href"),
-  ).toBe("/services/painting");
+  ).toBe("/category/building/house-painting/");
 });
 it("respects reduced motion and still allows manual slide selection", () => {
   matchMedia.mockReturnValue({

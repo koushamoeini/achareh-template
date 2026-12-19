@@ -1,4 +1,5 @@
 import { categoryPath } from "../../../shared/service-routes";
+import { siteHref } from "../../../shared/site-routes";
 
 export const fa = (value) => new Intl.NumberFormat("fa-IR").format(value);
 export const money = (value) => `${fa(value)} تومان`;
@@ -89,16 +90,17 @@ export async function api(path, { token, ...options } = {}) {
   }
 }
 export function navigate(path) {
-  window.history.pushState({}, "", path);
+  window.history.pushState({}, "", siteHref(path));
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 export function signupPath(next) {
-  const params = new URLSearchParams({ mode: "register", next });
-  return `/account?${params}`;
+  const params = new URLSearchParams({ next: siteHref(next) });
+  return `/register/?${params}`;
 }
 export function catalogLink(category = "all", query = "", nearby = false) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (nearby) params.set("nearby", "1");
-  return categoryPath(category) + (params.size ? `?${params}` : "");
+  if ((query || nearby) && category !== "all") params.set("category", category);
+  return (query || nearby ? "/search/" : categoryPath(category)) + (params.size ? `?${params}` : "");
 }

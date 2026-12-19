@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img">
+  <title>همه فن حریف</title>
+  <rect width="80" height="80" rx="20" fill="#096a98"/>
+  <path d="M17 39 40 17l23 22M23 45v14a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4V47" fill="none" stroke="#fff" stroke-width="4.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m31 53 12-12a7 7 0 0 1 9-9l-5 5 4 4 5-5a7 7 0 0 1-9 9L35 57a3 3 0 1 1-4-4Z" fill="#fff"/>
+  <path d="M26 30v-6a2 2 0 0 1 2-2h3" fill="none" stroke="#fa8051" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="33.1" cy="55" r="1.2" fill="#096a98"/>
+</svg>

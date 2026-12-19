@@ -1,7 +1,7 @@
 import { rateLimit } from "express-rate-limit";
-import { categories, services } from "./catalog.js";
-import { validPoint, parseLocation, latinDigits } from "../shared/location.js";
-import { validDistrict } from "../shared/districts.js";
+import { categories, services } from "../catalog/catalog.js";
+import { validPoint, parseLocation, latinDigits, serviceCity } from "../../shared/location.js";
+import { validDistrict } from "../../shared/districts.js";
 export function distanceKm(aLat, aLng, bLat, bLng) {
   const rad = (x) => (x * Math.PI) / 180,
     dLat = rad(bLat - aLat),
@@ -190,6 +190,8 @@ export function installLocation(
     } catch (e) {
       return res.status(400).json({ error: e.message });
     }
+    if (a.city !== serviceCity)
+      return res.status(400).json({ error: "ثبت نشانی فقط در تهران امکان‌پذیر است." });
     if (req.body.district && !validDistrict(a.city, req.body.district))
       return res.status(400).json({ error: "منطقه شهر را بررسی کنید." });
     const title =

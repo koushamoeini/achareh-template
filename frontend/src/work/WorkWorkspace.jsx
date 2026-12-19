@@ -3,6 +3,7 @@ import { api, fa, navigate } from "../shared/lib";
 import { Icon } from "../shared/ui";
 import { ServicePicker } from "./SpecialistProfile";
 import { useLocation } from "../location/Location";
+import { serviceCity } from "../../../shared/location";
 import { cityDistricts } from "../../../shared/districts";
 import { useConversationUpdates } from "./useConversationUpdates";
 
@@ -204,9 +205,19 @@ function RatingSummary({ rating, empty = "هنوز امتیازی ثبت نشد�
 
 function RatingStars({ value }) {
   return (
-    <span className="rating-stars" dir="ltr" role="img" aria-label={`امتیاز ${fa(value)} از ۵`}>
+    <span
+      className="rating-stars"
+      dir="ltr"
+      role="img"
+      aria-label={`امتیاز ${fa(value)} از ۵`}
+    >
       {Array.from({ length: 5 }, (_, i) => (
-        <Icon key={i} name="Star" size={16} className={i < value ? "is-filled" : ""} />
+        <Icon
+          key={i}
+          name="Star"
+          size={16}
+          className={i < value ? "is-filled" : ""}
+        />
       ))}
     </span>
   );
@@ -215,7 +226,7 @@ function RatingStars({ value }) {
 const showcaseImage = (id, slot) =>
   `/api/workspace/specialists/${encodeURIComponent(id)}/showcase/${encodeURIComponent(slot)}`;
 
-export function ShowcaseEditor({ user }) {
+export function ShowcaseEditor({ user, onUpdated }) {
   const [items, setItems] = useState(null);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -235,6 +246,7 @@ export function ShowcaseEditor({ user }) {
     try {
       setItems(await action());
       setRevision((value) => value + 1);
+      onUpdated?.();
       setStatus("پروفایل کاری به‌روز شد.");
     } catch (e) {
       setStatus(e.message);
@@ -281,44 +293,53 @@ export function ShowcaseEditor({ user }) {
           </label>
         )}
         <button className="button secondary" disabled={busy}>
-          {busy ? "در حال ذخیره…" : "ذخیره تصویر"}
+          {busy
+            ? "در حال ذخیره…"
+            : slot === "avatar"
+              ? "ذخیره عکس پروفایل"
+              : "ذخیره نمونه‌کار"}
         </button>
       </form>
     );
   }
   return (
     <section className="workspace-tile showcase-editor">
-      <h3>عکس و نمونه‌کارهای پروفایل</h3>
-      <p>این تصاویر در پروفایل کاری شما برای مشتری نمایش داده می‌شوند.</p>
+      <h2>عکس و نمونه‌کارها</h2>
+      <p>
+        یک عکس پروفایل و حداکثر ۶ نمونه‌کار اضافه کنید. تصاویر نباید حاوی
+        اطلاعات شخصی مشتری باشند.
+      </p>
       {items && (
         <>
           {upload("avatar", "عکس پروفایل")}
-          <div className="showcase-gallery">
-            {items.map((item) => (
-              <figure key={item.id}>
-                <img
-                  src={`${showcaseImage(user.id, item.id)}?v=${revision}`}
-                  alt={
-                    item.caption ||
-                    (item.id === "avatar" ? "عکس پروفایل" : "نمونه‌کار")
-                  }
-                />
-                {item.caption && <figcaption>{item.caption}</figcaption>}
-                <button
-                  type="button"
-                  className="text-link"
-                  disabled={busy}
-                  onClick={() =>
-                    change(() =>
-                      write(`/workspace/showcase/${item.id}`, "DELETE"),
-                    )
-                  }
-                >
-                  حذف تصویر
-                </button>
-              </figure>
-            ))}
-          </div>
+          {!!items.length && (
+            <div className="showcase-gallery">
+              {items.map((item) => (
+                <figure key={item.id}>
+                  <img
+                    src={`${showcaseImage(user.id, item.id)}?v=${revision}`}
+                    alt={
+                      item.caption ||
+                      (item.id === "avatar" ? "عکس پروفایل" : "نمونه‌کار")
+                    }
+                  />
+                  {item.caption && <figcaption>{item.caption}</figcaption>}
+                  <button
+                    type="button"
+                    className="text-link"
+                    disabled={busy}
+                    onClick={() =>
+                      change(() =>
+                        write(`/workspace/showcase/${item.id}`, "DELETE"),
+                      )
+                    }
+                  >
+                    حذف تصویر
+                  </button>
+                </figure>
+              ))}
+            </div>
+          )}
           {next ? (
             upload(next, "افزودن نمونه‌کار")
           ) : (
@@ -349,69 +370,110 @@ export function SpecialistCard({ id }) {
         {error}
       </p>
     );
-  if (!person) return <p>در حال دریافت پروفایل…</p>;
+  if (!person) return <p role="status">در حال دریافت پروفایل…</p>;
+  const completed = person.completedServices || [];
+  const total = completed.reduce((sum, item) => sum + item.count, 0);
+  const portfolio = (person.showcase || []).filter(({ id }) => id !== "avatar");
   return (
     <div className="workspace-tile specialist-public-card">
       <div className="specialist-public-heading">
-        {person.showcase?.some((item) => item.id === "avatar") && (
+        {person.avatarUrl || person.showcase?.some((item) => item.id === "avatar") ? (
           <img
             className="specialist-avatar"
-            src={showcaseImage(id, "avatar")}
+            src={person.avatarUrl || showcaseImage(id, "avatar")}
             alt=""
           />
+        ) : (
+          <span className="specialist-avatar" aria-hidden="true">
+            {person.name.trim().slice(0, 1)}
+          </span>
         )}
         <div>
-          <h3>{person.name}</h3>
+          <h3 dir="auto">{person.name}</h3>
           <RatingSummary rating={person} />
+          <p>
+            {person.city}
+            {person.verified && " · مدارک تأیید شده"}
+          </p>
         </div>
       </div>
-      <p>
-        {person.city}
-        {person.verified && " · مدارک تأیید شده"}
-        {person.experience > 0 && ` · ${fa(person.experience)} سال سابقه`}
-      </p>
-      {person.bio && <p className="workspace-text">{person.bio}</p>}
-      <h4>تخصص‌ها</h4>
-      <ul className="specialist-skills">
-        {person.specialties.map((name) => (
-          <li key={name}>{name}</li>
-        ))}
-      </ul>
-      {person.showcase?.some((item) => item.id !== "avatar") && (
-        <>
-          <h4>نمونه‌کارها</h4>
-          <div className="showcase-gallery">
-            {person.showcase
-              .filter((item) => item.id !== "avatar")
-              .map((item) => (
-                <figure key={item.id}>
-                  <a
-                    href={showcaseImage(id, item.id)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <img
-                      loading="lazy"
-                      src={showcaseImage(id, item.id)}
-                      alt={item.caption || "نمونه‌کار متخصص"}
-                    />
-                  </a>
-                  {item.caption && <figcaption>{item.caption}</figcaption>}
-                </figure>
-              ))}
-          </div>
-        </>
+      {person.bio && (
+        <section className="specialist-profile-section">
+          <h4>معرفی متخصص</h4>
+          <p className="workspace-text">{person.bio}</p>
+        </section>
       )}
-      <h4>نظرات مشتریان</h4>
-      {!person.reviews.length && <p>هنوز نظری ثبت نشده است.</p>}
-      {person.reviews.map((r, i) => (
-        <div className="workspace-review" key={`${r.created}-${i}`}>
-          <div className="review-meta"><RatingStars value={r.rating} />
-            <time>{new Date(r.created).toLocaleDateString("fa-IR")}</time>
+      <section className="specialist-profile-section">
+        <h4>تخصص‌ها</h4>
+        {person.specialties.length ? (
+          <ul className="specialist-skills">
+            {person.specialties.map((name, index) => (
+              <li key={`${name}-${index}`}>{name}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">هنوز تخصصی ثبت نشده است.</p>
+        )}
+      </section>
+      <section className="specialist-completed">
+        <h4>
+          کارهای انجام‌شده <span>{fa(total)}</span>
+        </h4>
+        {completed.length ? (
+          <ul>
+            {completed.map(({ name, count }, index) => (
+              <li key={`${name}-${index}`}>
+                <span>{name}</span>
+                <strong>{fa(count)} کار</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">هنوز کار تکمیل‌شده‌ای ثبت نشده است.</p>
+        )}
+      </section>
+      <section className="specialist-profile-section">
+        <h4>نمونه‌کارها</h4>
+        {portfolio.length ? (
+          <div className="showcase-gallery">
+            {portfolio.map((item) => (
+              <figure key={item.id}>
+                <a
+                  href={showcaseImage(id, item.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img
+                    loading="lazy"
+                    src={showcaseImage(id, item.id)}
+                    alt={item.caption || "نمونه‌کار متخصص"}
+                  />
+                </a>
+                {item.caption && <figcaption>{item.caption}</figcaption>}
+              </figure>
+            ))}
           </div>
-          {r.comment && <p className="workspace-text">{r.comment}</p>}
-        </div>
-      ))}
+        ) : (
+          <p className="muted">هنوز نمونه‌کاری ثبت نشده است.</p>
+        )}
+      </section>
+      <section className="specialist-profile-section">
+        <h4>نظرات مشتریان</h4>
+        {!person.reviews.length && (
+          <p className="muted">هنوز نظری ثبت نشده است.</p>
+        )}
+        {person.reviews.map((r, i) => (
+          <div className="workspace-review" key={`${r.created}-${i}`}>
+            <div className="review-meta">
+              <RatingStars value={r.rating} />
+              <time dateTime={r.created}>
+                {new Date(r.created).toLocaleDateString("fa-IR")}
+              </time>
+            </div>
+            {r.comment && <p className="workspace-text">{r.comment}</p>}
+          </div>
+        ))}
+      </section>
     </div>
   );
 }
@@ -428,7 +490,9 @@ function Conversation({ thread: summary, user, onHire, onDone, onBack }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const [sharingPhone, setSharingPhone] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [showAddress, setShowAddress] = useState(false);
+  const actions = useRef(null);
   const [customerProfile, setCustomerProfile] = useState(null);
   const chatPanel = useRef(null);
   const messageList = useRef(null);
@@ -479,19 +543,39 @@ function Conversation({ thread: summary, user, onHire, onDone, onBack }) {
       setError(e.message);
     }
   }
-  async function sharePhone() {
-    setSharingPhone(true);
-    setShowProfile(false);
+  const customer = user.role === "customer";
+  const canOffer =
+    data &&
+    !data.accepted &&
+    ((thread.status === "open" && data.hasExchange) ||
+      thread.status === "awaiting_acceptance");
+  const canHire =
+    data?.hasExchange && data.accepted && thread.status === "open";
+  const canComplete =
+    thread.selected === thread.id &&
+    ["hired", "awaiting_confirmation"].includes(thread.status);
+  const closeActions = () => {
+    if (actions.current) actions.current.open = false;
+  };
+  async function runAction(action) {
+    closeActions();
+    setBusy(true);
     setError("");
     try {
-      await write(`${url}/share-phone`, "POST");
-      followMessages.current = true;
+      await action();
       setData(await api(url));
-    } catch (e) {
-      setError(e.message);
+    } catch (problem) {
+      setError(problem.message);
     } finally {
-      setSharingPhone(false);
+      setBusy(false);
     }
+  }
+  async function showCustomerProfile() {
+    await runAction(async () => {
+      setCustomerProfile(
+        customerProfile ? null : await api(`${url}/customer-profile`),
+      );
+    });
   }
   return (
     <section
@@ -515,201 +599,197 @@ function Conversation({ thread: summary, user, onHire, onDone, onBack }) {
         <div className="chat-heading">
           <h3 dir="auto">{thread.partner}</h3>
           <small>
-            {thread.title} · {statusNames[thread.status]}
+            {thread.title} ·{" "}
+            {thread.status === "open" && data?.accepted
+              ? "آمادهٔ شروع همکاری"
+              : statusNames[thread.status]}
           </small>
         </div>
-        <div className="chat-header-actions">
-          {user.role === "customer" && (
+        <details
+          ref={actions}
+          className="chat-actions"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && actions.current?.open) {
+              closeActions();
+              actions.current.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary>
+            <span>اقدامات</span>
+            <Icon name="ChevronDown" size={16} />
+          </summary>
+          <div className="chat-actions-list">
             <button
               type="button"
-              className="button secondary chat-profile-button"
-              aria-expanded={showProfile}
-              onClick={() => setShowProfile(!showProfile)}
+              onClick={() => {
+                if (customer) {
+                  closeActions();
+                  setShowProfile((open) => !open);
+                } else showCustomerProfile();
+              }}
             >
-              {showProfile ? "بازگشت به پیام‌ها" : "پروفایل متخصص"}
+              <Icon name="UsersRound" size={16} />
+              {customer
+                ? showProfile
+                  ? "بازگشت به پیام‌ها"
+                  : "پروفایل متخصص"
+                : customerProfile
+                  ? "بستن پروفایل مشتری"
+                  : "پروفایل مشتری"}
             </button>
-          )}
-          {data && (data.writable || data.phoneShared) && (
-            <button
-              type="button"
-              className="button secondary chat-share-phone"
-              disabled={sharingPhone || data.phoneShared}
-              onClick={sharePhone}
-            >
-              <Icon name="Phone" size={16} aria-hidden="true" />
-              {data.phoneShared
-                ? "شماره من نمایش داده شد"
-                : sharingPhone
-                  ? "در حال ارسال…"
-                  : user.role === "customer"
-                    ? "نمایش شماره من به متخصص"
-                    : "نمایش شماره من به مشتری"}
-            </button>
-          )}
-        </div>
-      </header>
-      {showProfile && (
-        <div className="chat-profile-view">
-          <SpecialistCard id={thread.professional} />
-        </div>
-      )}
-      <div className="chat-main" hidden={showProfile}>
-        <details className="chat-info">
-          <summary>اطلاعات و اقدامات گفتگو</summary>
-          <div className="chat-info-body">
-            {user.role === "professional" && (
-              <div>
-                <button
-                  className="text-link"
-                  type="button"
-                  onClick={async () => {
-                    if (customerProfile) {
-                      setCustomerProfile(null);
-                      return;
-                    }
-                    try {
-                      setCustomerProfile(await api(`${url}/customer-profile`));
-                    } catch (e) {
-                      setError(e.message);
-                    }
-                  }}
-                >
-                  {" "}
-                  {customerProfile
-                    ? "بستن پروفایل مشتری"
-                    : "مشاهده پروفایل مشتری"}
-                </button>
-                {customerProfile && (
-                  <div className="workspace-tile">
-                    <strong>{customerProfile.name}</strong>
-                    <p>
-                      <RatingSummary rating={customerProfile.rating} />
-                    </p>
-                  </div>
-                )}
-              </div>
+            {data?.hasExchange && data.writable && !data.phoneShared && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  runAction(() => write(`${url}/share-phone`, "POST"))
+                }
+              >
+                <Icon name="Phone" size={16} /> اشتراک شماره من
+              </button>
             )}
-            {user.role === "professional" &&
-              data &&
-              !data.accepted &&
-              ["open", "awaiting_acceptance", "hired"].includes(
-                thread.status,
-              ) && (
-                <button
-                  type="button"
-                  className="button primary"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    setError("");
-                    try {
-                      await write(`${url}/accept`, "PUT");
-                      setData(await api(url));
-                    } catch (e) {
-                      setError(e.message);
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  پذیرش همکاری با مشتری
-                </button>
-              )}
-            {data?.address && (
-              <div className="workspace-contacts">
-                <h4>نشانی درخواست</h4>
-                <p>
-                  {data.address.title} · {data.address.city}،{" "}
-                  {data.address.street}، پلاک {data.address.plaque}
-                  {data.address.unit ? `، واحد ${data.address.unit}` : ""}
-                </p>
-              </div>
+            {data?.phoneShared && <p>شمارهٔ شما به اشتراک گذاشته شده است.</p>}
+            {!customer && canOffer && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(() => write(`${url}/accept`, "PUT"))}
+              >
+                <Icon name="CheckCircle2" size={16} /> اعلام آمادگی برای کار
+              </button>
             )}
-            {user.role === "professional" &&
-              thread.status === "hired" &&
-              thread.selected === thread.id && (
-                <button
-                  className="button secondary"
-                  disabled={busy}
-                  type="button"
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await onDone();
-                    } catch (e) {
-                      setError(e.message);
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  کار را انجام دادم
-                </button>
-              )}
-            {data?.canRateCustomer && user.role === "professional" && (
-              <form
-                className="workspace-form"
-                onSubmit={async (event) => {
-                  event.preventDefault();
-                  const rating = Number(
-                    new FormData(event.currentTarget).get("rating"),
-                  );
-                  setBusy(true);
-                  setError("");
-                  try {
-                    await write(`${url}/customer-rating`, "POST", { rating });
-                    setData(await api(url));
-                    setCustomerProfile(null);
-                  } catch (e) {
-                    setError(e.message);
-                  } finally {
-                    setBusy(false);
-                  }
+            {customer && canHire && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => runAction(onHire)}
+              >
+                <Icon name="CheckCircle2" size={16} /> شروع همکاری با متخصص
+              </button>
+            )}
+            {customer && canComplete && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (window.confirm("انجام این کار را تأیید می‌کنید؟"))
+                    runAction(onDone);
                 }}
               >
-                <label>
-                  امتیاز به مشتری
-                  <select name="rating" defaultValue="" required>
-                    <option value="" disabled>
-                      انتخاب امتیاز
-                    </option>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <option key={n} value={n}>
-                        {fa(n)} از ۵
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button className="button secondary" disabled={busy}>
-                  ثبت امتیاز مشتری
-                </button>
-              </form>
+                <Icon name="CheckCircle2" size={16} /> تأیید انجام کار
+              </button>
             )}
-            {user.role === "customer" && (
-              <>
-                {thread.status === "open" &&
-                  messages.some((m) => m.sender === thread.professional) && (
-                    <button
-                      className="button secondary"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true);
-                        try {
-                          await onHire();
-                        } catch (e) {
-                          setError(e.message);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      پذیرش همکاری با این متخصص
-                    </button>
-                  )}
-              </>
+            {(data?.canReviewProfessional || data?.canRateCustomer) && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeActions();
+                  setShowProfile(false);
+                  setShowReview((visible) => !visible);
+                }}
+              >
+                <Icon name="Star" size={16} />{" "}
+                {customer ? "ثبت نظر دربارهٔ متخصص" : "امتیاز به مشتری"}
+              </button>
+            )}
+            {data?.address && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeActions();
+                  setShowProfile(false);
+                  setShowAddress((visible) => !visible);
+                }}
+              >
+                <Icon name="MapPin" size={16} />{" "}
+                {showAddress ? "بستن نشانی" : "نشانی درخواست"}
+              </button>
+            )}
+            {data && !data.hasExchange && thread.status === "open" && (
+              <p>
+                پس از ردوبدل شدن پیام، گزینه‌های همکاری و اشتراک شماره فعال
+                می‌شوند.
+              </p>
             )}
           </div>
         </details>
+      </header>
+      <section
+        id="chat-specialist-profile"
+        className="chat-profile-view"
+        aria-label="پروفایل کاری متخصص"
+        tabIndex={0}
+        hidden={!showProfile}
+      >
+        {showProfile && <SpecialistCard id={thread.professional} />}
+      </section>
+      <div className="chat-main" hidden={showProfile}>
+        {customerProfile && (
+          <section className="chat-detail-panel">
+            <strong>{customerProfile.name}</strong>
+            <RatingSummary rating={customerProfile.rating} />
+          </section>
+        )}
+        {showAddress && data?.address && (
+          <section className="chat-detail-panel">
+            <strong>نشانی درخواست</strong>
+            <p>
+              {data.address.city}، {data.address.street}، پلاک{" "}
+              {data.address.plaque}
+              {data.address.unit ? `، واحد ${data.address.unit}` : ""}
+            </p>
+          </section>
+        )}
+        {showReview && data?.canReviewProfessional && (
+          <section className="chat-detail-panel">
+            <ReviewForm
+              onSave={async (review) => {
+                await write(
+                  `/workspace/requests/${thread.work}/review`,
+                  "POST",
+                  review,
+                );
+                setData(await api(url));
+                setShowReview(false);
+              }}
+            />
+          </section>
+        )}
+        {showReview && data?.canRateCustomer && (
+          <section className="chat-detail-panel">
+            <form
+              className="workspace-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const rating = Number(
+                  new FormData(event.currentTarget).get("rating"),
+                );
+                runAction(async () => {
+                  await write(`${url}/customer-rating`, "POST", { rating });
+                  setShowReview(false);
+                });
+              }}
+            >
+              <label>
+                امتیاز به مشتری
+                <select name="rating" defaultValue="" required>
+                  <option value="" disabled>
+                    انتخاب امتیاز
+                  </option>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <option key={n} value={n}>
+                      {fa(n)} از ۵
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="button secondary" disabled={busy}>
+                ثبت امتیاز مشتری
+              </button>
+            </form>
+          </section>
+        )}
         <ul
           className="workspace-messages"
           ref={messageList}
@@ -828,7 +908,7 @@ export default function WorkWorkspace({
     loading: addressesLoading,
   } = useLocation();
   const [state, setState] = useState(null);
-  const [city, setCity] = useState("");
+  const [districtFilter, setDistrictFilter] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmRequest, setConfirmRequest] = useState("");
@@ -850,13 +930,14 @@ export default function WorkWorkspace({
       const filters = new URLSearchParams();
       if (inbox) filters.set("view", "conversations");
       else if (detail) filters.set("request", requestId);
-      else if (city) filters.set("city", city);
+      else if (!customer && districtFilter)
+        filters.set("district", districtFilter);
       const data = await api(`/workspace${filters.size ? `?${filters}` : ""}`, {
         signal,
       });
       if (!signal?.aborted) setState(data);
     },
-    [city, detail, requestId, inbox],
+    [customer, detail, districtFilter, requestId, inbox],
   );
   useEffect(() => {
     const a = new AbortController();
@@ -920,10 +1001,7 @@ export default function WorkWorkspace({
         user={user}
         onBack={() => navigate(inboxPath)}
         onDone={async () => {
-          await write(
-            `/workspace/conversations/${activeThread.id}/completion`,
-            "PUT",
-          );
+          await status(activeThread.work, "complete");
           await load();
         }}
         onHire={async () => {
@@ -1203,22 +1281,25 @@ export default function WorkWorkspace({
       ) : (
         !detail && (
           <>
-            <label className="workspace-form">
-              شهر
-              <select value={city} onChange={(e) => setCity(e.target.value)}>
-                <option value="">شهر فعالیت من</option>
-                {catalog.cities.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-            <p>
-              فقط درخواست‌های مطابق تخصص، شهر و مناطق کاری شما نمایش داده
-              می‌شوند.{" "}
-              <a className="text-link" href="/professional?tab=specialties">
-                تنظیم مناطق و تخصص‌ها
-              </a>
-            </p>
+            <div className="request-district-filter">
+              <label>
+                منطقه درخواست
+                <select
+                  value={districtFilter}
+                  onChange={(event) => {
+                    setState(null);
+                    setError("");
+                    setDistrictFilter(event.target.value);
+                  }}
+                >
+                  <option value="">همه مناطق تهران</option>
+                  {cityDistricts[serviceCity].map((area) => (
+                    <option key={area}>{area}</option>
+                  ))}
+                </select>
+              </label>
+              <p>درخواست‌های مرتبط با تخصص شما در تهران</p>
+            </div>
           </>
         )
       )}
@@ -1437,21 +1518,13 @@ export default function WorkWorkspace({
                       "awaiting_confirmation",
                     ].includes(w.status) && (
                       <div className="workspace-actions">
-                        {w.status === "awaiting_confirmation" && (
-                          <button
+                        {w.selected && (
+                          <a
                             className="button primary"
-                            disabled={busy}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  "این کار توسط متخصص انتخاب‌شده انجام شده است؟",
-                                )
-                              )
-                                act(() => status(w.id, "complete"));
-                            }}
+                            href={threadPath(w.selected)}
                           >
-                            تأیید انجام کار
-                          </button>
+                            ادامه در گفتگو
+                          </a>
                         )}
                         <button
                           className="button secondary"

@@ -90,7 +90,8 @@
 .marketplace-header .main-nav {
   min-height: 40px;
   height: auto;
-  gap: 18px;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding-block: 4px;
 }
 .marketplace-header .category-trigger {
   height: 40px;
@@ -98,7 +99,10 @@
   white-space: nowrap;
 }
 .marketplace-header .main-nav > nav {
-  gap: clamp(12px, 1.5vw, 24px);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   color: var(--muted);
 }
@@ -107,10 +111,14 @@
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-  padding: 5px 7px;
+  min-block-size: 36px;
+  padding: 5px 10px;
   border-radius: 7px;
 }
-.marketplace-header .main-nav > nav a:hover {
+.marketplace-header .main-nav > nav .header-nav-help {
+  margin-inline-start: auto;
+}
+.marketplace-header .main-nav > nav a:is(:hover, :focus-visible) {
   color: var(--brand-ink);
   background: var(--brand-wash);
 }
@@ -142,55 +150,16 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.header-address-control {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 7px;
-  width: max-content;
-  max-width: 245px;
-  min-height: 42px;
-  margin-inline-start: auto;
-  padding: 3px 5px;
-  border-radius: 8px;
-  text-align: start;
-  color: var(--ink);
-}
-.header-address-control:hover {
-  background: var(--surface);
-}
-.header-address-icon {
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 31px;
-  border-radius: 7px;
-  color: var(--brand-ink);
-  background: var(--brand-wash);
-}
-.header-address-copy {
-  display: grid;
-  min-width: 0;
-  line-height: 1.45;
-}
-.header-address-copy strong {
-  font-size: 12px;
-}
-.header-address-copy small,
-:root[data-theme="dark"] .header-address-copy small {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 1050px) {
-  .marketplace-header .main-nav > nav a:nth-child(n + 4) {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
+  .marketplace-header .main-nav > nav {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    padding: 3px;
+  }
+  .marketplace-header .main-nav > nav a {
+    flex-shrink: 0;
+  }
   .site-header-row {
     --header-row-height: 58px;
     --header-row-padding: 7px;
@@ -249,14 +218,5 @@
   }
   .marketplace-header .category-trigger {
     padding-inline-end: 4px;
-  }
-  .header-address-control {
-    max-width: min(55%, 210px);
-    min-height: 44px;
-    gap: 5px;
-  }
-  .header-address-icon {
-    width: 28px;
-    height: 28px;
   }
 }

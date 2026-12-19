@@ -1,3 +1,12 @@
+// The public catalog has its own cutover switch; these routes always use Django.
+export const djangoApiPaths = [
+  "/api/catalog",
+  "/api/blog",
+  "/api/admin/blog",
+  "/api/admin/services",
+  "/api/saved-services",
+];
+
 function httpOrigin(value, name) {
   const url = new URL(value);
   if (

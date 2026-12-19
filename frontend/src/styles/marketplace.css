@@ -535,6 +535,57 @@
   letter-spacing: 0.13em;
   font-size: 19px;
 }
+.auth-ownership-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--gold-line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 9px;
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+  padding: 11px 12px;
+  margin-block-end: 14px;
+}
+.auth-ownership-notice strong,
+.auth-ownership-notice span {
+  display: block;
+}
+.auth-ownership-notice span {
+  margin-block-start: 2px;
+  font-size: 13px;
+}
+.auth-ownership-notice svg,
+.auth-phone-actions svg {
+  flex: none;
+}
+.auth-card input.auth-phone-locked {
+  background: color-mix(in srgb, var(--panel) 90%, var(--muted));
+  color: var(--muted);
+  cursor: default;
+}
+.auth-phone-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-block-start: 4px;
+}
+.auth-phone-actions > span,
+.auth-phone-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.auth-phone-actions > span {
+  color: var(--brand-ink);
+}
+.auth-phone-actions .button {
+  min-block-size: 36px;
+  padding: 5px 9px;
+}
 :root[data-theme="dark"] .auth-photo img {
   filter: brightness(0.82);
 }

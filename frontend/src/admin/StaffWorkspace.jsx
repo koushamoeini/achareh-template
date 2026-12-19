@@ -7,6 +7,8 @@ import { AdminDesk, SupportDesk } from "./Staff";
 import AdminAds from "./AdminAds";
 import ServiceManager from "./ServiceManager";
 import BlogManager from "./BlogManager";
+import UserManagement from "./UserManagement";
+import { IdentityQueue } from "./AdminIdentity";
 import { AdminAssignments } from "../orders/OrderHistory";
 
 function StaffLogin() {
@@ -72,92 +74,6 @@ function StaffLogin() {
   );
 }
 
-function Users() {
-  const [query, setQuery] = useState("");
-  const [offset, setOffset] = useState(0);
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const request = new AbortController();
-    api(`/admin/users?${new URLSearchParams({ q: query, offset })}`, {
-      signal: request.signal,
-    })
-      .then(setRows)
-      .catch((failure) => {
-        if (!request.signal.aborted) setError(failure.message);
-      });
-    return () => request.abort();
-  }, [query, offset]);
-  return (
-    <section className="account-panel staff-form">
-      <h1>کاربران</h1>
-      <form
-        className="staff-search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const next = new FormData(event.currentTarget).get("q").trim();
-          setError("");
-          setOffset(0);
-          setQuery(next);
-        }}
-      >
-        <label>
-          نام یا شماره موبایل
-          <input name="q" maxLength={100} />
-        </label>
-        <button className="button secondary">جستجو</button>
-      </form>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!rows && !error && <p role="status">در حال دریافت کاربران…</p>}
-      {rows?.length === 0 && <p>کاربری پیدا نشد.</p>}
-      {!!rows?.length && (
-        <div className="staff-table">
-          <table>
-            <thead>
-              <tr>
-                <th>نام</th>
-                <th>شماره موبایل</th>
-                <th>نوع حساب</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.name}</td>
-                  <td dir="ltr">{row.phone}</td>
-                  <td>{row.role === "professional" ? "متخصص" : "مشتری"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <div className="workspace-actions">
-        {offset > 0 && (
-          <button
-            className="button secondary"
-            onClick={() => setOffset(offset - 50)}
-          >
-            صفحه قبل
-          </button>
-        )}
-        {rows?.length === 50 && (
-          <button
-            className="button secondary"
-            onClick={() => setOffset(offset + 50)}
-          >
-            صفحه بعد
-          </button>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export default function StaffWorkspace({ route }) {
   const { user, loading, logout } = useAuth();
   const [error, setError] = useState("");
@@ -165,11 +81,13 @@ export default function StaffWorkspace({ route }) {
   const path = route.split("?")[0];
   const staff = user?.admin || user?.support;
   const inbox = "/admin/support";
+  const identityPath = "/admin/identity";
   const defaultPath = user?.admin ? "/admin" : inbox;
   useEffect(() => {
     if (
       staff &&
-      (!/^\/admin(?:\/|$)/.test(path) || (!user.admin && path !== inbox))
+      (!/^\/admin(?:\/|$)/.test(path) ||
+        (!user.admin && ![inbox, identityPath].includes(path)))
     ) {
       navigate(defaultPath);
     }
@@ -180,14 +98,19 @@ export default function StaffWorkspace({ route }) {
         ["/admin/services", "خدمات", "Wrench"],
         ["/admin/blog", "مجله", "FileText"],
         ["/admin/users", "کاربران", "UsersRound"],
+        [identityPath, "احراز هویت متخصص‌ها", "ShieldCheck"],
         ["/admin/orders", "سفارش‌ها", "ClipboardList"],
         ["/admin/ads", "تبلیغات", "Megaphone"],
         [inbox, "تیکت‌ها", "Headphones"],
       ]
-    : [[inbox, "تیکت‌ها", "Headphones"]];
-  const active = !user?.admin ? inbox : path;
+    : [
+        [inbox, "تیکت‌ها", "Headphones"],
+        [identityPath, "احراز هویت متخصص‌ها", "ShieldCheck"],
+      ];
+  const active = user?.admin || path === identityPath ? path : inbox;
   const content = {
-    "/admin/users": <Users />,
+    "/admin/users": <UserManagement />,
+    [identityPath]: staff ? <IdentityQueue /> : null,
     "/admin/services": <ServiceManager />,
     "/admin/blog": <BlogManager />,
     "/admin/orders": <AdminAssignments />,
@@ -198,7 +121,7 @@ export default function StaffWorkspace({ route }) {
     <div className="staff-shell">
       <header className="staff-shell-header">
         <strong>
-          خانه‌یار ·{" "}
+          همه فن حریف ·{" "}
           {user?.admin ? "مدیریت" : user?.support ? "پشتیبانی" : "پنل کارکنان"}
         </strong>
         <div>
