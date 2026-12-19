@@ -1,0 +1,6705 @@
+{
+  "categories": [
+    {
+      "id": "building",
+      "name": "ساختمان",
+      "icon": "Hammer",
+      "subcategories": [
+        {
+          "id": "house-painting",
+          "name": "نقاشی خانه و ساختمان",
+          "icon": "PaintRoller",
+          "count": 4,
+          "legacyIds": [
+            "painting"
+          ]
+        },
+        {
+          "id": "civil-construction",
+          "name": "عمران و ساختمان",
+          "icon": "Hammer",
+          "count": 8,
+          "legacyIds": [
+            "civil-engineering"
+          ]
+        },
+        {
+          "id": "industrial-painting",
+          "name": "رنگ آمیزی صنعتی",
+          "icon": "Hammer",
+          "count": 7,
+          "legacyIds": [
+            "industrial-paint"
+          ]
+        },
+        {
+          "id": "locksmith",
+          "name": "کلیدسازی",
+          "icon": "KeyRound",
+          "count": 2,
+          "legacyIds": [
+            "locksmith"
+          ]
+        },
+        {
+          "id": "work-at-height",
+          "name": "کار در ارتفاع",
+          "icon": "Hammer",
+          "count": 4,
+          "legacyIds": [
+            "access-at-height"
+          ]
+        },
+        {
+          "id": "carpentry",
+          "name": "نجاری و چوب",
+          "icon": "Hammer",
+          "count": 6,
+          "legacyIds": [
+            "woodwork"
+          ]
+        },
+        {
+          "id": "steel-railing",
+          "name": "نرده و حفاظ استیل",
+          "icon": "Hammer",
+          "count": 5,
+          "legacyIds": [
+            "steel-railings"
+          ]
+        },
+        {
+          "id": "insulation",
+          "name": "عایق کاری",
+          "icon": "Hammer",
+          "count": 7,
+          "legacyIds": [
+            "waterproofing"
+          ]
+        },
+        {
+          "id": "ironwork-welding",
+          "name": "آهنگری و جوشکاری",
+          "icon": "Hammer",
+          "count": 12,
+          "legacyIds": [
+            "metalwork"
+          ]
+        },
+        {
+          "id": "masonry",
+          "name": "بنایی و ساخت و ساز",
+          "icon": "Hammer",
+          "count": 15,
+          "legacyIds": [
+            "masonry"
+          ]
+        },
+        {
+          "id": "interior-decoration",
+          "name": "دکوراسیون داخلی",
+          "icon": "Hammer",
+          "count": 23,
+          "legacyIds": [
+            "interior-design"
+          ]
+        },
+        {
+          "id": "cabinet-making",
+          "name": "کابینت سازی",
+          "icon": "Hammer",
+          "count": 4,
+          "legacyIds": [
+            "cabinets"
+          ]
+        },
+        {
+          "id": "glass-framing",
+          "name": "شیشه بری و قابسازی",
+          "icon": "Hammer",
+          "count": 7,
+          "legacyIds": [
+            "glazing"
+          ]
+        },
+        {
+          "id": "aluminum-works",
+          "name": "آلومینیوم سازی",
+          "icon": "Hammer",
+          "count": 8,
+          "legacyIds": [
+            "aluminium"
+          ]
+        },
+        {
+          "id": "gardening",
+          "name": "باغبانی",
+          "icon": "Sprout",
+          "count": 7,
+          "legacyIds": [
+            "gardening"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "facilities",
+      "name": "تاسیسات",
+      "icon": "Wrench",
+      "subcategories": [
+        {
+          "id": "building-facilities",
+          "name": "تاسیسات ساختمان",
+          "icon": "Wrench",
+          "count": 17,
+          "legacyIds": [
+            "building-systems"
+          ]
+        },
+        {
+          "id": "electrical",
+          "name": "الکتریکی",
+          "icon": "Zap",
+          "count": 21,
+          "legacyIds": [
+            "electrical"
+          ]
+        },
+        {
+          "id": "safety-security",
+          "name": "ایمنی و امنیت",
+          "icon": "ShieldCheck",
+          "count": 16,
+          "legacyIds": [
+            "safety"
+          ]
+        },
+        {
+          "id": "elevator-lift",
+          "name": "آسانسور و بالابر",
+          "icon": "Wrench",
+          "count": 6,
+          "legacyIds": [
+            "elevators"
+          ]
+        },
+        {
+          "id": "septic-well",
+          "name": "تخلیه چاه و حفر چاه",
+          "icon": "Droplets",
+          "count": 7,
+          "legacyIds": [
+            "drainage"
+          ]
+        },
+        {
+          "id": "smart-building",
+          "name": "هوشمندسازی ساختمان",
+          "icon": "Wrench",
+          "count": 3,
+          "legacyIds": [
+            "smart-home"
+          ]
+        },
+        {
+          "id": "hvac",
+          "name": "تهویه مطبوع",
+          "icon": "Wrench",
+          "count": 8,
+          "legacyIds": [
+            "ventilation"
+          ]
+        },
+        {
+          "id": "heating-cooling",
+          "name": "سرمایشی و گرمایشی",
+          "icon": "Wind",
+          "count": 17,
+          "legacyIds": [
+            "heating-cooling"
+          ]
+        },
+        {
+          "id": "plumbing",
+          "name": "لوله کشی",
+          "icon": "Droplets",
+          "count": 8,
+          "legacyIds": [
+            "plumbing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "جابه جایی و حمل بار",
+      "icon": "Truck",
+      "subcategories": [
+        {
+          "id": "moving",
+          "name": "اتوبار",
+          "icon": "Truck",
+          "count": 5,
+          "legacyIds": [
+            "movers"
+          ]
+        },
+        {
+          "id": "vehicle-rental",
+          "name": "اجاره خودرو",
+          "icon": "Truck",
+          "count": 6,
+          "legacyIds": [
+            "car-rental",
+            "heavy-equipment-rental"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "name": "تعمیرات",
+      "icon": "Wrench",
+      "subcategories": [
+        {
+          "id": "furniture-repair",
+          "name": "تعمیرات مبلمان",
+          "icon": "Armchair",
+          "count": 7,
+          "legacyIds": [
+            "furniture-repair"
+          ]
+        },
+        {
+          "id": "computer-services",
+          "name": "خدمات کامپیوتر",
+          "icon": "Laptop",
+          "count": 3,
+          "legacyIds": [
+            "computer-repair"
+          ]
+        },
+        {
+          "id": "home-appliance-repair",
+          "name": "تعمیر لوازم خانگی",
+          "icon": "Wrench",
+          "count": 24,
+          "legacyIds": [
+            "appliance-repair"
+          ]
+        },
+        {
+          "id": "office-machine-repair",
+          "name": "تعمیر ماشین های اداری",
+          "icon": "Wrench",
+          "count": 12,
+          "legacyIds": [
+            "office-equipment"
+          ]
+        },
+        {
+          "id": "mobile-services",
+          "name": "خدمات موبایل",
+          "icon": "Smartphone",
+          "count": 3,
+          "legacyIds": [
+            "mobile-repair"
+          ]
+        },
+        {
+          "id": "audio-video-repair",
+          "name": "تعمیر لوازم صوتی و تصویری",
+          "icon": "Wrench",
+          "count": 19,
+          "legacyIds": [
+            "audio-video"
+          ]
+        },
+        {
+          "id": "retail-equipment-repair",
+          "name": "تعمیر تجهیزات فروشگاهی",
+          "icon": "Wrench",
+          "count": 3,
+          "legacyIds": [
+            "retail-equipment"
+          ]
+        },
+        {
+          "id": "medical-equipment-repair",
+          "name": "تعمیر تجهیزات پزشکی و دندان پزشکی",
+          "icon": "Wrench",
+          "count": 3,
+          "legacyIds": [
+            "dental-equipment"
+          ]
+        },
+        {
+          "id": "sports-equipment-repair",
+          "name": "تعمیر تجهیزات ورزشی و تفریحی",
+          "icon": "Wrench",
+          "count": 4,
+          "legacyIds": [
+            "appliance-repair",
+            "sports-equipment"
+          ]
+        },
+        {
+          "id": "personal-item-repair",
+          "name": "تعمیر لوازم شخصی",
+          "icon": "Wrench",
+          "count": 12,
+          "legacyIds": [
+            "personal-items"
+          ]
+        },
+        {
+          "id": "kids-item-repair",
+          "name": "تعمیر لوازم کودک",
+          "icon": "Wrench",
+          "count": 3,
+          "legacyIds": [
+            "baby-items"
+          ]
+        },
+        {
+          "id": "musical-instrument-repair",
+          "name": "تعمیر آلات موسیقی",
+          "icon": "Wrench",
+          "count": 2,
+          "legacyIds": [
+            "musical-instruments"
+          ]
+        },
+        {
+          "id": "digital-goods-repair",
+          "name": "تعمیر کالاهای دیجیتال",
+          "icon": "Wrench",
+          "count": 5,
+          "legacyIds": [
+            "digital-devices"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cleaning",
+      "name": "نظافت و بهداشت",
+      "icon": "Sparkles",
+      "subcategories": [
+        {
+          "id": "cleaning-services",
+          "name": "نظافت",
+          "icon": "Sparkles",
+          "count": 6,
+          "legacyIds": [
+            "housekeeping"
+          ]
+        },
+        {
+          "id": "carpet-upholstery-cleaning",
+          "name": "قالی شویی و شستشوی مبل",
+          "icon": "Armchair",
+          "count": 5,
+          "legacyIds": [
+            "upholstery-cleaning"
+          ]
+        },
+        {
+          "id": "dry-cleaning",
+          "name": "خشکشویی",
+          "icon": "Sparkles",
+          "count": 4,
+          "legacyIds": [
+            "dry-cleaning"
+          ]
+        },
+        {
+          "id": "pest-control",
+          "name": "سمپاشی",
+          "icon": "Sparkles",
+          "count": 5,
+          "legacyIds": [
+            "pest-control"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "name": "کسب و کار",
+      "icon": "ClipboardList",
+      "subcategories": [
+        {
+          "id": "translation-content",
+          "name": "ترجمه و تولید محتوا",
+          "icon": "ClipboardList",
+          "count": 18,
+          "legacyIds": [
+            "translation-content"
+          ]
+        },
+        {
+          "id": "programming-it",
+          "name": "برنامه نویسی و IT",
+          "icon": "ClipboardList",
+          "count": 4,
+          "legacyIds": [
+            "web-development"
+          ]
+        },
+        {
+          "id": "network-server",
+          "name": "خدمات شبکه و سرور",
+          "icon": "Laptop",
+          "count": 9,
+          "legacyIds": [
+            "networking"
+          ]
+        },
+        {
+          "id": "modeling",
+          "name": "مدل سازی",
+          "icon": "ClipboardList",
+          "count": 6,
+          "legacyIds": [
+            "modelling"
+          ]
+        },
+        {
+          "id": "signage",
+          "name": "تابلوسازی",
+          "icon": "ClipboardList",
+          "count": 2,
+          "legacyIds": [
+            "signs"
+          ]
+        },
+        {
+          "id": "shelving",
+          "name": "قفسه بندی",
+          "icon": "ClipboardList",
+          "count": 2,
+          "legacyIds": [
+            "shelving"
+          ]
+        },
+        {
+          "id": "consulting",
+          "name": "مشاوره",
+          "icon": "ClipboardList",
+          "count": 8,
+          "legacyIds": [
+            "consulting"
+          ]
+        },
+        {
+          "id": "design",
+          "name": "خدمات طراحی",
+          "icon": "ClipboardList",
+          "count": 11,
+          "legacyIds": [
+            "graphic-design"
+          ]
+        },
+        {
+          "id": "finance-admin",
+          "name": "مالی و اداری",
+          "icon": "ClipboardList",
+          "count": 12,
+          "legacyIds": [
+            "finance-admin"
+          ]
+        },
+        {
+          "id": "digital-marketing",
+          "name": "بازاریابی و دیجیتال مارکتینگ",
+          "icon": "ClipboardList",
+          "count": 9,
+          "legacyIds": [
+            "digital-marketing"
+          ]
+        },
+        {
+          "id": "multimedia",
+          "name": "ساخت مالتی مدیا",
+          "icon": "ClipboardList",
+          "count": 5,
+          "legacyIds": [
+            "multimedia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pets",
+      "name": "حیوانات",
+      "icon": "PawPrint",
+      "subcategories": [
+        {
+          "id": "veterinary",
+          "name": "دامپزشکی",
+          "icon": "PawPrint",
+          "count": 7,
+          "legacyIds": [
+            "veterinary"
+          ]
+        },
+        {
+          "id": "pet-training",
+          "name": "تربیت و آموزش حیوانات",
+          "icon": "PawPrint",
+          "count": 4,
+          "legacyIds": [
+            "animal-training"
+          ]
+        },
+        {
+          "id": "pet-boarding",
+          "name": "پانسیون و نگهداری حیوانات",
+          "icon": "PawPrint",
+          "count": 4,
+          "legacyIds": [
+            "aquariums",
+            "pet-care"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "name": "مراسم و تفریح",
+      "icon": "PartyPopper",
+      "subcategories": [
+        {
+          "id": "hospitality",
+          "name": "مهمانداری",
+          "icon": "PartyPopper",
+          "count": 5,
+          "legacyIds": [
+            "hospitality"
+          ]
+        },
+        {
+          "id": "tailoring",
+          "name": "خیاطی و مزون",
+          "icon": "PartyPopper",
+          "count": 9,
+          "legacyIds": [
+            "tailoring"
+          ]
+        },
+        {
+          "id": "catering",
+          "name": "تهیه غذا",
+          "icon": "Utensils",
+          "count": 3,
+          "legacyIds": [
+            "catering"
+          ]
+        },
+        {
+          "id": "cakes-sweets",
+          "name": "شیرینی و کیک",
+          "icon": "PartyPopper",
+          "count": 2,
+          "legacyIds": [
+            "cakes"
+          ]
+        },
+        {
+          "id": "venues",
+          "name": "سالن و باغ",
+          "icon": "PartyPopper",
+          "count": 4,
+          "legacyIds": [
+            "venues"
+          ]
+        },
+        {
+          "id": "entertainment",
+          "name": "سرگرمی",
+          "icon": "PartyPopper",
+          "count": 8,
+          "legacyIds": [
+            "entertainment"
+          ]
+        },
+        {
+          "id": "event-decor",
+          "name": "دکور",
+          "icon": "PartyPopper",
+          "count": 8,
+          "legacyIds": [
+            "event-decor"
+          ]
+        },
+        {
+          "id": "live-music-lighting",
+          "name": "مراسم زنده و نور",
+          "icon": "PartyPopper",
+          "count": 6,
+          "legacyIds": [
+            "live-events",
+            "music-lessons"
+          ]
+        },
+        {
+          "id": "photography-videography",
+          "name": "عکاسی و فیلم برداری",
+          "icon": "Camera",
+          "count": 8,
+          "legacyIds": [
+            "photography"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auto",
+      "name": "تعمیر خودرو",
+      "icon": "CarFront",
+      "subcategories": [
+        {
+          "id": "car-repair",
+          "name": "سرویس و تعمیر خودرو",
+          "icon": "CarFront",
+          "count": 18,
+          "legacyIds": [
+            "auto-suspension",
+            "auto-electrical",
+            "auto-body-paint",
+            "auto-engine-tuning",
+            "auto-mechanics"
+          ]
+        },
+        {
+          "id": "car-wash",
+          "name": "کارواش",
+          "icon": "CarFront",
+          "count": 5,
+          "legacyIds": [
+            "auto-detailing"
+          ]
+        },
+        {
+          "id": "car-accessories",
+          "name": "نصب لوازم خودرو",
+          "icon": "CarFront",
+          "count": 11,
+          "legacyIds": [
+            "auto-electrical",
+            "auto-detailing",
+            "auto-body-paint",
+            "auto-engine-tuning"
+          ]
+        },
+        {
+          "id": "motorcycle-repair",
+          "name": "سرویس و تعمیر موتور سیکلت",
+          "icon": "CarFront",
+          "count": 3,
+          "legacyIds": [
+            "auto-mechanics"
+          ]
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "decor-ee3c2a7e15",
+      "slug": "patina-painting",
+      "name": "پتینه کاری",
+      "category": "building",
+      "subcategory": "house-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "painting-9818928770",
+      "slug": "facade-painting",
+      "name": "نقاشی نمای ساختمان",
+      "category": "building",
+      "subcategory": "house-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "painting-f2f92d31a0",
+      "slug": "wall-writing",
+      "name": "دیوار نویسی",
+      "category": "building",
+      "subcategory": "house-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-61a95b9e73",
+      "slug": "building-painting",
+      "name": "نقاشی ساختمان",
+      "category": "building",
+      "subcategory": "house-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-f9e5608626",
+      "slug": "joist-block-roof",
+      "name": "تولید و اجرای سقف تیرچه بلوک",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-26129adf89",
+      "slug": "foundation-concrete-pouring",
+      "name": "زیرسازی و بتن ریزی",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-7c880d49ac",
+      "slug": "structural-engineering-consulting",
+      "name": "مشاوره مهندسی ساختمان و سازه",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-2bbb049636",
+      "slug": "rebar-work",
+      "name": "آرماتوربندی",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-88d88e763f",
+      "slug": "building-retrofitting",
+      "name": "مقاوم سازی بنا",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-15cc3ecc37",
+      "slug": "excavation",
+      "name": "خاکبرداری و گودبرداری",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-6ceae539bd",
+      "slug": "building-construction",
+      "name": "ساخت ساختمان",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "civil-engineering-d67f07f8c1",
+      "slug": "facade-construction",
+      "name": "نماسازی ساختمان",
+      "category": "building",
+      "subcategory": "civil-construction",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-2e714af404",
+      "slug": "pool-painting",
+      "name": "رنگ آمیزی استخر",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-93b5316b64",
+      "slug": "warehouse-painting",
+      "name": "رنگ آمیزی سوله",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-a70ebbb7fa",
+      "slug": "sandblasting",
+      "name": "اجرای سندبلاست",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-13ecea3a29",
+      "slug": "traffic-line-painting",
+      "name": "اجرای رنگ ترافیکی",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-84d4c559ed",
+      "slug": "industrial-equipment-painting",
+      "name": "رنگ آمیزی تجهیزات صنعتی",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-23bb51404b",
+      "slug": "steel-structure-painting",
+      "name": "رنگ آمیزی سازه های فلزی",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "industrial-paint-748bd3e450",
+      "slug": "wood-painting",
+      "name": "رنگ کاری چوب",
+      "category": "building",
+      "subcategory": "industrial-painting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "locksmith-6654fd7b1b",
+      "slug": "remote-copy",
+      "name": "کپی ریموت",
+      "category": "building",
+      "subcategory": "locksmith",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "handyman-db0a597310",
+      "slug": "key-making",
+      "name": "کلیدسازی",
+      "category": "building",
+      "subcategory": "locksmith",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "access-at-height-ba23eeb350",
+      "slug": "rope-access-facade-washing",
+      "name": "نماشویی با راپل",
+      "category": "building",
+      "subcategory": "work-at-height",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "access-at-height-1341ecfbc2",
+      "slug": "facade-strengthening",
+      "name": "مقاوم سازی نمای ساختمان",
+      "category": "building",
+      "subcategory": "work-at-height",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "access-at-height-ec44fb97fe",
+      "slug": "stone-facade-anchoring",
+      "name": "پیچ و رولپلاک سنگ نما",
+      "category": "building",
+      "subcategory": "work-at-height",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "access-at-height-720cf7df6b",
+      "slug": "scaffolding-formwork",
+      "name": "داربست و کفراژ",
+      "category": "building",
+      "subcategory": "work-at-height",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-171b0d145f",
+      "slug": "wood-turning",
+      "name": "خراطی",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-1b26ed536d",
+      "slug": "gazebo-pergola-building",
+      "name": "ساخت آلاچیق و پرگولا",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-a2f6da7ed7",
+      "slug": "wooden-display-drawer-making",
+      "name": "ساخت ویترین و دراور چوبی",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-1028aecb3f",
+      "slug": "carpentry-work",
+      "name": "نجاری",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-9ea3c4d8f1",
+      "slug": "room-door-wardrobe-making",
+      "name": "ساخت در اتاق و کمد",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "woodwork-a0319ac761",
+      "slug": "built-in-wardrobe-making",
+      "name": "ساخت کمد دیواری",
+      "category": "building",
+      "subcategory": "carpentry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "steel-railings-75cbeff028",
+      "slug": "handrail-design-installation",
+      "name": "طراحی و اجرای هندریل",
+      "category": "building",
+      "subcategory": "steel-railing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "steel-railings-f08a825253",
+      "slug": "steel-table-making",
+      "name": "ساخت میز استیل",
+      "category": "building",
+      "subcategory": "steel-railing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "steel-railings-76033811be",
+      "slug": "steel-staircase",
+      "name": "اجرای پله استیل",
+      "category": "building",
+      "subcategory": "steel-railing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "steel-railings-63e6516cb0",
+      "slug": "steel-guard-making",
+      "name": "ساخت حفاظ استیل",
+      "category": "building",
+      "subcategory": "steel-railing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "steel-railings-0c35a66521",
+      "slug": "steel-railing-installation",
+      "name": "ساخت و اجرای نرده استیل",
+      "category": "building",
+      "subcategory": "steel-railing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "waterproofing-66cc742bcf",
+      "slug": "pool-insulation",
+      "name": "عایق کاری استخر",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "waterproofing-a2653c2288",
+      "slug": "mechanical-room-insulation",
+      "name": "عایق کاری موتورخانه و تاسیسات",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "waterproofing-28766edab8",
+      "slug": "water-tank-insulation",
+      "name": "عایق کاری تانکر آب و مخازن",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "waterproofing-7c4ed690d8",
+      "slug": "asphalt-paving",
+      "name": "آسفالت",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "waterproofing-115249c18a",
+      "slug": "bitumen-coating",
+      "name": "قیرگونی",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-2b24a1f8ad",
+      "slug": "isogam-waterproofing",
+      "name": "ایزوگام",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-eaba6d44a4",
+      "slug": "moisture-insulation-installation",
+      "name": "نصب عایق رطوبتی",
+      "category": "building",
+      "subcategory": "insulation",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-3533a96fa4",
+      "slug": "shop-iron-shutter-making",
+      "name": "ساخت کرکره آهنی مغازه",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-efa264d59f",
+      "slug": "tank-fabrication",
+      "name": "تانکرسازی",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-270cac2988",
+      "slug": "plastic-welding",
+      "name": "جوشکاری پلاستیک",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-2f7dc0ef7b",
+      "slug": "cast-iron-casting",
+      "name": "ریخته گری چدن",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-38c9be962d",
+      "slug": "iron-door-window-rust-repair",
+      "name": "رفع پوسیدگی در و پنجره آهنی",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-bcd86005a6",
+      "slug": "machining-turning",
+      "name": "تراشکاری",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-84f380abe2",
+      "slug": "guard-grill-making",
+      "name": "ساخت حفاظ",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-4ddbcd953f",
+      "slug": "wrought-iron-railing",
+      "name": "اجرای نرده و حفاظ فرفوژه",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-eaff229fff",
+      "slug": "blacksmithing",
+      "name": "آهنگری",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-36a3f605ef",
+      "slug": "awning-installation",
+      "name": "نصب سایه بان",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-0e9c40efe2",
+      "slug": "welding",
+      "name": "جوشکاری (ساختمانی و صنعتی)",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "metalwork-51034f0b9a",
+      "slug": "iron-door-window-making",
+      "name": "ساخت در و پنجره آهنی",
+      "category": "building",
+      "subcategory": "ironwork-welding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-fddc2b92be",
+      "slug": "warehouse-container-building",
+      "name": "ساخت نصب و تعمیر سوله و کانکس",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-ca049b87cc",
+      "slug": "plastering-gypsum-molding",
+      "name": "گچ کاری و گچ بری",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-e3e8b35c5f",
+      "slug": "rabitz-work",
+      "name": "رابیتس کاری",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-b6744c615f",
+      "slug": "masonry-work",
+      "name": "بنایی",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-740cf7b733",
+      "slug": "pool-sauna-jacuzzi-building",
+      "name": "ساخت و تعمیر استخر و سونا و جکوزی",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-f7b9b79e1d",
+      "slug": "brick-facade-laying",
+      "name": "آجرچینی نما",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-b793551b69",
+      "slug": "slate-sloped-roof-installation",
+      "name": "نصب آردواز و سقف شیب دار",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-bb672ca53c",
+      "slug": "wall-building",
+      "name": "دیوارچینی",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-789fb64d10",
+      "slug": "general-laborer",
+      "name": "کارگر ساده",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-e9cd22eb37",
+      "slug": "damp-removal",
+      "name": "رفع نم و رطوبت",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-bcd06f8ef2",
+      "slug": "building-demolition",
+      "name": "تخریب ساختمان",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-3b609de1e6",
+      "slug": "cement-work",
+      "name": "سیمان کاری",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-bc1cd19a8b",
+      "slug": "stone-work",
+      "name": "سنگ کاری",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "construction-54c6edf179",
+      "slug": "home-renovation",
+      "name": "بازسازی خانه",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-6132e2728c",
+      "slug": "tile-ceramic-installation",
+      "name": "نصب کاشی و سرامیک",
+      "category": "building",
+      "subcategory": "masonry",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-929741d497",
+      "slug": "wood-paneling",
+      "name": "لمبه کوبی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-b3a9ca1b75",
+      "slug": "relief-painting-making",
+      "name": "ساخت و نصب تابلو نقش برجسته",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-974ff12497",
+      "slug": "3d-poster-installation",
+      "name": "نصب پوستر سه بعدی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-5cbe98e55b",
+      "slug": "antique-stone-installation",
+      "name": "نصب سنگ آنتیک",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-931d060d6c",
+      "slug": "virtual-sky-ceiling",
+      "name": "آسمان مجازی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-2614e80bed",
+      "slug": "acoustic-treatment",
+      "name": "آکوستیک سازی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-240b5b499d",
+      "slug": "exhibition-booth-building",
+      "name": "غرفه سازی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-5d75718b6e",
+      "slug": "flooring-installation",
+      "name": "نصب کف پوش",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-2300d58153",
+      "slug": "laminate-installation",
+      "name": "نصب لمینیت",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-88df1b4e79",
+      "slug": "belka-installation",
+      "name": "بلکا",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-16f03a54aa",
+      "slug": "wallpaper-installation",
+      "name": "نصب کاغذ دیواری",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-80c4cafb8c",
+      "slug": "shop-display-decor",
+      "name": "ویترین و دکور مغازه",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-04435d69a8",
+      "slug": "microcement-application",
+      "name": "اجرای میکروسمنت",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "carpentry-bac12c1ec8",
+      "slug": "parquet-installation",
+      "name": "نصب پارکت",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-b7f9129f88",
+      "slug": "baseboard-installation",
+      "name": "نصب قرنیز",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-685a67d236",
+      "slug": "interior-design-consulting",
+      "name": "مشاوره طراحی دکوراسیون داخلی",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-2c288da76b",
+      "slug": "wall-panel-installation",
+      "name": "نصب دیوارپوش",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-d09dc4fbe0",
+      "slug": "false-ceiling-installation",
+      "name": "ساخت و اجرای سقف کاذب",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "decor-feae396faf",
+      "slug": "knauf-drywall",
+      "name": "کناف",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-8fb17b33c3",
+      "slug": "carpet-installation",
+      "name": "نصب موکت",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-69918f8436",
+      "slug": "curtain-shade-installation",
+      "name": "نصب پرده و شید",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-4f3bdaba79",
+      "slug": "partition-design-installation",
+      "name": "طراحی و اجرای پارتیشن",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "interior-design-f31d2d4cf6",
+      "slug": "tv-wall-design-installation",
+      "name": "طراحی و اجرای تی وی وال",
+      "category": "building",
+      "subcategory": "interior-decoration",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "cabinets-c6d84b6936",
+      "slug": "corian-polish-repair",
+      "name": "پولیش و تعمیرات کورین",
+      "category": "building",
+      "subcategory": "cabinet-making",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "carpentry-818986dab9",
+      "slug": "cabinet-repair",
+      "name": "تعمیرات کابینت",
+      "category": "building",
+      "subcategory": "cabinet-making",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "cabinets-11c5008fc4",
+      "slug": "cabinet-countertop-installation",
+      "name": "ساخت و نصب صفحه کابینت",
+      "category": "building",
+      "subcategory": "cabinet-making",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "carpentry-36fb8f6c6e",
+      "slug": "kitchen-cabinet-making",
+      "name": "طراحی و ساخت کابینت آشپزخانه",
+      "category": "building",
+      "subcategory": "cabinet-making",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "glazing-8ba5efb285",
+      "slug": "framing",
+      "name": "قاب سازی",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "glazing-f4118fa220",
+      "slug": "glass-railing-installation",
+      "name": "اجرا و نصب نرده شیشه ای",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "glazing-0e35c74f1d",
+      "slug": "reflective-glass-installation",
+      "name": "نصب شیشه رفلکس",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "glazing-959a498729",
+      "slug": "decorative-glass-installation",
+      "name": "ساخت و نصب شیشه دکوراتیو",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "doors-1280146d0b",
+      "slug": "double-glazed-glass-installation",
+      "name": "نصب شیشه دوجداره",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "glazing-8b2b4bb009",
+      "slug": "tempered-glass-installation",
+      "name": "نصب شیشه سکوریت",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "doors-111c7dada1",
+      "slug": "glass-cutting-mirror",
+      "name": "شیشه بری و آینه",
+      "category": "building",
+      "subcategory": "glass-framing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-639293141e",
+      "slug": "chicken-wire-installation",
+      "name": "نصب توری مرغی",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-4f9500a003",
+      "slug": "aluminum-partition-installation",
+      "name": "ساخت و نصب پارتیشن آلومینیومی",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-28aec74152",
+      "slug": "accordion-door-window-making",
+      "name": "ساخت در و پنجره آکاردئونی",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-8d3fb28b2c",
+      "slug": "aluminum-door-window-making",
+      "name": "ساخت در و پنجره آلومینیومی",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-99ccd601b6",
+      "slug": "aluminum-door-window-repair",
+      "name": "تعمیر در و پنجره آلومینیومی",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-8a5e8c5116",
+      "slug": "window-screen-making",
+      "name": "ساخت توری پنجره",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-96c02240ea",
+      "slug": "upvc-door-window-installation",
+      "name": "ساخت و نصب در و پنجره دوجداره upvc",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aluminium-cbf23f5032",
+      "slug": "pleated-screen",
+      "name": "توری پلیسه ای",
+      "category": "building",
+      "subcategory": "aluminum-works",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "gardening-c3be35a874",
+      "slug": "greenhouse-building-maintenance",
+      "name": "ساخت و نگهداری گلخانه",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "gardening-4d97d9d665",
+      "slug": "geomembrane-pond-building",
+      "name": "احداث و نگهداری استخر ژئوممبران",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "garden-c94d7c9126",
+      "slug": "landscaping",
+      "name": "محوطه سازی فضای سبز",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "gardening-ff521acf90",
+      "slug": "roof-garden-installation",
+      "name": "اجرای روف گاردن",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "gardening-2b0395e7e5",
+      "slug": "green-wall",
+      "name": "دیوار سبز",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "garden-db475ca7dd",
+      "slug": "modern-irrigation-system",
+      "name": "طراحی و اجرای سیستم آبیاری نوین",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "garden-f3dc160ab0",
+      "slug": "garden-bed-work",
+      "name": "باغچه کاری",
+      "category": "building",
+      "subcategory": "gardening",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-5aa87dd0a3",
+      "slug": "pool-service-maintenance",
+      "name": "سرویس و نگهداری استخر",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-9fe2e3715e",
+      "slug": "garbage-chute-installation",
+      "name": "نصب و راه اندازی شوتینگ زباله",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-9ed8d778d3",
+      "slug": "solar-panel-installation",
+      "name": "طراحی و راه اندازی پنل خورشیدی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "assembly-cf9b1b7e01",
+      "slug": "bathtub-shower-jacuzzi-installation",
+      "name": "تعمیر و نصب وان و کابین حمام و جکوزی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-2b120dc0b7",
+      "slug": "ac-ducting",
+      "name": "کانال کشی کولر",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing",
+      "slug": "faucet-installation-repair",
+      "name": "نصب و تعمیر شیر آلات",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-ab65b5ab6c",
+      "slug": "home-water-purifier-installation",
+      "name": "نصب دستگاه تصفیه آب خانگی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-8995996667",
+      "slug": "toilet-installation-repair",
+      "name": "نصب و تعمیر سرویس بهداشتی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-c610fe8481",
+      "slug": "steam-boiler-installation-repair",
+      "name": "نصب و تعمیر دیگ بخار",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "assembly-06af81a083",
+      "slug": "tv-wall-mounting",
+      "name": "نصب تلویزیون به دیوار",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-10c776dc2a",
+      "slug": "home-water-purifier-repair",
+      "name": "تعمیر و سرویس تصفیه آب خانگی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-6b4cccc566",
+      "slug": "washing-machine-installation",
+      "name": "نصب ماشین لباسشویی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-5b53282170",
+      "slug": "kitchen-sink-installation-repair",
+      "name": "نصب و تعمیر سینک ظرفشویی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-6ce9b2f548",
+      "slug": "water-pump-installation-repair",
+      "name": "نصب و تعمیر پمپ آب",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-bec544b102",
+      "slug": "ac-vent-making-replacement",
+      "name": "ساخت و تعویض دریچه کولر",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "handyman-96582b219e",
+      "slug": "drilling",
+      "name": "دریل کاری و سوراخ کاری",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "building-systems-4774ac9cc7",
+      "slug": "dishwasher-installation",
+      "name": "نصب ماشین ظرفشویی",
+      "category": "facilities",
+      "subcategory": "building-facilities",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-b79c6f3ef0",
+      "slug": "common-area-sensor-timer",
+      "name": "نصب و تعمیر سنسور و تایمر مشاعات",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-b6a7278737",
+      "slug": "building-wiring",
+      "name": "سیم کشی ساختمان",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-2865f81efc",
+      "slug": "pos-card-reader-repair",
+      "name": "تعمیر دستگاه پوز و کارتخوان",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-24e091cb5a",
+      "slug": "motor-winding",
+      "name": "سیم پیچی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-7b71c57b1f",
+      "slug": "phone-repair",
+      "name": "تعمیر تلفن",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-8533659ecc",
+      "slug": "grounding-system",
+      "name": "اجرای چاه ارت و سیستم ارتینگ",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-a395bb6c1b",
+      "slug": "generator-emergency-power",
+      "name": "نصب و تعمیر ژنراتور و برق اضطراری",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-e9d8d33ea5",
+      "slug": "phone-wiring",
+      "name": "سیم کشی تلفن",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-ff4d061ed0",
+      "slug": "electronic-board-repair",
+      "name": "تعمیر برد الکترونیکی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-da4cd8b965",
+      "slug": "digital-antenna-installation-repair",
+      "name": "نصب و تعمیر آنتن دیجیتال",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-254718faf1",
+      "slug": "power-generator-engine-repair",
+      "name": "نصب و تعمیر موتور برق",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-e68d74e192",
+      "slug": "industrial-electrical-services",
+      "name": "خدمات برق صنعتی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electric",
+      "slug": "short-circuit-repair",
+      "name": "رفع اتصالی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-b094204898",
+      "slug": "chandelier-lamp-repair",
+      "name": "تعمیر لوستر و لامپ",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "lights",
+      "slug": "lighting-design-installation",
+      "name": "طراحی و نصب روشنایی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-98e356e047",
+      "slug": "electrical-panel-installation-repair",
+      "name": "تعمیر و نصب تابلو برق",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-95309842c8",
+      "slug": "intercom-repair",
+      "name": "تعمیر آیفون تصویری و صوتی",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-6a0d7f80a6",
+      "slug": "video-intercom-installation",
+      "name": "نصب آیفون تصویری",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-0a8158253e",
+      "slug": "exhaust-fan-installation",
+      "name": "نصب هواکش و فن",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-602a21c4e1",
+      "slug": "pbx-installation-repair",
+      "name": "تعمیرات و نصب تلفن سانترال",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "electrical-8c9df74992",
+      "slug": "electrician",
+      "name": "برق کاری",
+      "category": "facilities",
+      "subcategory": "electrical",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-2a30baa34e",
+      "slug": "electric-fence-installation",
+      "name": "طراحی و اجرای فنس الکتریکی",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-e22bbceb99",
+      "slug": "gas-safety-system",
+      "name": "اجرای سیستم ایمنی گاز",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-2cb6513d01",
+      "slug": "safe-repair-opening",
+      "name": "تعمیر و بازگشایی گاو صندوق",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-818ee635e3",
+      "slug": "door-peephole-installation",
+      "name": "نصب چشمی در",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-7bd5f3eac1",
+      "slug": "fire-extinguisher-recharge",
+      "name": "شارژ کپسول آتش نشانی",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-b73d127c5e",
+      "slug": "fire-alarm-suppression-system",
+      "name": "اجرای سیستم اعلام و اطفاء حریق",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "doors-623b0ab990",
+      "slug": "automatic-glass-door-installation",
+      "name": "نصب درب اتوماتیک شیشه ای",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-30df4cafa3",
+      "slug": "smart-door-handle-installation",
+      "name": "نصب دستگیره هوشمند",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-3093be2d68",
+      "slug": "building-burglar-alarm",
+      "name": "نصب و تعمیر دزدگیر ساختمان",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-a3b5c0c044",
+      "slug": "electric-lock-installation",
+      "name": "نصب قفل برقی",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "doors-0857855356",
+      "slug": "electric-shutter-installation-repair",
+      "name": "نصب و تعمیر کرکره برقی",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-a4384e9185",
+      "slug": "garage-door-opener-installation",
+      "name": "نصب جک درب پارکینگ",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-77a5dd082b",
+      "slug": "door-closer-installation",
+      "name": "نصب آرامبند",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-f73637369d",
+      "slug": "garage-door-opener-repair",
+      "name": "تعمیر جک درب پارکینگ",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "safety-0a28c2ab91",
+      "slug": "security-door-installation",
+      "name": "نصب در ضد سرقت",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-c5952216a8",
+      "slug": "cctv-installation",
+      "name": "نصب دوربین مدار بسته",
+      "category": "facilities",
+      "subcategory": "safety-security",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-75e29d7324",
+      "slug": "escalator-service",
+      "name": "نصب و تعمیر و سرویس پله برقی",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-63bc06dc6b",
+      "slug": "lift-installation",
+      "name": "نصب و راه اندازی بالابر",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-1be4b7f31d",
+      "slug": "elevator-installation",
+      "name": "نصب و راه اندازی آسانسور",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-69f693db4a",
+      "slug": "elevator-repair-service",
+      "name": "تعمیر و سرویس آسانسور",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-93014dbc9d",
+      "slug": "elevator-modernization",
+      "name": "بازسازی و نوسازی آسانسور",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "elevators-548c142735",
+      "slug": "lift-repair-service",
+      "name": "سرویس و تعمیر بالابر",
+      "category": "facilities",
+      "subcategory": "elevator-lift",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-c4b2f01bf7",
+      "slug": "qanat-digging",
+      "name": "حفر قنات",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-846a04d0dc",
+      "slug": "dredging-desilting",
+      "name": "لایروبی",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-c7ae7aa3d2",
+      "slug": "sewage-odor-removal",
+      "name": "رفع بوی بد فاضلاب",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-f9010a149f",
+      "slug": "septic-tank-emptying",
+      "name": "تخلیه چاه",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-1fe365b6f8",
+      "slug": "well-digging",
+      "name": "حفر چاه",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-abf87c25b9",
+      "slug": "drain-unclogging",
+      "name": "لوله بازکنی",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "drainage-8ae49d6676",
+      "slug": "sewer-connection-installation",
+      "name": "نصب انشعاب فاضلاب به اگو شهری",
+      "category": "facilities",
+      "subcategory": "septic-well",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "smart-home-75966dd89a",
+      "slug": "smart-curtain-installation",
+      "name": "نصب پرده هوشمند و برقی",
+      "category": "facilities",
+      "subcategory": "smart-building",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-91e5ca237b",
+      "slug": "smart-lighting",
+      "name": "نورپردازی و روشنایی هوشمند",
+      "category": "facilities",
+      "subcategory": "smart-building",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-57d7d32f47",
+      "slug": "bms-smart-building",
+      "name": "خدمات و تجهیزات هوشمندسازی ساختمان BMS",
+      "category": "facilities",
+      "subcategory": "smart-building",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-17bd56ede8",
+      "slug": "compressor-installation-repair",
+      "name": "نصب و تعمیر کمپرسور",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-ce313f39d1",
+      "slug": "air-handler-repair-service",
+      "name": "تعمیر و سرویس هواساز",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-8874825387",
+      "slug": "air-washer-installation-repair",
+      "name": "نصب و تعمیر ایرواشر",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-7dcdc473a9",
+      "slug": "vrf-installation-repair",
+      "name": "نصب و تعمیر VRF",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-df5c10f8fb",
+      "slug": "air-curtain-installation-repair",
+      "name": "نصب و تعمیر پرده هوا",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-8d914e6e34",
+      "slug": "air-handler-installation",
+      "name": "نصب هواساز",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-2267a211cf",
+      "slug": "air-purifier-repair",
+      "name": "تعمیر دستگاه تصفیه هوا",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ventilation-7c47fa9ed3",
+      "slug": "chiller-installation",
+      "name": "نصب چیلر",
+      "category": "facilities",
+      "subcategory": "hvac",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-23d6c41dad",
+      "slug": "misting-system-installation-repair",
+      "name": "نصب و تعمیر مه پاش",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-bf484d3f2b",
+      "slug": "cold-storage-service-repair",
+      "name": "سرویس و تعمیر سردخانه",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-887486d702",
+      "slug": "ac-gas-recharge",
+      "name": "شارژ کولر گازی",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-119f661324",
+      "slug": "radiant-heater-installation-repair",
+      "name": "نصب و تعمیر گرماتاب",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-84cdfa4574",
+      "slug": "evaporative-cooler-installation",
+      "name": "نصب کولر آبی",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-189dfdff56",
+      "slug": "mechanical-room-installation",
+      "name": "نصب و راه اندازی موتورخانه",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-1c6bc75548",
+      "slug": "heater-installation-repair",
+      "name": "نصب و سرویس و تعمیر بخاری (گازی و برقی)",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-a48aa98350",
+      "slug": "package-boiler-installation",
+      "name": "نصب پکیج",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-780ac4f83a",
+      "slug": "fireplace-installation",
+      "name": "نصب و راه اندازی شومینه",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-9c196140eb",
+      "slug": "radiator-repair",
+      "name": "تعمیر رادیاتور و شوفاژ",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-af5ab000df",
+      "slug": "fan-coil-installation-repair",
+      "name": "نصب و تعمیر فن کویل",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-b5b7b2ff7f",
+      "slug": "mechanical-room-maintenance",
+      "name": "نگهداری موتورخانه",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-4686e23ce0",
+      "slug": "water-heater-repair",
+      "name": "تعمیر آبگرمکن",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating-cooling-c33df28c01",
+      "slug": "water-heater-installation",
+      "name": "نصب آبگرمکن",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hvac-722648eb5b",
+      "slug": "evaporative-cooler-repair",
+      "name": "سرویس و تعمیر کولر آبی",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "ac",
+      "slug": "air-conditioner-repair",
+      "name": "سرویس و تعمیر کولر گازی",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heating",
+      "slug": "package-boiler-repair",
+      "name": "سرویس و تعمیر پکیج",
+      "category": "facilities",
+      "subcategory": "heating-cooling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing-9023510a90",
+      "slug": "central-vacuum-piping",
+      "name": "لوله کشی جارو مرکزی",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing-48915d43d4",
+      "slug": "rainwater-piping",
+      "name": "لوله کشی آب باران",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing-c2590f04ed",
+      "slug": "fire-sprinkler-piping",
+      "name": "لوله کشی آتش نشانی ساختمان",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-5fac5160c5",
+      "slug": "sewage-piping",
+      "name": "لوله کشی فاضلاب",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing-c80b08f946",
+      "slug": "gas-piping",
+      "name": "لوله کشی گاز",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-a5248e5c05",
+      "slug": "building-plumbing",
+      "name": "لوله کشی ساختمان",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "install-8181768bda",
+      "slug": "pipe-burst-detection-repair",
+      "name": "تشخیص ترکیدگی لوله و رفع آن",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "plumbing-7f46e7587c",
+      "slug": "package-radiator-piping",
+      "name": "لوله کشی پکیج و شوفاژ",
+      "category": "facilities",
+      "subcategory": "plumbing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "movers-91e71ef364",
+      "slug": "ambulance-service",
+      "name": "خدمات آمبولانس",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": false
+    },
+    {
+      "id": "packing",
+      "slug": "furniture-packing",
+      "name": "بسته بندی اسباب و اثاثیه",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "move-da11b32a65",
+      "slug": "pickup-truck-hauling",
+      "name": "وانت بار",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "masonry-106c4cf2ca",
+      "slug": "rubble-hauling",
+      "name": "حمل نخاله",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "moving",
+      "slug": "moving-van-service",
+      "name": "باربری و اتوبار",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "move-5370234ada",
+      "slug": "moving-laborer",
+      "name": "کارگر اسباب کشی",
+      "category": "transport",
+      "subcategory": "moving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-rental-0305b8a52f",
+      "slug": "van-bus-rental",
+      "name": "اجاره ون و اتوبوس",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heavy-equipment-rental-868aa1f789",
+      "slug": "crane-rental",
+      "name": "اجاره جرثقیل",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heavy-equipment-rental-66c30141b4",
+      "slug": "excavator-rental",
+      "name": "اجاره بیل مکانیکی",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heavy-equipment-rental-9d7cf19897",
+      "slug": "loader-rental",
+      "name": "اجاره لودر",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heavy-equipment-rental-04b2a4e7cd",
+      "slug": "car-carrier-trailer-rental",
+      "name": "اجاره تریلی خودروبر",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "heavy-equipment-rental-cd791a45f1",
+      "slug": "bulldozer-rental",
+      "name": "اجاره بولدوزر",
+      "category": "transport",
+      "subcategory": "vehicle-rental",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-55fa4c1122",
+      "slug": "mattress-repair",
+      "name": "تعمیر تشک خوشخواب",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-373a069ec1",
+      "slug": "sofa-cover-sewing",
+      "name": "دوخت کاور مبل",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-ff7cd7fce2",
+      "slug": "office-salon-chair-repair",
+      "name": "تعمیر صندلی اداری و آرایشگاه",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-0c1463d979",
+      "slug": "sofa-reupholstery",
+      "name": "رویه کوبی مبل",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-4a5a542073",
+      "slug": "furniture-making",
+      "name": "ساخت مبلمان",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-f15c48e98f",
+      "slug": "sofa-painting",
+      "name": "رنگ کاری مبل",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "furniture-repair-2e23b54c78",
+      "slug": "sofa-repair",
+      "name": "تعمیر مبل",
+      "category": "repair",
+      "subcategory": "furniture-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-29bb6477df",
+      "slug": "computer-hardware-troubleshooting",
+      "name": "عیب یابی و تعمیرات سخت افزار",
+      "category": "repair",
+      "subcategory": "computer-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-b00b879c3f",
+      "slug": "laptop-repair",
+      "name": "تعمیر لپ تاپ",
+      "category": "repair",
+      "subcategory": "computer-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-repair-7bd060557d",
+      "slug": "computer-repair",
+      "name": "تعمیر کامپیوتر",
+      "category": "repair",
+      "subcategory": "computer-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-acfbf20a88",
+      "slug": "grinder-blender-repair",
+      "name": "تعمیر آسیاب و مخلوط کن",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-328a42020f",
+      "slug": "toaster-repair",
+      "name": "تعمیر توستر",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-a1226f3810",
+      "slug": "steam-cleaner-repair",
+      "name": "تعمیر بخارشوی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-b2e61c11f7",
+      "slug": "juicer-repair",
+      "name": "تعمیر آب میوه گیری",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-0528a8c022",
+      "slug": "food-processor-repair",
+      "name": "تعمیر غذاساز و خردکن",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-a89607347c",
+      "slug": "rice-cooker-steamer-repair",
+      "name": "تعمیر پلوپز بخارپز آرامپز",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-da29334ae2",
+      "slug": "meat-grinder-repair",
+      "name": "تعمیر چرخ گوشت",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-c470ea95f0",
+      "slug": "fryer-repair",
+      "name": "تعمیر سرخ کن",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-66c3100066",
+      "slug": "samovar-repair",
+      "name": "تعمیر سماور",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-208b3ff029",
+      "slug": "humidifier-repair",
+      "name": "تعمیر بخور و رطوبت ساز",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-c336db4ff3",
+      "slug": "cookware-repair-restoration",
+      "name": "تعمیر و بازسازی ظروف",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-bfcbb6e56d",
+      "slug": "fan-repair",
+      "name": "تعمیر پنکه",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-b36d42421d",
+      "slug": "iron-repair",
+      "name": "تعمیر اتو",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-915d5284ae",
+      "slug": "range-hood-installation-repair",
+      "name": "نصب و تعمیر هود آشپزخانه",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-9651328e22",
+      "slug": "water-cooler-repair",
+      "name": "سرویس و تعمیر آبسردکن",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-bfb73f5552",
+      "slug": "tea-maker-kettle-repair",
+      "name": "تعمیر چای ساز و کتری برقی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-012157bdd7",
+      "slug": "sewing-machine-repair",
+      "name": "سرویس و تعمیر چرخ خیاطی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-bf3f4629e7",
+      "slug": "coffee-espresso-maker-repair",
+      "name": "تعمیر قهوه ساز و اسپرسو ساز",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-06d95100d5",
+      "slug": "gas-stove-repair",
+      "name": "تعمیر اجاق گاز",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-6550e66903",
+      "slug": "refrigerator-repair",
+      "name": "تعمیر یخچال",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-556011da80",
+      "slug": "microwave-repair",
+      "name": "سرویس و تعمیر ماکروفر",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-14105556a8",
+      "slug": "vacuum-cleaner-repair",
+      "name": "تعمیر جارو برقی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "washer",
+      "slug": "washing-machine-repair",
+      "name": "سرویس و تعمیر ماشین لباسشویی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-d5719683f6",
+      "slug": "dishwasher-repair",
+      "name": "سرویس و تعمیر ماشین ظرفشویی",
+      "category": "repair",
+      "subcategory": "home-appliance-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-cc6916acf5",
+      "slug": "copier-repair",
+      "name": "سرویس و تعمیر دستگاه کپی",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-9da91ce98e",
+      "slug": "fax-machine-repair",
+      "name": "سرویس و تعمیر دستگاه فکس",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-2337943a75",
+      "slug": "paper-shredder-repair",
+      "name": "سرویس و تعمیر کاغذ خردکن",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-2503bfe524",
+      "slug": "signature-pad-repair",
+      "name": "سرویس و تعمیر پد امضا",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-010e6b7735",
+      "slug": "money-counter-repair",
+      "name": "سرویس و تعمیر دستگاه پول شمار",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-7ed5c4ed67",
+      "slug": "fingerprint-scanner-repair",
+      "name": "سرویس و تعمیر اسکن اثر انگشت",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-ffc44b2e1b",
+      "slug": "plotter-repair",
+      "name": "سرویس و تعمیر دستگاه پلاتر",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-5d73223409",
+      "slug": "smart-board-repair",
+      "name": "سرویس و تعمیر برد هوشمند",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-1a639faa8b",
+      "slug": "attendance-device-repair",
+      "name": "تعمیر دستگاه حضور و غیاب",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-75e1048ef2",
+      "slug": "banknote-tester-repair",
+      "name": "تعمیر دستگاه تست اسکناس",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-6e5f1222fd",
+      "slug": "scanner-installation-repair",
+      "name": "تعمیر و نصب اسکنر",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "office-equipment-b43455d161",
+      "slug": "printer-repair",
+      "name": "تعمیر پرینتر",
+      "category": "repair",
+      "subcategory": "office-machine-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "mobile-8d7b4694db",
+      "slug": "mobile-software-troubleshooting",
+      "name": "نصب و عیب یابی نرم افزارهای موبایلی",
+      "category": "repair",
+      "subcategory": "mobile-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "mobile-e21ca24299",
+      "slug": "phone-screen-replacement",
+      "name": "تعمیر و تعویض ال سی دی و تاچ گوشی",
+      "category": "repair",
+      "subcategory": "mobile-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "mobile-858dd4cca0",
+      "slug": "mobile-tablet-repair",
+      "name": "تعمیرات موبایل و تبلت",
+      "category": "repair",
+      "subcategory": "mobile-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-0ed1408828",
+      "slug": "video-projector-installation-repair",
+      "name": "نصب و تعمیر ویدیو پرژکتور",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-c840a8098d",
+      "slug": "monitor-repair",
+      "name": "تعمیر مانیتور",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-f797022222",
+      "slug": "android-box-repair",
+      "name": "تعمیر اندروید باکس",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-f394fc4ae9",
+      "slug": "camcorder-repair",
+      "name": "تعمیر دوربین فیلمبرداری",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-1786984631",
+      "slug": "camera-repair",
+      "name": "تعمیر دوربین عکاسی",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-83be680c55",
+      "slug": "vr-headset-repair",
+      "name": "تعمیر عینک و هدست واقعیت مجازی",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-48c6a85b04",
+      "slug": "headphone-earphone-repair",
+      "name": "تعمیر هدفون و هندزفری",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-b7a1611fbd",
+      "slug": "radio-gramophone-repair",
+      "name": "تعمیر رادیو و گرامافون",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-55c3d45416",
+      "slug": "microphone-repair",
+      "name": "تعمیر میکروفن",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-1a53c9648c",
+      "slug": "speaker-repair",
+      "name": "تعمیر اسپیکر و باند",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-30df5f7343",
+      "slug": "amplifier-subwoofer-repair",
+      "name": "تعمیر آمپلی فایر و ساب ووفر",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-3d50a8a2e9",
+      "slug": "home-theater-soundbar-repair",
+      "name": "تعمیر سینمای خانگی و ساندبار",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-680e9d44f9",
+      "slug": "game-console-repair",
+      "name": "تعمیر کنسول بازی",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-556a122a9c",
+      "slug": "audio-player-repair",
+      "name": "تعمیر پخش کننده صوتی و خانگی",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-31841f5b3b",
+      "slug": "playstation-controller-repair",
+      "name": "تعمیر دسته PS5 و PS4",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-06d71a8661",
+      "slug": "audio-receiver-transmitter-repair",
+      "name": "تعمیر گیرنده و فرستنده صدا",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "audio-video-d741c4ffb5",
+      "slug": "digital-receiver-repair",
+      "name": "تعمیر گیرنده دیجیتال",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "repair-e8b271219c",
+      "slug": "tv-repair",
+      "name": "تعمیر تلویزیون LCD و LED",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "security-df1ebaf017",
+      "slug": "cctv-repair",
+      "name": "تعمیر دوربین مدار بسته",
+      "category": "repair",
+      "subcategory": "audio-video-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "retail-equipment-6157cb40b2",
+      "slug": "receipt-printer-repair",
+      "name": "تعمیر دستگاه فیش زن",
+      "category": "repair",
+      "subcategory": "retail-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "retail-equipment-4abe4479ed",
+      "slug": "retail-scale-repair",
+      "name": "سرویس و تعمیر ترازوی فروشگاهی",
+      "category": "repair",
+      "subcategory": "retail-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "retail-equipment-73ccae9095",
+      "slug": "barcode-reader-repair",
+      "name": "تعمیر دستگاه بارکدخوان",
+      "category": "repair",
+      "subcategory": "retail-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dental-equipment-c9494650df",
+      "slug": "dental-unit-chair-repair",
+      "name": "تعمیر یونیت و صندلی دندان پزشکی",
+      "category": "repair",
+      "subcategory": "medical-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dental-equipment-f9d09d9031",
+      "slug": "dental-suction-repair",
+      "name": "تعمیر ساکشن دندان پزشکی",
+      "category": "repair",
+      "subcategory": "medical-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dental-equipment-685e4f62e9",
+      "slug": "stethoscope-repair",
+      "name": "تعمیر گوشی پزشکی",
+      "category": "repair",
+      "subcategory": "medical-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "appliance-repair-8269a814dd",
+      "slug": "treadmill-fitness-equipment-repair",
+      "name": "تعمیر تردمیل و تجهیزات ورزشی",
+      "category": "repair",
+      "subcategory": "sports-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "sports-equipment-f0c564caf0",
+      "slug": "ping-pong-table-repair",
+      "name": "تعمیر میز پینگ پنگ",
+      "category": "repair",
+      "subcategory": "sports-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "sports-equipment-0f076c5f73",
+      "slug": "billiard-table-repair",
+      "name": "تعمیر میز بیلیارد",
+      "category": "repair",
+      "subcategory": "sports-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "sports-equipment-eecf218e55",
+      "slug": "foosball-repair",
+      "name": "تعمیر فوتبال دستی",
+      "category": "repair",
+      "subcategory": "sports-equipment-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-1fa89cf3ed",
+      "slug": "hair-straightener-curler-repair",
+      "name": "تعمیر اتو مو و فرکننده مو",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-e2dbb2ee40",
+      "slug": "hair-dryer-repair",
+      "name": "تعمیر سشوار",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-4ebd7213a2",
+      "slug": "epilator-repair",
+      "name": "تعمیر اپیلاتور",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-1438b189b7",
+      "slug": "shaver-repair",
+      "name": "تعمیر ریش تراش",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-49822f73e2",
+      "slug": "electric-toothbrush-repair",
+      "name": "تعمیر مسواک برقی",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-d4d5dc2b91",
+      "slug": "smartwatch-repair",
+      "name": "تعمیر ساعت هوشمند",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-b53d37d91a",
+      "slug": "massager-repair",
+      "name": "تعمیر دستگاه ماساژور",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-35ca36ae14",
+      "slug": "watch-repair",
+      "name": "تعمیر ساعت",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-67a269cf68",
+      "slug": "bag-luggage-repair",
+      "name": "تعمیر کیف و ساک و چمدان",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-cc07662c2b",
+      "slug": "shoe-repair",
+      "name": "تعمیر کفش",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-183be2a776",
+      "slug": "eyeglasses-repair",
+      "name": "تعمیر عینک طبی و آفتابی",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "personal-items-9c23b7e590",
+      "slug": "jewelry-repair",
+      "name": "تعمیر طلا و جواهر",
+      "category": "repair",
+      "subcategory": "personal-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "baby-items-316aeea930",
+      "slug": "toy-repair",
+      "name": "تعمیر اسباب بازی",
+      "category": "repair",
+      "subcategory": "kids-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "baby-items-82b6c60718",
+      "slug": "baby-high-chair-repair",
+      "name": "تعمیر صندلی غذا خوری کودک",
+      "category": "repair",
+      "subcategory": "kids-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "baby-items-79069df004",
+      "slug": "child-car-seat-repair",
+      "name": "تعمیر صندلی خودرو کودک",
+      "category": "repair",
+      "subcategory": "kids-item-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "musical-instruments-7d2b97e6d2",
+      "slug": "guitar-repair",
+      "name": "تعمیر گیتار",
+      "category": "repair",
+      "subcategory": "musical-instrument-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "musical-instruments-ae6d7d3c82",
+      "slug": "electric-guitar-repair",
+      "name": "تعمیر گیتار الکتریک",
+      "category": "repair",
+      "subcategory": "musical-instrument-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-devices-1d8fa3627c",
+      "slug": "power-supply-repair",
+      "name": "تعمیر منبع تغذیه",
+      "category": "repair",
+      "subcategory": "digital-goods-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-devices-038b7366d9",
+      "slug": "modem-repair",
+      "name": "تعمیر مودم",
+      "category": "repair",
+      "subcategory": "digital-goods-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-devices-65d777bc69",
+      "slug": "network-equipment-repair",
+      "name": "تعمیرات تجهیزات شبکه",
+      "category": "repair",
+      "subcategory": "digital-goods-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-devices-06b5c2f723",
+      "slug": "airpods-repair",
+      "name": "تعمیر ایرپاد",
+      "category": "repair",
+      "subcategory": "digital-goods-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-devices-2bc62bc2fb",
+      "slug": "tracker-repair",
+      "name": "تعمیر ردیاب",
+      "category": "repair",
+      "subcategory": "digital-goods-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "housekeeping-908d7dfa7b",
+      "slug": "warehouse-cleaning",
+      "name": "نظافت سوله و انبار",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "clean-9bfd05b7a1",
+      "slug": "building-finishing-cleaning",
+      "name": "فینیشینگ ساختمان",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "clean-7de42f5295",
+      "slug": "office-cleaning",
+      "name": "نظافت شرکت و محل کار",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "housekeeping-e021f59547",
+      "slug": "floor-sanding",
+      "name": "کفسابی",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "stairs",
+      "slug": "stairwell-common-area-cleaning",
+      "name": "نظافت راه پله و فضای مشاع",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "home-clean",
+      "slug": "home-cleaning",
+      "name": "نظافت منزل",
+      "category": "cleaning",
+      "subcategory": "cleaning-services",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "sofa",
+      "slug": "sofa-cleaning",
+      "name": "مبل شویی",
+      "category": "cleaning",
+      "subcategory": "carpet-upholstery-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "upholstery-cleaning-9bca681e3d",
+      "slug": "mattress-cleaning",
+      "name": "شستشوی تشک خوشخواب",
+      "category": "cleaning",
+      "subcategory": "carpet-upholstery-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "upholstery-cleaning-45e39d0ab8",
+      "slug": "wall-to-wall-carpet-cleaning",
+      "name": "شستشوی موکت",
+      "category": "cleaning",
+      "subcategory": "carpet-upholstery-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "upholstery-cleaning-f51e2bb2c1",
+      "slug": "carpet-repair-weaving",
+      "name": "رفوگری فرش",
+      "category": "cleaning",
+      "subcategory": "carpet-upholstery-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "carpet",
+      "slug": "carpet-washing",
+      "name": "قالیشویی",
+      "category": "cleaning",
+      "subcategory": "carpet-upholstery-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dry-cleaning-56a6ac0874",
+      "slug": "clothes-dry-cleaning",
+      "name": "خشکشویی لباس",
+      "category": "cleaning",
+      "subcategory": "dry-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dry-cleaning-8ad12ba5f1",
+      "slug": "clothes-dyeing",
+      "name": "رنگرزی لباس",
+      "category": "cleaning",
+      "subcategory": "dry-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "dry-cleaning-1be8cf8f89",
+      "slug": "blanket-bedding-dry-cleaning",
+      "name": "خشکشویی پتو روتختی و ملحفه",
+      "category": "cleaning",
+      "subcategory": "dry-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "clean-d8e11f0271",
+      "slug": "curtain-dry-cleaning",
+      "name": "خشکشویی پرده",
+      "category": "cleaning",
+      "subcategory": "dry-cleaning",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "garden-3547474134",
+      "slug": "garden-plant-spraying",
+      "name": "سمپاشی گیاهان و باغ",
+      "category": "cleaning",
+      "subcategory": "pest-control",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pest-control-d1a8e1afe2",
+      "slug": "cockroach-pest-control",
+      "name": "سمپاشی سوسک و جانوران موذی",
+      "category": "cleaning",
+      "subcategory": "pest-control",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pest-control-801f60b635",
+      "slug": "restaurant-pest-control",
+      "name": "سمپاشی رستوران",
+      "category": "cleaning",
+      "subcategory": "pest-control",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pest-control-b327f4799c",
+      "slug": "home-office-pest-control",
+      "name": "سمپاشی منازل و شرکت",
+      "category": "cleaning",
+      "subcategory": "pest-control",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pest-control-22f28482e6",
+      "slug": "hospital-pest-control",
+      "name": "سمپاشی بیمارستان",
+      "category": "cleaning",
+      "subcategory": "pest-control",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-b9152107fe",
+      "slug": "english-interpreter",
+      "name": "مترجم همزمان و شفاهی انگلیسی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-050fe6f599",
+      "slug": "film-subtitling",
+      "name": "زیرنویس فیلم",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-d04f11e702",
+      "slug": "website-content-writing",
+      "name": "تولید محتوای سایت",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-f075765877",
+      "slug": "chinese-translation",
+      "name": "ترجمه متن چینی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-2712152683",
+      "slug": "russian-translation",
+      "name": "ترجمه متن روسی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-37e2fdb79c",
+      "slug": "english-translation",
+      "name": "ترجمه متن انگلیسی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-09d4be9efb",
+      "slug": "russian-interpreter",
+      "name": "مترجم همزمان و شفاهی روسی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-54f92810e0",
+      "slug": "copywriting",
+      "name": "کپی رایتینگ",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-7b796560af",
+      "slug": "proposal-thesis-writing",
+      "name": "تهیه پروپوزال و پایان نامه",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-d7566f8f63",
+      "slug": "arabic-interpreter",
+      "name": "مترجم همزمان و شفاهی عربی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-b97cb6aca6",
+      "slug": "chinese-interpreter",
+      "name": "مترجم همزمان و شفاهی چینی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-566ce72cbc",
+      "slug": "data-entry",
+      "name": "ورود اطلاعات",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-eef3d8c0d7",
+      "slug": "editing-proofreading",
+      "name": "ویراستاری",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-68f9690ca1",
+      "slug": "french-translation",
+      "name": "ترجمه متن فرانسوی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-1ba690904e",
+      "slug": "arabic-translation",
+      "name": "ترجمه متن عربی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-763d44bf1b",
+      "slug": "german-translation",
+      "name": "ترجمه متن آلمانی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-3062efee64",
+      "slug": "social-media-content-creation",
+      "name": "تولید محتوای شبکه اجتماعی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "translation-content-bef1f022ff",
+      "slug": "typing-layout",
+      "name": "تایپ و صفحه بندی",
+      "category": "business",
+      "subcategory": "translation-content",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "web-development-d3ed38b471",
+      "slug": "software-testing-documentation",
+      "name": "تست و مستندسازی",
+      "category": "business",
+      "subcategory": "programming-it",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "web-development-8b52267f8b",
+      "slug": "app-development",
+      "name": "ساخت اپلیکیشن",
+      "category": "business",
+      "subcategory": "programming-it",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "web-development-8f1caf7c8a",
+      "slug": "website-support",
+      "name": "پشتیبانی سایت",
+      "category": "business",
+      "subcategory": "programming-it",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-41a2f00e5e",
+      "slug": "web-design",
+      "name": "طراحی سایت",
+      "category": "business",
+      "subcategory": "programming-it",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-a7739de933",
+      "slug": "server-virtualization",
+      "name": "مجازی سازی سرور",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-89b04d4d2c",
+      "slug": "voip-setup",
+      "name": "نصب و راه اندازی VOIP",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-714e5767a0",
+      "slug": "network-security",
+      "name": "خدمات امنیت شبکه",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-34857099ca",
+      "slug": "mail-server-setup",
+      "name": "راه اندازی و نگهداری میل سرور",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-d93e2e9f4d",
+      "slug": "ups-installation-maintenance",
+      "name": "نصب راه اندازی و نگهداری UPS",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-3139da2c5c",
+      "slug": "network-setup",
+      "name": "نصب و راه اندازی شبکه",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-a8fd7743cd",
+      "slug": "windows-software-installation",
+      "name": "نصب ویندوز و نرم افزار",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "computer-f66c598f0b",
+      "slug": "network-cabling-trunking",
+      "name": "کابل کشی شبکه و نصب ترانکینگ",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "networking-82a7d31750",
+      "slug": "cartridge-refill",
+      "name": "شارژ کارتریج",
+      "category": "business",
+      "subcategory": "network-server",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-767d02fd7d",
+      "slug": "computer-modeling",
+      "name": "مدل سازی کامپیوتری",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-4653df118c",
+      "slug": "architectural-design",
+      "name": "طراحی معماری",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-3b7ab2f8f3",
+      "slug": "model-making",
+      "name": "ساخت ماکت",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-988933cc45",
+      "slug": "land-surveying",
+      "name": "نقشه برداری",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-de09be5a19",
+      "slug": "3d-printing",
+      "name": "چاپ سه بعدی",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "modelling-5aa5aecb0e",
+      "slug": "jewelry-design",
+      "name": "طراحی جواهرآلات",
+      "category": "business",
+      "subcategory": "modeling",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "signs-3e1f1d7ab4",
+      "slug": "stamp-making",
+      "name": "ساخت مهر",
+      "category": "business",
+      "subcategory": "signage",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "signs-0e0b92907c",
+      "slug": "shop-sign-making-repair",
+      "name": "ساخت و تعمیر تابلو مغازه",
+      "category": "business",
+      "subcategory": "signage",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "shelving-a5c35d73fb",
+      "slug": "store-shelving",
+      "name": "قفسه بندی فروشگاه",
+      "category": "business",
+      "subcategory": "shelving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "shelving-9e05a8cc50",
+      "slug": "warehouse-shelving",
+      "name": "قفسه بندی انبار",
+      "category": "business",
+      "subcategory": "shelving",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-afe50a3dee",
+      "slug": "tax-consulting",
+      "name": "مشاوره مالیاتی",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-406cc32fb6",
+      "slug": "investment-consulting",
+      "name": "مشاوره سرمایه گذاری",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-434517e0a6",
+      "slug": "hr-consulting",
+      "name": "مشاوره منابع انسانی",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-0a3ea4d130",
+      "slug": "immigration-consulting",
+      "name": "مشاوره مهاجرت",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-910d0899bf",
+      "slug": "advertising-consulting",
+      "name": "مشاوره تبلیغات",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-67aa381b29",
+      "slug": "business-startup-consulting",
+      "name": "مشاوره راه اندازی کسب و کار",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "consulting-3d92fe61f8",
+      "slug": "management-consulting",
+      "name": "مشاوره مدیریت",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-5ccece0251",
+      "slug": "legal-consulting",
+      "name": "مشاوره حقوقی",
+      "category": "business",
+      "subcategory": "consulting",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-a9e7c0ba77",
+      "slug": "calligraphy",
+      "name": "خوش نویسی و کالیگرافی",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-4556840a67",
+      "slug": "catalog-brochure-design",
+      "name": "طراحی کاتالوگ و بروشور",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-79270e6e93",
+      "slug": "business-card-letterhead-design",
+      "name": "طراحی کارت ویزیت و سربرگ",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-7d58b3ec0a",
+      "slug": "ux-ui-design",
+      "name": "طراحی UX/UI",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-3636da6558",
+      "slug": "infographic-design",
+      "name": "طراحی اینفوگرافیک",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-03f96d86fc",
+      "slug": "packaging-shopping-bag-design",
+      "name": "طراحی جعبه و شاپینگ بگ",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-cf63d855e8",
+      "slug": "character-design",
+      "name": "طراحی کاراکتر",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-bd22d00053",
+      "slug": "logo-design",
+      "name": "طراحی لوگو",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-dada6dda15",
+      "slug": "printing-services",
+      "name": "خدمات چاپ",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "graphic-design-44443f2c09",
+      "slug": "poster-design",
+      "name": "طراحی پوستر",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-11c34feff4",
+      "slug": "graphic-design",
+      "name": "طراحی گرافیک",
+      "category": "business",
+      "subcategory": "design",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-03427ff7f7",
+      "slug": "flyer-distribution",
+      "name": "پخش تراکت",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-b1281d9fd6",
+      "slug": "guard-care-services",
+      "name": "خدمات حفاظتی و مراقبتی",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-ece4f2ee5f",
+      "slug": "company-registration-services",
+      "name": "خدمات ثبتی",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-f57908bf78",
+      "slug": "insurance-services",
+      "name": "خدمات بیمه",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-44b8fe407e",
+      "slug": "staffing-services",
+      "name": "تامین نیروی انسانی",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-cd6f63a781",
+      "slug": "virtual-assistant",
+      "name": "دستیار مجازی",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-583cb4e983",
+      "slug": "trade-customs-services",
+      "name": "خدمات بازرگانی و امور گمرکی",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-a1da3a48c7",
+      "slug": "debt-collection",
+      "name": "کارشناس وصول مطالبات",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-1a1464efbe",
+      "slug": "license-iso-certification",
+      "name": "اخذ مجوز و ISO",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-36ede07ddd",
+      "slug": "financial-credit-services",
+      "name": "خدمات مالی و اعتباری",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-450b4939b1",
+      "slug": "tax-filing-services",
+      "name": "خدمات مالیاتی و اظهارنامه",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "finance-admin-a9de7cd2a0",
+      "slug": "procurement-officer",
+      "name": "کارپرداز",
+      "category": "business",
+      "subcategory": "finance-admin",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-d639aa8d0f",
+      "slug": "google-ads",
+      "name": "تبلیغات در گوگل",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-ed9d0345e9",
+      "slug": "social-media-advertising",
+      "name": "تبلیغات در شبکه های اجتماعی",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-13eb598047",
+      "slug": "digital-marketing-strategy",
+      "name": "استراتژی و مدیریت دیجیتال مارکتینگ",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-cd18ad89de",
+      "slug": "market-research",
+      "name": "تحقیقات بازار",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-2b31f847ab",
+      "slug": "seo-services",
+      "name": "سئو",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-a8b0200e85",
+      "slug": "email-marketing",
+      "name": "ایمیل مارکتینگ",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-37368a6cb7",
+      "slug": "data-analysis",
+      "name": "تحلیل داده و اطلاعات",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-e262421461",
+      "slug": "telemarketing-field-sales",
+      "name": "خدمات بازاریابی تلفنی و ویزیتوری",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "digital-marketing-d91d13cf54",
+      "slug": "social-media-management",
+      "name": "مدیریت شبکه های اجتماعی",
+      "category": "business",
+      "subcategory": "digital-marketing",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "multimedia-aca62c27aa",
+      "slug": "music-production",
+      "name": "ساخت موزیک",
+      "category": "business",
+      "subcategory": "multimedia",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "multimedia-3a4195baa5",
+      "slug": "presentation-making",
+      "name": "ساخت پرزنتیشن",
+      "category": "business",
+      "subcategory": "multimedia",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "multimedia-bb6690d18c",
+      "slug": "teaser-video-production",
+      "name": "ساخت تیزر و ویدیو",
+      "category": "business",
+      "subcategory": "multimedia",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "multimedia-9b70c131b0",
+      "slug": "animation-motion-graphics",
+      "name": "ساخت انیمیشن و موشن گرافیک",
+      "category": "business",
+      "subcategory": "multimedia",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "multimedia-04d87c3366",
+      "slug": "podcast-production",
+      "name": "ساخت پادکست",
+      "category": "business",
+      "subcategory": "multimedia",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-e6c2c8ac16",
+      "slug": "pet-lab-tests",
+      "name": "خدمات آزمایشگاهی حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-b5cf664c07",
+      "slug": "pet-radiology-ultrasound",
+      "name": "رادیولوژی و سونوگرافی حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-7962b6d6a2",
+      "slug": "pet-examination-treatment",
+      "name": "معاینه و درمان حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-e72f2114b7",
+      "slug": "pet-microchip-implant",
+      "name": "کاشت میکروچیپ",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-4dd7f89f3d",
+      "slug": "pet-passport-id",
+      "name": "صدور شناسنامه حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-78e74b646d",
+      "slug": "pet-neutering",
+      "name": "عقیم سازی حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "veterinary-b2195b9bcd",
+      "slug": "pet-vaccination",
+      "name": "واکسن حیوانات",
+      "category": "pets",
+      "subcategory": "veterinary",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "animal-training-13adae72dc",
+      "slug": "cat-training",
+      "name": "تربیت گربه",
+      "category": "pets",
+      "subcategory": "pet-training",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "animal-training-7d28f7f37c",
+      "slug": "parrot-training",
+      "name": "تربیت طوطی و پرندگان سخنگو",
+      "category": "pets",
+      "subcategory": "pet-training",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "animal-training-ca9917fdeb",
+      "slug": "dog-training",
+      "name": "تربیت سگ",
+      "category": "pets",
+      "subcategory": "pet-training",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "animal-training-f918e6f9e2",
+      "slug": "horse-training",
+      "name": "تربیت اسب",
+      "category": "pets",
+      "subcategory": "pet-training",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "aquariums-2ce1ae8c45",
+      "slug": "aquarium-services",
+      "name": "خدمات آبزیان آکواریومی",
+      "category": "pets",
+      "subcategory": "pet-boarding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pet-care-5ce530d291",
+      "slug": "pet-transport",
+      "name": "حمل و نقل حیوانات",
+      "category": "pets",
+      "subcategory": "pet-boarding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pet-care-1ac641488c",
+      "slug": "pet-sitting-boarding",
+      "name": "نگهداری حیوانات خانگی",
+      "category": "pets",
+      "subcategory": "pet-boarding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "pet-care-90fb834a28",
+      "slug": "pet-grooming",
+      "name": "آرایش حیوانات خانگی",
+      "category": "pets",
+      "subcategory": "pet-boarding",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hospitality-8722ae0657",
+      "slug": "beverage-serving",
+      "name": "سرو نوشیدنی",
+      "category": "events",
+      "subcategory": "hospitality",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hospitality-1c0ed0b96a",
+      "slug": "event-planning",
+      "name": "خدمات برنامه ریزی مراسم",
+      "category": "events",
+      "subcategory": "hospitality",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hospitality-3fd633b3d6",
+      "slug": "booth-staffing",
+      "name": "خدمات غرفه داری",
+      "category": "events",
+      "subcategory": "hospitality",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "hospitality-317fc5c195",
+      "slug": "cooking-services",
+      "name": "خدمات آشپزی",
+      "category": "events",
+      "subcategory": "hospitality",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "events-308791a5db",
+      "slug": "event-hospitality",
+      "name": "پذیرایی",
+      "category": "events",
+      "subcategory": "hospitality",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-27360e634a",
+      "slug": "baby-layette-sewing",
+      "name": "دوخت سیسمونی",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-b3a0eb9b94",
+      "slug": "suit-tailoring",
+      "name": "دوخت کت و شلوار",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-12559eea7e",
+      "slug": "knitting-crochet",
+      "name": "بافتنی و قلاب بافی",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-47b9f8f3d5",
+      "slug": "wedding-dress-sewing",
+      "name": "دوخت لباس عروس",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-9058d47e2f",
+      "slug": "clothes-alteration-repair",
+      "name": "تعمیر لباس",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-ae07033d37",
+      "slug": "chador-sewing",
+      "name": "دوخت چادر زنانه",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-f3cd81f4c9",
+      "slug": "manteau-sewing",
+      "name": "دوخت مانتو",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-c3074141bc",
+      "slug": "clothes-sewing",
+      "name": "دوخت لباس",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "tailoring-dae13b7dc8",
+      "slug": "curtain-sewing",
+      "name": "دوخت پرده",
+      "category": "events",
+      "subcategory": "tailoring",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "events-458c34fb19",
+      "slug": "catering-service",
+      "name": "کترینگ و تهیه غذا",
+      "category": "events",
+      "subcategory": "catering",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "catering-d846ff4d08",
+      "slug": "finger-food",
+      "name": "فینگر فود",
+      "category": "events",
+      "subcategory": "catering",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "catering-ceb2b1eeb8",
+      "slug": "hospitality-pack",
+      "name": "پک پذیرایی",
+      "category": "events",
+      "subcategory": "catering",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "cakes-b9e609044e",
+      "slug": "sweets-order",
+      "name": "سفارش شیرینی آنلاین",
+      "category": "events",
+      "subcategory": "cakes-sweets",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "events-b93d9759cc",
+      "slug": "custom-cake",
+      "name": "کیک سفارشی",
+      "category": "events",
+      "subcategory": "cakes-sweets",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "venues-48f3f981d2",
+      "slug": "roof-garden-rental",
+      "name": "اجاره روف گاردن",
+      "category": "events",
+      "subcategory": "venues",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "venues-b9e1b4fc92",
+      "slug": "conference-hall-rental",
+      "name": "اجاره سالن همایش",
+      "category": "events",
+      "subcategory": "venues",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "venues-36d2900360",
+      "slug": "garden-venue-rental",
+      "name": "اجاره باغ تالار",
+      "category": "events",
+      "subcategory": "venues",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "venues-9249c114fc",
+      "slug": "wedding-ceremony-hall",
+      "name": "سالن عقد و محضر ازدواج",
+      "category": "events",
+      "subcategory": "venues",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-6e2316a411",
+      "slug": "face-painting",
+      "name": "نقاشی روی صورت",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-9613d6f417",
+      "slug": "fireworks",
+      "name": "آتش بازی",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-0a7671f995",
+      "slug": "magic-show",
+      "name": "شعبده بازی",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-533630be1c",
+      "slug": "comedian-standup",
+      "name": "کمدین و استند آپ کمدی",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-b35379eaf3",
+      "slug": "mascot-princess-costume",
+      "name": "تن پوش عروسک و پرنسس",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-32a74b96db",
+      "slug": "surprise-design-execution",
+      "name": "طراحی و اجرای سوپرایز",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-8e46112c64",
+      "slug": "puppet-show",
+      "name": "نمایش عروسکی",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "entertainment-a3ac71fa4f",
+      "slug": "game-design-execution",
+      "name": "طراحی و اجرای بازی",
+      "category": "events",
+      "subcategory": "entertainment",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-cd7eded24a",
+      "slug": "aghd-spread-rental",
+      "name": "اجاره سفره عقد",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-3bbeac0cae",
+      "slug": "balloon-decoration",
+      "name": "بادکنک آرایی",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-ff2c164130",
+      "slug": "stage-set-design",
+      "name": "طراحی صحنه و دکور",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "events-82d48045ee",
+      "slug": "floral-arrangement",
+      "name": "گل آرایی",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-b7badd4c23",
+      "slug": "gift-making-decoration",
+      "name": "ساخت گیفت و تزیین وسایل",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-b2ade7c62f",
+      "slug": "table-fruit-arrangement",
+      "name": "میز آرایی و میوه آرایی",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-d6a07f172a",
+      "slug": "candle-decoration",
+      "name": "شمع آرایی مراسم",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "event-decor-31a8c70b71",
+      "slug": "event-theme-design",
+      "name": "طراحی و اجرای تم مراسم",
+      "category": "events",
+      "subcategory": "event-decor",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "live-events-f34093d8a9",
+      "slug": "live-music",
+      "name": "موسیقی زنده",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "live-events-58928f86f4",
+      "slug": "light-laser-show",
+      "name": "نور و لیزر",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "live-events-072fc87787",
+      "slug": "womens-music-band",
+      "name": "گروه موسیقی بانوان",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "live-events-fa9f4e729e",
+      "slug": "maddah-speaker",
+      "name": "مداح و سخنرانی",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "music-lessons-e5954ed3b3",
+      "slug": "kids-music-show",
+      "name": "موسیقی کودک",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "live-events-59fcae73f7",
+      "slug": "dj",
+      "name": "دی جی",
+      "category": "events",
+      "subcategory": "live-music-lighting",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-5bcea5edc0",
+      "slug": "aerial-videography",
+      "name": "فیلم برداری هوایی",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-ad3c0191a0",
+      "slug": "kids-photography",
+      "name": "عکاسی کودک",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-3b67719ed9",
+      "slug": "photo-video-editing",
+      "name": "ویرایش عکس و فیلم",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "national",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-f3e8fc6435",
+      "slug": "portrait-photography",
+      "name": "عکاسی پرتره",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-ab4330cfd3",
+      "slug": "industrial-advertising-photography",
+      "name": "عکاسی صنعتی و تبلیغاتی",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-311e84de36",
+      "slug": "wedding-studio",
+      "name": "آتلیه عروسی",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "photography-0a1857835b",
+      "slug": "birthday-event-photography",
+      "name": "عکاسی تولد و مراسم",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "events-60e7ad7c78",
+      "slug": "event-videography",
+      "name": "فیلم برداری مراسم",
+      "category": "events",
+      "subcategory": "photography-videography",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-bc275fe106",
+      "slug": "car-differential-repair",
+      "name": "تعمیر دیفرانسیل ماشین",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-142880785b",
+      "slug": "car-headlight-repair",
+      "name": "تعمیر و نصب چراغ خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-bac6e9837c",
+      "slug": "car-mirror-replacement",
+      "name": "تعویض و تعمیر آینه خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-e978276916",
+      "slug": "spark-plug-wire-replacement",
+      "name": "تعویض شمع و وایر",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-efd4dc8c82",
+      "slug": "car-ecu-replacement",
+      "name": "تعویض کامپیوتر خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-9983a679fa",
+      "slug": "bumper-repair",
+      "name": "سپرسازی و تعمیر سپر خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-2852ebb984",
+      "slug": "car-suspension-repair",
+      "name": "تعمیر جلوبندی خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-e2c7c2759c",
+      "slug": "brake-pad-repair",
+      "name": "تعمیر لنت ترمز",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-b34ceb1fff",
+      "slug": "car-bodywork-painting",
+      "name": "صافکاری و نقاشی خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-d5393d8dc2",
+      "slug": "car-ac-gas-recharge",
+      "name": "شارژ گاز کولر خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-ba258d567b",
+      "slug": "mobile-mechanic",
+      "name": "مکانیکی سیار",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-c6a39d2ab0",
+      "slug": "car-battery-replacement",
+      "name": "تعویض و تعمیر باتری ماشین",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-be6dc29eb0",
+      "slug": "car-towing",
+      "name": "حمل خودرو و یدک کش",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-36ebabfbab",
+      "slug": "car-inspection-expert",
+      "name": "کارشناس خودرو",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-362e404e69",
+      "slug": "oil-filter-change",
+      "name": "تعویض روغن و فیلتر",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-ea86f79b74",
+      "slug": "tire-puncture-repair",
+      "name": "پنچرگیری و تعویض لاستیک",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-95a690f2c3",
+      "slug": "gearbox-repair",
+      "name": "تعمیر گیربکس",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-repair-08264847c8",
+      "slug": "car-engine-repair",
+      "name": "تعمیر موتور ماشین",
+      "category": "auto",
+      "subcategory": "car-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-wash-4523f3465a",
+      "slug": "car-interior-cleaning",
+      "name": "نظافت داخل ماشین",
+      "category": "auto",
+      "subcategory": "car-wash",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-wash-aa4d8ce336",
+      "slug": "engine-washing",
+      "name": "موتورشویی",
+      "category": "auto",
+      "subcategory": "car-wash",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-wash-b2319a822d",
+      "slug": "ceramic-coating-detailing",
+      "name": "کاور سرامیک و دیتیلینگ",
+      "category": "auto",
+      "subcategory": "car-wash",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-wash-f85c8988e7",
+      "slug": "car-wax-polish",
+      "name": "واکس و پولش",
+      "category": "auto",
+      "subcategory": "car-wash",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "car-wash-2149c23ade",
+      "slug": "car-wash-service",
+      "name": "کارواش",
+      "category": "auto",
+      "subcategory": "car-wash",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-641d649588",
+      "slug": "car-neon-lights",
+      "name": "نئون خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-39c7b4c62b",
+      "slug": "gps-installation",
+      "name": "نصب GPS",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-fcd35e387e",
+      "slug": "car-seat-repair",
+      "name": "تعمیر صندلی خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-aea442b806",
+      "slug": "car-glass-repair",
+      "name": "ترمیم شیشه ماشین",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-c1e4e314db",
+      "slug": "car-tuning",
+      "name": "تیونینگ خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-897b9a27ba",
+      "slug": "car-seat-cover-installation",
+      "name": "نصب روکش صندلی خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-5bca1426da",
+      "slug": "car-interior-decoration",
+      "name": "تزئینات داخلی خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-84cd2e6725",
+      "slug": "car-alarm-installation",
+      "name": "نصب دزدگیر خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-eb3c6d8c97",
+      "slug": "car-window-tinting",
+      "name": "نصب شیشه دودی خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-30941c3b2a",
+      "slug": "car-key-remote-making",
+      "name": "ساخت سوئیچ و ریموت",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "auto-accessories-7e983888e7",
+      "slug": "car-audio-installation",
+      "name": "نصب سیستم صوتی خودرو",
+      "category": "auto",
+      "subcategory": "car-accessories",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "motorcycle-repair-f5370af273",
+      "slug": "bicycle-repair",
+      "name": "سرویس و تعمیر دوچرخه",
+      "category": "auto",
+      "subcategory": "motorcycle-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "motorcycle-repair-012f69c72a",
+      "slug": "electric-scooter-repair",
+      "name": "تعمیر اسکوتر برقی",
+      "category": "auto",
+      "subcategory": "motorcycle-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    },
+    {
+      "id": "motorcycle-repair-f30b35f359",
+      "slug": "motorcycle-repair-service",
+      "name": "تعمیر موتور سیکلت",
+      "category": "auto",
+      "subcategory": "motorcycle-repair",
+      "service_area": "local",
+      "general_indexable": false,
+      "city_indexable": false,
+      "active": true
+    }
+  ]
+}
