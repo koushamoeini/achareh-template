@@ -20,8 +20,8 @@ const roles = {
 };
 
 const sorts = {
-  newest: "createdAt DESC,id DESC",
-  oldest: "createdAt,id",
+  newest: '"createdAt" DESC,id DESC',
+  oldest: '"createdAt",id',
   name: "name COLLATE NOCASE,id",
 };
 

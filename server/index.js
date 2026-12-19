@@ -40,6 +40,18 @@ const { app, db } = createApp("data/bookings.sqlite", {
     process.env.SPECIALIST_SIGNUP_SANDBOX === "true",
   trustedProxy: process.env.TRUST_PROXY,
   identityKey,
+  postgres:
+    process.env.MARKETPLACE_STORAGE === "postgres"
+      ? {
+          onUnavailable: () =>
+            setImmediate(() => {
+              console.error(
+                "Marketplace PostgreSQL connection lost. Restarting the process.",
+              );
+              process.exit(1);
+            }),
+        }
+      : undefined,
   requireSpecialistOnboarding: true,
   baseUrl:
     process.env.APP_BASE_URL ||

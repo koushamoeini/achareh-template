@@ -63,7 +63,8 @@ test("support links are restricted to the customer's requests or specialist's co
   );
   const otherId = await register(other, "09123456754", "customer");
   db.prepare(
-    "INSERT OR REPLACE INTO professional_profiles (user_id,city,specialties,accepting) VALUES(?,?,?,1)",
+    `INSERT INTO professional_profiles (user_id,city,specialties,accepting) VALUES(?,?,?,1)
+     ON CONFLICT(user_id) DO UPDATE SET city=excluded.city,specialties=excluded.specialties,accepting=excluded.accepting`,
   ).run(specialistId, "تهران", '["plumbing"]');
   for (const [id, customer, status, selected] of [
     ["complete", ownerId, "completed", "chosen"],

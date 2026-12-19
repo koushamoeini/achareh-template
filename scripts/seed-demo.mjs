@@ -1,5 +1,6 @@
 import { DatabaseSync, backup } from "node:sqlite";
 import { randomBytes, scryptSync } from "node:crypto";
+import { PostgresDatabase } from "../server/storage/postgres.js";
 
 // Explicitly invoked sample data only; no existing records are modified.
 const [databasePath, mode] = process.argv.slice(2);
@@ -14,7 +15,10 @@ if (
     "Provide a database path and KHANEYAR_DEMO_PASSWORD (12+ characters), or pass --activities-only for existing demo accounts.",
   );
 }
-const db = new DatabaseSync(databasePath);
+const postgres = process.env.MARKETPLACE_STORAGE === "postgres";
+if (postgres && process.env.KHANEYAR_DEMO_BACKUP)
+  throw new Error("Take a PostgreSQL backup with pg_dump before seeding.");
+const db = postgres ? new PostgresDatabase({ exclusive: false }) : new DatabaseSync(databasePath);
 db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000");
 if (process.env.KHANEYAR_DEMO_BACKUP)
   await backup(db, process.env.KHANEYAR_DEMO_BACKUP);

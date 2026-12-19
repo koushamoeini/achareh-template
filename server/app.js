@@ -1,7 +1,8 @@
 import { validDistrict } from "../shared/districts.js";
 import { dirname, join } from "node:path";
 import express from "express";
-import { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
+import { PostgresDatabase } from "./storage/postgres.js";
 import {
   randomBytes,
   randomUUID,
@@ -27,6 +28,7 @@ import { installWallet } from "./payments/wallet.js";
 import { installDashboard } from "./accounts/dashboard.js";
 
 const digest = (token) => createHash("sha256").update(token).digest("hex");
+const require = createRequire(import.meta.url);
 const uuid = /^[a-f0-9-]{36}$/;
 const today = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tehran" });
@@ -46,13 +48,16 @@ export function createApp(
     identityMediaDirectory = databasePath === ":memory:" ? undefined : join(dirname(databasePath), "private-identity"),
     geocoder,
     catalogOrigin,
+    postgres,
     identityKey = databasePath === ":memory:" ? randomBytes(32) : undefined,
   } = {},
 ) {
   const origin = new URL(baseUrl).origin;
   if (production && !origin.startsWith("https://"))
     throw Error("Production requires an HTTPS APP_BASE_URL.");
-  const db = new DatabaseSync(databasePath);
+  const db = postgres
+    ? new PostgresDatabase(postgres)
+    : new (require("node:sqlite").DatabaseSync)(databasePath);
   const catalogLabels = new Map();
   async function activeServices() {
     if (!catalogOrigin) return services;

@@ -1,4 +1,7 @@
 import { createApp } from "./app.js";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import pg from "pg";
 export const registrationFields = {
   firstName: "کاربر",
   lastName: "آزمایشی",
@@ -22,7 +25,39 @@ export const testAddress = {
   postalCode: "1234567890",
 };
 export async function startTestApp(t, options = {}) {
-  const { app, db } = createApp(":memory:", options),
+  let postgres;
+  if (process.env.MARKETPLACE_TEST_POSTGRES === "1") {
+    const schema = `marketplace_test_${randomUUID().replaceAll("-", "")}`;
+    const client = new pg.Client({
+      connectionString: process.env.MARKETPLACE_DATABASE_URL || undefined,
+    });
+    await client.connect();
+    const definition = readFileSync(
+      new URL(
+        "../backend/django/marketplace_storage/migrations/0001_schema.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    )
+      .replace(/^CREATE SCHEMA marketplace;$/m, `CREATE SCHEMA "${schema}";`)
+      .replace(
+        /^SET LOCAL search_path TO marketplace,/m,
+        `SET LOCAL search_path TO "${schema}",`,
+      );
+    try {
+      await client.query(definition);
+      await client.query(`INSERT INTO "${schema}".storage_import VALUES (1)`);
+    } catch (error) {
+      await client.end();
+      throw error;
+    }
+    postgres = { schema };
+    t.after(async () => {
+      await client.query(`DROP SCHEMA "${schema}" CASCADE`);
+      await client.end();
+    });
+  }
+  const { app, db } = createApp(":memory:", { ...options, postgres }),
     server = app.listen(0, "127.0.0.1");
   await new Promise((r) => server.on("listening", r));
   t.after(async () => {

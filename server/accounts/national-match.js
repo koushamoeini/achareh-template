@@ -8,10 +8,11 @@ export function createNationalMatchChecker(db, provider = async () => true) {
   const reserve = db.prepare(`
     INSERT INTO national_match_budget VALUES (?, 1, ?, ?)
     ON CONFLICT(phone) DO UPDATE SET
-      attempts=CASE WHEN expires<=excluded.last_attempt THEN 1 ELSE attempts+1 END,
-      expires=CASE WHEN expires<=excluded.last_attempt THEN excluded.expires ELSE expires END,
+      attempts=CASE WHEN national_match_budget.expires<=excluded.last_attempt THEN 1 ELSE national_match_budget.attempts+1 END,
+      expires=CASE WHEN national_match_budget.expires<=excluded.last_attempt THEN excluded.expires ELSE national_match_budget.expires END,
       last_attempt=excluded.last_attempt
-    WHERE expires<=excluded.last_attempt OR (attempts<3 AND last_attempt<=excluded.last_attempt-30000)
+    WHERE national_match_budget.expires<=excluded.last_attempt OR
+      (national_match_budget.attempts<3 AND national_match_budget.last_attempt<=excluded.last_attempt-30000)
   `);
   const clean = db.prepare(
     "DELETE FROM national_match_budget WHERE expires<=?",

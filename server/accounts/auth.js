@@ -275,7 +275,7 @@ export function installAuth(
       db.exec("COMMIT");
     } catch (e) {
       db.exec("ROLLBACK");
-      if (e.code?.startsWith("ERR_SQLITE"))
+      if (e.code?.startsWith("ERR_SQLITE") || e.code === "23505")
         return res
           .status(409)
           .json({ error: "ثبت‌نام انجام نشد. اطلاعات را بررسی کنید." });

@@ -4,7 +4,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-migration-preview-only")
 DEBUG = False
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 ROOT_URLCONF = "marketplace.urls"
-INSTALLED_APPS = ["catalog_api", "saved_services", "blog"]
+INSTALLED_APPS = ["catalog_api", "saved_services", "blog", "marketplace_storage"]
 LEGACY_AUTH_ORIGIN = os.environ.get("LEGACY_AUTH_ORIGIN", "http://127.0.0.1:3001")
 SAVED_SERVICES_ORIGINS = {
     origin.strip() for origin in os.environ.get(

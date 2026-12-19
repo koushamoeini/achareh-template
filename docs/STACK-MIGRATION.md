@@ -1,6 +1,6 @@
 # Next.js, Django and PostgreSQL migration
 
-This branch is a preview. The current deployment remains on Vite, Express and SQLite. Next.js reuses the Persian React screens, CSS, image assets and SEO rules. Django implements the catalog and account-scoped saved services on PostgreSQL. Other API calls go to Express until each workflow is ported and tested.
+Next.js renders the storefront. Django manages the PostgreSQL schema and serves catalog, blog and saved-service APIs. The remaining Express endpoints retain their API contracts and can use the same PostgreSQL database through the `marketplace` schema.
 
 | Area | Source | Current boundary |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ This branch is a preview. The current deployment remains on Vite, Express and SQ
 | Catalog | `backend/django/catalog_api/` | Django catalog response backed by PostgreSQL |
 | Saved services | `backend/django/saved_services/` | PostgreSQL rows keyed to the account resolved through the legacy session API |
 | Blog and editorial management | `backend/django/blog/` | Drafts and published articles stored in PostgreSQL |
-| Accounts, documents, requests, messages, wallet and payments | `server/` | Existing Express and SQLite implementation, still required |
+| Accounts, documents, requests, messages, wallet and payments | `server/`, `backend/django/marketplace_storage/` | Express compatibility handlers and PostgreSQL tables managed by Django |
 
 Use the [clean-coding skill](../.agents/skills/clean-coding/SKILL.md) for workflow ports. A migrated feature belongs to its own Django app when it has separate rules and data ownership. Keep the compatibility proxy in Next at the routing boundary until Django has equivalent endpoints.
 
@@ -58,10 +58,17 @@ Set `KHANEYAR_CATALOG_ORIGIN=http://127.0.0.1:8000` before starting Next and Exp
 
 The staff workspace uses `/admin/` for management, `/admin/support/` for tickets and `/admin/services/` for the catalog. Staff can edit a service's slug, category, price ranges and independent indexing flags. Archiving preserves the service ID and existing work. The original catalog API remains available for legacy clients. Next reads the published registry from `/api/catalog`.
 
-Specialist identity review uses `/admin/identity/` for support and admin. Express stores encrypted files under `data/private-identity/` and keeps file references and review decisions in SQLite. Include the private directory and identity key in a coordinated restore. The upstream upload allowance for `PUT /api/professional/identity/video` is 5 MB and for `PUT /api/professional/documents/*` is 900 KB. The local signup sandbox issues an OTP and accepts a ten-digit national ID. Connect a real OTP sender and inject a real `nationalMatchProvider` before using the flow for live identity verification.
+Specialist identity review uses `/admin/identity/` for support and admin. Express stores encrypted files under `data/private-identity/` and keeps file references and review decisions in the marketplace database. Include the private directory and identity key in a coordinated restore. The upstream upload allowance for `PUT /api/professional/identity/video` is 5 MB and for `PUT /api/professional/documents/*` is 900 KB.
 
 The launch manifest records the 545 workbook rows and the Word taxonomy. The Django migration adds catalog routes to PostgreSQL using the existing IDs. Category pages live under `/category/`. General service pages use `/services/{service}/` and keep the same slug regardless of category. Local services have a page for each active city, starting with `/services/{service}/tehran/`. Django records prior service slugs for 301 redirects.
 
 Each service starts with both indexing flags off. Approve a page's content in service management before exposing it to search. City pages also need a listed, active specialist. Set `SEO_INDEXABLE=true` only with the production `SITE_URL` configured for canonical and sitemap URLs.
 
-Before any cutover, port the remaining authenticated APIs and compare their contracts against the existing tests. The SQLite transfer needs to preserve IDs and relationships, session and password compatibility, encrypted documents, and the wallet and payment history. Test the import against a restored copy before changing the production service. Compare the rendered UI at the same viewport widths and verify canonical URLs, redirects, 404s, sitemaps and private-page indexing rules.
+## Consolidate marketplace storage
+
+1. Set the same PostgreSQL connection for Django and Express. Run `python backend/django/manage.py migrate`.
+2. Rehearse on an isolated PostgreSQL database with a SQLite backup. Stop the SQLite writer for the final copy and retain PostgreSQL and SQLite backups along with the encryption key and private media.
+3. Run `python backend/django/manage.py import_marketplace_sqlite /path/to/snapshot.sqlite` against the empty marketplace schema in the production database. The command checks foreign keys, copies rows with their original IDs, verifies each table against the snapshot, and records the completed import. It refuses to overwrite an imported schema.
+4. Start Express with `MARKETPLACE_STORAGE=postgres` and the same `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` as Django. One Express process owns the marketplace writer connection. Use a fresh PostgreSQL backup to recover once the PostgreSQL writer has accepted new traffic.
+
+Use `MARKETPLACE_TEST_POSTGRES=1 npm run test:api` with a disposable PostgreSQL test database to test the compatibility handlers in temporary schemas. SQLite remains available for migration input and compatibility fixtures.

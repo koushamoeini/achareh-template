@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { PostgresDatabase } from "./storage/postgres.js";
 import { existsSync } from "node:fs";
 import { latinDigits } from "../shared/location.js";
 
@@ -20,11 +21,14 @@ if (
   );
   process.exit(1);
 }
-if (!existsSync("data/bookings.sqlite")) {
+const postgres = process.env.MARKETPLACE_STORAGE === "postgres";
+if (!postgres && !existsSync("data/bookings.sqlite")) {
   console.error("Start the site and register a customer account first.");
   process.exit(1);
 }
-const db = new DatabaseSync("data/bookings.sqlite");
+const db = postgres
+  ? new PostgresDatabase({ exclusive: false })
+  : new DatabaseSync("data/bookings.sqlite");
 try {
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
   const customer = db
